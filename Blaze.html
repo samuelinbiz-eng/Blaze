@@ -383,7 +383,7 @@
 
             <!-- Note de confidentialité -->
             <p class="rounded-[3px] bg-zinc-100/80 dark:bg-zinc-800/60 px-3 py-2.5 text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                Votre clé est stockée localement dans votre navigateur (<code class="font-mono text-[10px]">localStorage</code>) et envoyée uniquement à <code id="api-endpoint-note" class="font-mono text-[10px]">api.groq.com</code>.
+                Votre clé est stockée localement dans votre navigateur. Les requêtes sont envoyées au fournisseur sélectionné ou relayées par Blaze sur Vercel lorsque nécessaire.
             </p>
             <p id="provider-privacy-note" class="hidden rounded-[3px] bg-amber-100 dark:bg-amber-900/40 px-3 py-2.5 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed"></p>
             <p id="provider-info-note" class="hidden rounded-[3px] bg-blue-50 dark:bg-blue-950/40 px-3 py-2.5 text-[11px] text-blue-800 dark:text-blue-200 leading-relaxed"></p>
@@ -589,13 +589,14 @@
             },
             zai: {
                 name: 'Z.ai (Zhipu AI)',
-                endpoint: 'https://api.z.ai/api/paas/v4/chat/completions',
-                endpointLabel: 'api.z.ai',
+                endpoint: '/api/zai',
+                endpointLabel: 'Vercel → api.z.ai',
                 defaultModel: 'glm-4.5-flash',
                 models: ['glm-4.5-flash'],
                 keyPlaceholder: 'Clé API Z.ai',
                 storageKeyApi: 'studio_ia_zai_key',
                 storageKeyModel: 'studio_ia_zai_model',
+                privacyNote: 'Pour contourner le blocage CORS de Z.ai, la requête et votre clé API transitent par une fonction Vercel Blaze, puis sont transmises à Z.ai. Blaze ne les enregistre pas.',
                 infoNote: 'GLM-4.5-Flash est proposé gratuitement par Z.ai. Les modèles et quotas gratuits peuvent changer ; vérifiez leur disponibilité dans votre compte Z.ai.'
             }
         };

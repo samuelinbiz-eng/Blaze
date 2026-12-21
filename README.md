@@ -13,6 +13,6 @@ L’agent n’a pas accès aux fichiers de votre ordinateur ni à un terminal. I
 
 ## Hébergement sur Vercel
 
-Importez le dépôt GitHub dans Vercel et sélectionnez la branche `main`. Choisissez le préréglage **Other**, laissez la commande de build vide et utilisez `.` comme dossier de sortie. `vercel.json` publie le site statique et redirige `/` vers `Blaze.html`.
+Importez le dépôt GitHub dans Vercel et sélectionnez la branche `main`. Choisissez le préréglage **Other**, laissez la commande de build vide et utilisez `.` comme dossier de sortie. `vercel.json` publie le site statique et redirige `/` vers `Blaze.html`; `api/zai.js` fournit le relais serverless requis par le CORS de Z.ai.
 
-Chaque visiteur configure sa propre clé API. La clé est stockée dans son navigateur et envoyée directement au fournisseur choisi ; ne la mettez jamais dans le dépôt ou le code public.
+Chaque visiteur configure sa propre clé API. Elle est stockée dans son navigateur et envoyée au fournisseur ; pour Z.ai, elle transite aussi par la fonction Vercel de Blaze, sans y être enregistrée. Ne la mettez jamais dans le dépôt ou le code public.
