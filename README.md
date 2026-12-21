@@ -5,7 +5,7 @@ Blaze est un studio de création web assisté par IA, conçu pour travailler sur
 ## Utilisation
 
 1. Ouvrez Blaze dans votre navigateur.
-2. Dans **API**, choisissez Groq, Coarena, OpenRouter ou Z.ai (Zhipu AI), puis saisissez votre clé API. Z.ai propose `GLM-4.5-Flash` comme modèle gratuit ; vérifiez les modèles et quotas disponibles dans votre compte.
+2. Dans **API**, choisissez Groq, Coarena, OpenRouter, Eden AI ou Z.ai (Zhipu AI), puis saisissez votre clé API. Pour Eden AI, cliquez sur **Charger les modèles gratuits de mon compte** pour récupérer les modèles dont les tarifs d’entrée et de sortie sont nuls. Z.ai propose `GLM-4.5-Flash` ; vérifiez les modèles et quotas disponibles dans votre compte.
 3. Décrivez le site à créer ou la modification à apporter. L’IA met à jour le document complet et l’aperçu.
 4. Le projet est sauvegardé automatiquement dans le stockage local du navigateur. Utilisez **Ouvrir** pour reprendre un fichier HTML et **Télécharger HTML** pour exporter le projet courant sous `index.html`.
 
@@ -13,6 +13,6 @@ L’agent n’a pas accès aux fichiers de votre ordinateur ni à un terminal. I
 
 ## Hébergement sur Vercel
 
-Importez le dépôt GitHub dans Vercel et sélectionnez la branche `main`. Choisissez le préréglage **Other**, laissez la commande de build vide et utilisez `.` comme dossier de sortie. `vercel.json` publie le site statique et redirige `/` vers `Blaze.html`; `api/zai.js` fournit le relais serverless requis par le CORS de Z.ai.
+Importez le dépôt GitHub dans Vercel et sélectionnez la branche `main`. Choisissez le préréglage **Other**, laissez la commande de build vide et utilisez `.` comme dossier de sortie. `vercel.json` publie le site statique et redirige `/` vers `Blaze.html`; `api/zai.js` et `api/edenai.js` fournissent les relais serverless requis par les appels API.
 
-Chaque visiteur configure sa propre clé API. Elle est stockée dans son navigateur et envoyée au fournisseur ; pour Z.ai, elle transite aussi par la fonction Vercel de Blaze, sans y être enregistrée. Ne la mettez jamais dans le dépôt ou le code public.
+Chaque visiteur configure sa propre clé API. Elle est stockée dans son navigateur et envoyée au fournisseur ; pour Eden AI et Z.ai, elle transite également par les fonctions Vercel de Blaze, sans y être enregistrée. Ne la mettez jamais dans le dépôt ou le code public.

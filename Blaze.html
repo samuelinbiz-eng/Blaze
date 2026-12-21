@@ -356,6 +356,7 @@
                     <option value="groq">Groq</option>
                     <option value="coarena">Coarena</option>
                     <option value="openrouter">OpenRouter</option>
+                    <option value="edenai">Eden AI</option>
                     <option value="zai">Z.ai (Zhipu AI)</option>
                 </select>
             </div>
@@ -379,6 +380,7 @@
                 <label for="model-select" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300">Modèle</label>
                 <select id="model-select" class="w-full rounded-[3px] bg-zinc-100 dark:bg-zinc-800 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:bg-zinc-200/70 dark:focus:bg-zinc-700/70 transition-colors"></select>
                 <input id="custom-model-input" type="text" placeholder="ex: meta-llama/llama-3.3-70b-instruct" class="hidden w-full rounded-[3px] bg-zinc-100 dark:bg-zinc-800 px-3 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:bg-zinc-200/70 dark:focus:bg-zinc-700/70 transition-colors mt-2">
+                <button id="load-eden-models-btn" type="button" class="hidden text-[11px] font-medium text-blue-700 dark:text-blue-300 hover:underline">Charger les modèles gratuits de mon compte</button>
             </div>
 
             <!-- Note de confidentialité -->
@@ -587,6 +589,19 @@
                 storageKeyApi: 'studio_ia_openrouter_key',
                 storageKeyModel: 'studio_ia_openrouter_model'
             },
+            edenai: {
+                name: 'Eden AI',
+                endpoint: '/api/edenai?resource=chat',
+                endpointLabel: 'Vercel → api.edenai.run/v3',
+                defaultModel: '',
+                models: [],
+                keyPlaceholder: 'Clé API Eden AI',
+                storageKeyApi: 'studio_ia_edenai_key',
+                storageKeyModel: 'studio_ia_edenai_model',
+                modelPlaceholder: 'provider/model (ex. openai/gpt-4o-mini)',
+                privacyNote: 'La clé et les requêtes Eden AI transitent par une fonction Vercel Blaze, puis sont transmises à Eden AI sans être enregistrées.',
+                infoNote: 'Chargez les modèles gratuits depuis votre compte. Seuls ceux dont le tarif d’entrée et de sortie est nul seront proposés comme gratuits.'
+            },
             zai: {
                 name: 'Z.ai (Zhipu AI)',
                 endpoint: '/api/zai',
@@ -705,6 +720,7 @@ Règles de travail:
         const toggleKeyVisibilityBtn = document.getElementById('toggle-key-visibility');
         const modelSelect = document.getElementById('model-select');
         const customModelInput = document.getElementById('custom-model-input');
+        const loadEdenModelsBtn = document.getElementById('load-eden-models-btn');
         const saveApiBtn = document.getElementById('save-api-btn');
         const clearApiBtn = document.getElementById('clear-api-btn');
 
@@ -726,6 +742,7 @@ Règles de travail:
             modelSelect.innerHTML = config.models
                 .map(model => `<option value="${model}">${model}</option>`)
                 .join('') + '<option value="custom">Modèle personnalisé...</option>';
+            customModelInput.placeholder = config.modelPlaceholder || 'ex: meta-llama/llama-3.3-70b-instruct';
             if (config.models.includes(selectedModel)) {
                 modelSelect.value = selectedModel;
                 customModelInput.classList.add('hidden');
@@ -746,6 +763,7 @@ Règles de travail:
             providerPrivacyNote.classList.toggle('hidden', !config.privacyNote);
             providerInfoNote.textContent = config.infoNote || '';
             providerInfoNote.classList.toggle('hidden', !config.infoNote);
+            loadEdenModelsBtn.classList.toggle('hidden', providerSelect.value !== 'edenai');
             updateModelOptions(localStorage.getItem(config.storageKeyModel) || config.defaultModel);
         }
 
@@ -772,6 +790,7 @@ Règles de travail:
             providerPrivacyNote.classList.toggle('hidden', !config.privacyNote);
             providerInfoNote.textContent = config.infoNote || '';
             providerInfoNote.classList.toggle('hidden', !config.infoNote);
+            loadEdenModelsBtn.classList.toggle('hidden', provider !== 'edenai');
             updateModelOptions(model);
 
             apiModal.classList.remove('hidden');
@@ -796,6 +815,50 @@ Règles de travail:
 
         providerSelect.addEventListener('change', loadProviderFields);
 
+        loadEdenModelsBtn.addEventListener('click', async () => {
+            const apiKey = apiKeyInput.value.trim();
+            if (!apiKey) {
+                showToast('Saisissez votre clé API Eden AI avant de charger les modèles.');
+                apiKeyInput.focus();
+                return;
+            }
+
+            loadEdenModelsBtn.disabled = true;
+            loadEdenModelsBtn.textContent = 'Chargement des modèles...';
+            try {
+                const response = await fetch('/api/edenai?resource=models', {
+                    headers: { Authorization: `Bearer ${apiKey}` },
+                    cache: 'no-store'
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    throw new Error(data?.error?.message || `Erreur HTTP ${response.status}`);
+                }
+
+                const models = Array.isArray(data.data) ? data.data : [];
+                const freeModels = models
+                    .filter(model => model?.pricing?.input_cost_per_token === 0
+                        && model?.pricing?.output_cost_per_token === 0)
+                    .map(model => model.id)
+                    .filter(model => typeof model === 'string' && model.length > 0);
+
+                if (freeModels.length === 0) {
+                    throw new Error('Aucun modèle avec des tarifs d’entrée et de sortie à zéro n’est disponible pour cette clé.');
+                }
+
+                const config = PROVIDERS.edenai;
+                config.models = [...new Set(freeModels)].sort();
+                config.defaultModel = config.models[0];
+                updateModelOptions(config.defaultModel);
+                showToast(`${config.models.length} modèle(s) gratuit(s) chargé(s)`);
+            } catch (error) {
+                showToast(error.message || 'Impossible de charger les modèles Eden AI.');
+            } finally {
+                loadEdenModelsBtn.disabled = false;
+                loadEdenModelsBtn.textContent = 'Charger les modèles gratuits de mon compte';
+            }
+        });
+
         modelSelect.addEventListener('change', () => {
             if (modelSelect.value === 'custom') {
                 customModelInput.classList.remove('hidden');
@@ -812,6 +875,10 @@ Règles de travail:
             const model = modelSelect.value === 'custom'
                 ? (customModelInput.value.trim() || config.defaultModel)
                 : modelSelect.value;
+            if (!model) {
+                showToast('Chargez un modèle gratuit ou saisissez un identifiant de modèle Eden AI.');
+                return;
+            }
 
             localStorage.setItem(STORAGE_KEY_PROVIDER, provider);
             if (key) {
