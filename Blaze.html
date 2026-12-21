@@ -380,6 +380,19 @@
             </p>
             <p id="provider-privacy-note" class="hidden rounded-[3px] bg-amber-100 dark:bg-amber-900/40 px-3 py-2.5 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed"></p>
 
+            <div class="space-y-3 border-t border-zinc-200 dark:border-zinc-800 pt-4">
+                <h3 class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">Agent de codage local</h3>
+                <div class="space-y-1.5">
+                    <label for="agent-token-input" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300">Jeton du serveur local</label>
+                    <input id="agent-token-input" type="password" placeholder="BLAZE_AGENT_TOKEN" autocomplete="off" class="w-full rounded-[3px] bg-zinc-100 dark:bg-zinc-800 px-3 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:bg-zinc-200/70 dark:focus:bg-zinc-700/70 transition-colors">
+                </div>
+                <div class="space-y-1.5">
+                    <label for="agent-url-input" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300">URL locale</label>
+                    <input id="agent-url-input" type="url" value="http://127.0.0.1:8765" class="w-full rounded-[3px] bg-zinc-100 dark:bg-zinc-800 px-3 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none focus:bg-zinc-200/70 dark:focus:bg-zinc-700/70 transition-colors">
+                </div>
+                <p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">Serveur loopback uniquement. Les commandes shell restent désactivées sauf si BLAZE_ALLOW_COMMANDS=1.</p>
+            </div>
+
             <!-- Boutons d'action -->
             <div class="flex items-center justify-between gap-2 pt-1">
                 <button id="clear-api-btn" type="button" class="px-3.5 py-2 rounded-[3px] text-xs font-medium text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200/80 dark:hover:bg-zinc-700 transition-colors">
@@ -546,6 +559,9 @@
         // CONFIGURATION DES FOURNISSEURS IA (localStorage)
         // ==========================================
         const STORAGE_KEY_PROVIDER = 'studio_ia_provider';
+        const STORAGE_KEY_AGENT_TOKEN = 'studio_ia_agent_token';
+        const STORAGE_KEY_AGENT_URL = 'studio_ia_agent_url';
+        const DEFAULT_AGENT_URL = 'http://127.0.0.1:8765';
         const DEFAULT_MODEL = 'openai/gpt-oss-120b';
         const PROVIDERS = {
             groq: {
@@ -588,6 +604,8 @@ Tu as accès à ces outils :
 - change_theme(theme): Change le thème (light ou dark)
 - set_viewport(size): Change la vue (desktop ou mobile)  
 - get_current_code(): Retourne le code actuel de l'aperçu
+- read_file(path), write_file(path, content), list_directory(path?), search_files(pattern, path?): accèdent au workspace local
+- run_command(command, timeout?): exécute une commande locale uniquement si le serveur l'a autorisée
 
 Guidelines:
 - Utilise les outils pour explorer et modifier avant de répondre
@@ -676,6 +694,83 @@ Guidelines:
             }
         ];
 
+        const LOCAL_TOOL_SCHEMAS = [
+            {
+                type: 'function',
+                function: {
+                    name: 'read_file',
+                    description: 'Lit un fichier texte dans le workspace local.',
+                    parameters: {
+                        type: 'object',
+                        properties: { path: { type: 'string', description: 'Chemin du fichier' } },
+                        required: ['path']
+                    }
+                }
+            },
+            {
+                type: 'function',
+                function: {
+                    name: 'write_file',
+                    description: 'Crée ou remplace un fichier dans le workspace local.',
+                    parameters: {
+                        type: 'object',
+                        properties: {
+                            path: { type: 'string' },
+                            content: { type: 'string' }
+                        },
+                        required: ['path', 'content']
+                    }
+                }
+            },
+            {
+                type: 'function',
+                function: {
+                    name: 'run_command',
+                    description: 'Exécute une commande locale si le serveur l\'a autorisée.',
+                    parameters: {
+                        type: 'object',
+                        properties: {
+                            command: { type: 'string' },
+                            timeout: { type: 'integer', description: 'Timeout en secondes, maximum 120' }
+                        },
+                        required: ['command']
+                    }
+                }
+            },
+            {
+                type: 'function',
+                function: {
+                    name: 'list_directory',
+                    description: 'Liste les fichiers et dossiers du workspace local.',
+                    parameters: {
+                        type: 'object',
+                        properties: { path: { type: 'string', description: 'Dossier à lister' } }
+                    }
+                }
+            },
+            {
+                type: 'function',
+                function: {
+                    name: 'search_files',
+                    description: 'Recherche une chaîne de texte dans les fichiers texte du workspace.',
+                    parameters: {
+                        type: 'object',
+                        properties: {
+                            pattern: { type: 'string' },
+                            path: { type: 'string', description: 'Fichier ou dossier de recherche' }
+                        },
+                        required: ['pattern']
+                    }
+                }
+            }
+        ];
+
+        const ALL_TOOL_SCHEMAS = [...TOOL_SCHEMAS, ...LOCAL_TOOL_SCHEMAS];
+
+        function getToolSchemas() {
+            return getAgentConfig().token ? ALL_TOOL_SCHEMAS : TOOL_SCHEMAS;
+        }
+
         // ==========================================
         // IMPLÉMENTATION DES OUTILS
         // ==========================================
@@ -721,7 +816,29 @@ Guidelines:
             }
         }
 
-        function dispatchTool(name, argsJson) {
+        async function callLocalAgentTool(name, args) {
+            const { token, url } = getAgentConfig();
+            if (!token) return 'Erreur: configurez le jeton du serveur agent local.';
+            try {
+                const response = await fetch(`${url}/api/tools`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, args })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    return `Erreur agent local: ${data?.error?.message || `HTTP ${response.status}`}`;
+                }
+                return typeof data.result === 'string' ? data.result : JSON.stringify(data.result);
+            } catch (error) {
+                return `Erreur agent local: ${error.message}`;
+            }
+        }
+
+        async function dispatchTool(name, argsJson) {
             let args;
             try {
                 args = argsJson ? JSON.parse(argsJson) : {};
@@ -734,6 +851,12 @@ Guidelines:
                 case 'change_theme': return toolChangeTheme(args);
                 case 'set_viewport': return toolSetViewport(args);
                 case 'get_current_code': return toolGetCurrentCode(args);
+                case 'read_file':
+                case 'write_file':
+                case 'run_command':
+                case 'list_directory':
+                case 'search_files':
+                    return callLocalAgentTool(name, args);
                 default: return `Erreur: outil inconnu '${name}'`;
             }
         }
@@ -751,6 +874,8 @@ Guidelines:
         const customModelInput = document.getElementById('custom-model-input');
         const saveApiBtn = document.getElementById('save-api-btn');
         const clearApiBtn = document.getElementById('clear-api-btn');
+        const agentTokenInput = document.getElementById('agent-token-input');
+        const agentUrlInput = document.getElementById('agent-url-input');
 
         function getProvider() {
             const provider = localStorage.getItem(STORAGE_KEY_PROVIDER);
@@ -763,6 +888,24 @@ Guidelines:
             const apiKey = (localStorage.getItem(config.storageKeyApi) || '').trim();
             const model = (localStorage.getItem(config.storageKeyModel) || config.defaultModel).trim();
             return { provider, ...config, apiKey, model };
+        }
+
+        function normalizeAgentUrl(value) {
+            try {
+                const url = new URL(value);
+                if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(url.hostname)) return null;
+                if (url.username || url.password) return null;
+                return url.origin;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function getAgentConfig() {
+            const token = (localStorage.getItem(STORAGE_KEY_AGENT_TOKEN) || '').trim();
+            const storedUrl = localStorage.getItem(STORAGE_KEY_AGENT_URL) || DEFAULT_AGENT_URL;
+            const url = normalizeAgentUrl(storedUrl) || DEFAULT_AGENT_URL;
+            return { token, url };
         }
 
         function updateModelOptions(selectedModel) {
@@ -804,8 +947,11 @@ Guidelines:
 
         function openApiModal() {
             const { provider, apiKey, model } = getApiConfig();
+            const { token: agentToken, url: agentUrl } = getAgentConfig();
             providerSelect.value = provider;
             apiKeyInput.value = apiKey;
+            agentTokenInput.value = agentToken;
+            agentUrlInput.value = agentUrl;
             apiKeyInput.type = 'password';
             const config = PROVIDERS[provider];
             apiKeyInput.placeholder = config.keyPlaceholder;
@@ -852,6 +998,12 @@ Guidelines:
             const model = modelSelect.value === 'custom'
                 ? (customModelInput.value.trim() || config.defaultModel)
                 : modelSelect.value;
+            const agentToken = agentTokenInput.value.trim();
+            const agentUrl = normalizeAgentUrl(agentUrlInput.value.trim());
+            if (!agentUrl) {
+                showToast('URL agent locale invalide');
+                return;
+            }
 
             localStorage.setItem(STORAGE_KEY_PROVIDER, provider);
             if (key) {
@@ -860,6 +1012,12 @@ Guidelines:
                 localStorage.removeItem(config.storageKeyApi);
             }
             localStorage.setItem(config.storageKeyModel, model);
+            if (agentToken) {
+                localStorage.setItem(STORAGE_KEY_AGENT_TOKEN, agentToken);
+            } else {
+                localStorage.removeItem(STORAGE_KEY_AGENT_TOKEN);
+            }
+            localStorage.setItem(STORAGE_KEY_AGENT_URL, agentUrl);
             showToast(key ? `Configuration ${config.name} enregistrée` : 'Clé vide — mode démo actif');
             updateApiStatusIndicator();
             closeApiModal();
@@ -870,8 +1028,12 @@ Guidelines:
             const config = PROVIDERS[provider];
             localStorage.removeItem(config.storageKeyApi);
             localStorage.removeItem(config.storageKeyModel);
+            localStorage.removeItem(STORAGE_KEY_AGENT_TOKEN);
             localStorage.setItem(STORAGE_KEY_PROVIDER, provider);
+            localStorage.setItem(STORAGE_KEY_AGENT_URL, DEFAULT_AGENT_URL);
             apiKeyInput.value = '';
+            agentTokenInput.value = '';
+            agentUrlInput.value = DEFAULT_AGENT_URL;
             updateModelOptions(config.defaultModel);
             updateApiStatusIndicator();
             showToast(`Clé API ${config.name} effacée — mode démo actif`);
@@ -1082,6 +1244,8 @@ Guidelines:
             const toolMsg = document.createElement('div');
             toolMsg.className = 'flex items-start gap-3 animate-fade-in-up';
             const argsStr = JSON.stringify(args);
+            const safeToolName = escapeHTML(toolName);
+            const safeArgs = escapeHTML(argsStr.slice(0, 60) + (argsStr.length > 60 ? '...' : ''));
             toolMsg.innerHTML = `
                 <div class="w-7 h-7 rounded-[3px] bg-blue-500 text-white flex items-center justify-center shrink-0 mt-0.5">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -1091,7 +1255,7 @@ Guidelines:
                 </div>
                 <div class="flex-1 text-sm">
                     <div class="text-xs font-mono text-blue-600 dark:text-blue-400 mb-1">
-                        🔧 ${toolName}(${argsStr.slice(0, 60)}${argsStr.length > 60 ? '...' : ''})
+                        🔧 ${safeToolName}(${safeArgs})
                     </div>
                     <div class="text-xs text-zinc-500 dark:text-zinc-400 whitespace-pre-wrap">${escapeHTML(result.slice(0, 200))}${result.length > 200 ? '...' : ''}</div>
                 </div>
@@ -1232,7 +1396,7 @@ Guidelines:
                     if (mySession !== session) return;
 
                     updateLoadingText('L\'IA réfléchit...');
-                    const data = await callChatCompletion(conversationHistory, TOOL_SCHEMAS, config, mySession);
+                    const data = await callChatCompletion(conversationHistory, getToolSchemas(), config, mySession);
                     if (!data) return;
 
                     const choice = data.choices[0];
@@ -1250,7 +1414,7 @@ Guidelines:
                             const toolArgs = tc.function.arguments;
                             
                             updateLoadingText(`Exécution de ${toolName}...`);
-                            const result = dispatchTool(toolName, toolArgs);
+                            const result = await dispatchTool(toolName, toolArgs);
                             
                             // Afficher le résultat de l'outil dans le chat
                             let parsedArgs = {};
