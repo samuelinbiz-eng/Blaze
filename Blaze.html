@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Studio IA — Chat & Canvas</title>
+    <title>Blaze — Studio IA</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = {
+        if (window.tailwind) window.tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
@@ -94,7 +94,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                         </svg>
                     </div>
-                    <h1 class="font-semibold text-[15px] tracking-tight">Studio IA</h1>
+                    <h1 class="font-semibold text-[15px] tracking-tight">Blaze</h1>
                     <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-[2px] text-[10px] font-medium bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">
                         Bêta
                     </span>
@@ -177,7 +177,7 @@
                     <textarea
                         id="chat-input"
                         rows="2"
-                        placeholder="Demandez une modification ou un nouveau composant..."
+                        placeholder="Décrivez le site à créer ou la modification à apporter à index.html..."
                         class="w-full bg-transparent px-4 pt-3.5 pb-11 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 resize-none focus:outline-none leading-relaxed"
                     ></textarea>
                     
@@ -251,7 +251,13 @@
                         </button>
                     </div>
 
-                    <!-- Bouton Copier -->
+                    <input id="html-file-input" type="file" accept=".html,.htm,text/html" class="hidden">
+                    <button id="import-html-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors">
+                        Ouvrir
+                    </button>
+                    <button id="download-html-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors">
+                        Télécharger HTML
+                    </button>
                     <button id="copy-btn" onclick="copyCode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors">
                         <svg id="copy-icon" class="w-3.5 h-3.5 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
@@ -312,8 +318,8 @@
             <div id="code-view" class="hidden flex-1 overflow-auto bg-[#0d1117] text-zinc-300 p-5 sm:p-7">
                 <div class="max-w-3xl mx-auto">
                     <div class="flex items-center justify-between mb-4 pb-3 bg-zinc-900/50 px-3 py-2 rounded-[2px]">
-                        <span class="text-xs font-mono text-zinc-400">carte-landing.html</span>
-                        <span class="text-[11px] font-mono text-zinc-500">HTML / Tailwind CSS</span>
+                        <span class="text-xs font-mono text-zinc-400">index.html</span>
+                        <span class="text-[11px] font-mono text-zinc-500">HTML / CSS / JS</span>
                     </div>
                     <pre class="font-mono text-[13px] leading-relaxed overflow-x-auto"><code id="code-block"></code></pre>
                 </div>
@@ -334,7 +340,7 @@
             <div class="flex items-start justify-between gap-4">
                 <div>
                     <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Configuration de l'API</h2>
-                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Connectez votre clé API pour générer de vraies interfaces.</p>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Connectez votre clé API pour créer et modifier votre fichier HTML.</p>
                 </div>
                 <button id="close-api-modal" type="button" class="p-1.5 rounded-[3px] text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -380,19 +386,6 @@
             </p>
             <p id="provider-privacy-note" class="hidden rounded-[3px] bg-amber-100 dark:bg-amber-900/40 px-3 py-2.5 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed"></p>
 
-            <div class="space-y-3 border-t border-zinc-200 dark:border-zinc-800 pt-4">
-                <h3 class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">Agent de codage local</h3>
-                <div class="space-y-1.5">
-                    <label for="agent-token-input" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300">Jeton du serveur local</label>
-                    <input id="agent-token-input" type="password" placeholder="BLAZE_AGENT_TOKEN" autocomplete="off" class="w-full rounded-[3px] bg-zinc-100 dark:bg-zinc-800 px-3 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:bg-zinc-200/70 dark:focus:bg-zinc-700/70 transition-colors">
-                </div>
-                <div class="space-y-1.5">
-                    <label for="agent-url-input" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300">URL locale</label>
-                    <input id="agent-url-input" type="url" value="http://127.0.0.1:8765" class="w-full rounded-[3px] bg-zinc-100 dark:bg-zinc-800 px-3 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none focus:bg-zinc-200/70 dark:focus:bg-zinc-700/70 transition-colors">
-                </div>
-                <p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">Serveur loopback uniquement. Les commandes shell restent désactivées sauf si BLAZE_ALLOW_COMMANDS=1.</p>
-            </div>
-
             <!-- Boutons d'action -->
             <div class="flex items-center justify-between gap-2 pt-1">
                 <button id="clear-api-btn" type="button" class="px-3.5 py-2 rounded-[3px] text-xs font-medium text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200/80 dark:hover:bg-zinc-700 transition-colors">
@@ -406,46 +399,45 @@
     </div>
 
     <script>
-        // Code source brut affiché et copiable
-        let rawCode = `<!-- Carte minimaliste de Landing Page -->
-<div class="max-w-[460px] bg-white rounded-[4px] p-9">
-  <!-- Badge discret -->
-  <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-[2px] bg-zinc-100 mb-6">
-    <span class="w-1.5 h-1.5 rounded-[1px] bg-emerald-500"></span>
-    <span class="text-[11px] font-medium text-zinc-600 uppercase tracking-wide">
-      Nouvelle version 2.0
-    </span>
-  </div>
-
-  <!-- Titre -->
-  <h2 class="text-3xl font-bold tracking-tight text-zinc-900 leading-tight mb-3">
-    Concevez plus vite, sans le superflu.
-  </h2>
-
-  <!-- Description -->
-  <p class="text-[15px] text-zinc-500 leading-relaxed mb-8">
-    Un espace de travail épuré qui réunit vos conversations,
-    votre code et vos aperçus en temps réel au même endroit.
-  </p>
-
-  <!-- Boutons d'action -->
-  <div class="flex flex-col sm:flex-row items-center gap-3">
-    <button class="px-5 py-2.5 rounded-[3px] bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800">
-      Commencer →
-    </button>
-    <button class="px-5 py-2.5 rounded-[3px] bg-zinc-100 text-zinc-700 text-sm font-medium hover:bg-zinc-200">
-      Voir le code
-    </button>
-  </div>
-</div>`;
+        // Document HTML unique du projet courant
+        let rawCode = `<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ma page</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; font-family: system-ui, sans-serif; color: #18181b; background: #f4f4f5; }
+    .card { width: min(100%, 460px); padding: 36px; border-radius: 12px; background: white; box-shadow: 0 16px 40px rgb(24 24 27 / 8%); }
+    .badge { display: inline-block; margin-bottom: 24px; padding: 6px 10px; border-radius: 999px; background: #ecfdf5; color: #047857; font-size: 12px; font-weight: 600; }
+    h1 { margin: 0 0 12px; font-size: clamp(28px, 6vw, 38px); line-height: 1.1; letter-spacing: -.04em; }
+    p { margin: 0 0 24px; color: #71717a; line-height: 1.65; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    a { display: inline-block; padding: 11px 16px; border-radius: 6px; background: #18181b; color: white; text-decoration: none; font-size: 14px; font-weight: 600; }
+    a.secondary { background: #f4f4f5; color: #27272a; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">Nouvelle version 2.0</span>
+    <h1>Concevez plus vite, sans le superflu.</h1>
+    <p>Un espace de travail épuré qui réunit vos conversations, votre code et vos aperçus en temps réel.</p>
+    <div class="actions">
+      <a href="#">Commencer</a>
+      <a class="secondary" href="#">En savoir plus</a>
+    </div>
+  </main>
+</body>
+</html>`;
 
         // Coloration syntaxique simple et propre pour la vue Code
         function highlightHTML(code) {
             const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             const span = (c, s) => `<span class="${c}">${esc(s)}</span>`;
-            return code.split(/(<!--[\s\S]*?-->|<\/?[a-zA-Z0-9-]+|"[^"\n]*"|\/?>)/).map((part, i) => {
+            return code.split(/(\x3c!--[\s\S]*?-->|<\/?[a-zA-Z0-9-]+|"[^"\n]*"|\/?>)/).map((part, i) => {
                 if (i % 2 === 0) return esc(part);
-                if (part.startsWith('<!--')) return span('text-zinc-500 italic', part);
+                if (part.startsWith('\x3c!--')) return span('text-zinc-500 italic', part);
                 return span(part.startsWith('"') ? 'text-emerald-300' : 'text-sky-400', part);
             }).join('');
         }
@@ -559,9 +551,7 @@
         // CONFIGURATION DES FOURNISSEURS IA (localStorage)
         // ==========================================
         const STORAGE_KEY_PROVIDER = 'studio_ia_provider';
-        const STORAGE_KEY_AGENT_TOKEN = 'studio_ia_agent_token';
-        const STORAGE_KEY_AGENT_URL = 'studio_ia_agent_url';
-        const DEFAULT_AGENT_URL = 'http://127.0.0.1:8765';
+        const PROJECT_STORAGE_KEY = 'blaze_single_html_project_v1';
         const DEFAULT_MODEL = 'openai/gpt-oss-120b';
         const PROVIDERS = {
             groq: {
@@ -597,25 +587,16 @@
             }
         };
 
-        const SYSTEM_PROMPT = `Tu es un assistant expert en design UI/UX et développement front-end, équivalent à un agent de codage.
+        const SYSTEM_PROMPT = `Tu es Blaze, un assistant de création de sites web mono-fichier, expert en design UI/UX, HTML, CSS et JavaScript.
 
-Tu as accès à ces outils :
-- update_canvas(code): Met à jour le code HTML/Tailwind affiché dans l'aperçu
-- change_theme(theme): Change le thème (light ou dark)
-- set_viewport(size): Change la vue (desktop ou mobile)  
-- get_current_code(): Retourne le code actuel de l'aperçu
-- read_file(path), write_file(path, content), list_directory(path?), search_files(pattern, path?): accèdent au workspace local
-- run_command(command, timeout?): exécute une commande locale uniquement si le serveur l'a autorisée
+Le projet de l'utilisateur est un unique fichier index.html. Son document complet est affiché dans l'aperçu et dans l'onglet Code. Tu peux uniquement modifier ce document avec update_canvas; tu n'as aucun accès au système de fichiers, au terminal ou à un serveur.
 
-Guidelines:
-- Utilise les outils pour explorer et modifier avant de répondre
-- Explique ton raisonnement avant d'agir
-- Pour les actions destructives, confirme avec l'utilisateur
-- Montre le résultat après avoir exécuté les outils
-- Si une commande échoue, lis l'erreur et corrige
-- Réponds en français, de façon concise mais informative
-- Privilégie un design minimaliste, propre et responsive
-- Quand tu génères du code HTML, utilise l'outil update_canvas plutôt que de mettre le code dans un bloc de code`;
+Règles de travail:
+- Pour une modification, appelle d'abord get_current_code, conserve tout le document et applique précisément les changements demandés.
+- Appelle update_canvas avec le document HTML complet après chaque modification, jamais seulement un fragment.
+- Garde le HTML, le CSS dans <style> et le JavaScript dans <script> dans ce même fichier. N'ajoute ni fichiers, ni dépendances de build, ni backend.
+- Crée des interfaces responsives et soignées. Préserve les fonctionnalités existantes sauf demande contraire.
+- Réponds en français, brièvement, en décrivant le changement réalisé. N'affiche pas de raisonnement interne.`;
 
         let conversationHistory = [
             { role: 'system', content: SYSTEM_PROMPT }
@@ -624,20 +605,20 @@ Guidelines:
         let session = 0;
 
         // ==========================================
-        // OUTILS (TOOL SCHEMAS) - Inspiré de tools.py
+        // Outils disponibles dans l'application côté navigateur
         // ==========================================
         const TOOL_SCHEMAS = [
             {
                 type: 'function',
                 function: {
                     name: 'update_canvas',
-                    description: 'Met à jour le code HTML/Tailwind affiché dans l\'aperçu et le panneau de code. Utilise cet outil quand l\'utilisateur demande de créer ou modifier un composant visuel.',
+                    description: 'Remplace le document complet index.html du projet. Utilise-le pour créer ou modifier le site et actualiser l’aperçu.',
                     parameters: {
                         type: 'object',
                         properties: {
                             code: {
                                 type: 'string',
-                                description: 'Le code HTML/Tailwind complet à afficher. Peut être un fragment ou un document HTML complet.'
+                                description: 'Le document HTML complet du site, avec son CSS et son JavaScript intégrés dans le même fichier.'
                             }
                         },
                         required: ['code']
@@ -647,44 +628,8 @@ Guidelines:
             {
                 type: 'function',
                 function: {
-                    name: 'change_theme',
-                    description: 'Change le thème de l\'interface entre clair (light) et sombre (dark).',
-                    parameters: {
-                        type: 'object',
-                        properties: {
-                            theme: {
-                                type: 'string',
-                                enum: ['light', 'dark'],
-                                description: 'Le thème à appliquer'
-                            }
-                        },
-                        required: ['theme']
-                    }
-                }
-            },
-            {
-                type: 'function',
-                function: {
-                    name: 'set_viewport',
-                    description: 'Change la taille d\'affichage de l\'aperçu entre vue bureau et vue mobile.',
-                    parameters: {
-                        type: 'object',
-                        properties: {
-                            size: {
-                                type: 'string',
-                                enum: ['desktop', 'mobile'],
-                                description: 'La taille de viewport à appliquer'
-                            }
-                        },
-                        required: ['size']
-                    }
-                }
-            },
-            {
-                type: 'function',
-                function: {
                     name: 'get_current_code',
-                    description: 'Retourne le code HTML actuel affiché dans l\'aperçu. Utile pour analyser ou modifier le code existant.',
+                    description: 'Retourne le document HTML complet du projet courant avant de le modifier.',
                     parameters: {
                         type: 'object',
                         properties: {},
@@ -694,81 +639,8 @@ Guidelines:
             }
         ];
 
-        const LOCAL_TOOL_SCHEMAS = [
-            {
-                type: 'function',
-                function: {
-                    name: 'read_file',
-                    description: 'Lit un fichier texte dans le workspace local.',
-                    parameters: {
-                        type: 'object',
-                        properties: { path: { type: 'string', description: 'Chemin du fichier' } },
-                        required: ['path']
-                    }
-                }
-            },
-            {
-                type: 'function',
-                function: {
-                    name: 'write_file',
-                    description: 'Crée ou remplace un fichier dans le workspace local.',
-                    parameters: {
-                        type: 'object',
-                        properties: {
-                            path: { type: 'string' },
-                            content: { type: 'string' }
-                        },
-                        required: ['path', 'content']
-                    }
-                }
-            },
-            {
-                type: 'function',
-                function: {
-                    name: 'run_command',
-                    description: 'Exécute une commande locale si le serveur l\'a autorisée.',
-                    parameters: {
-                        type: 'object',
-                        properties: {
-                            command: { type: 'string' },
-                            timeout: { type: 'integer', description: 'Timeout en secondes, maximum 120' }
-                        },
-                        required: ['command']
-                    }
-                }
-            },
-            {
-                type: 'function',
-                function: {
-                    name: 'list_directory',
-                    description: 'Liste les fichiers et dossiers du workspace local.',
-                    parameters: {
-                        type: 'object',
-                        properties: { path: { type: 'string', description: 'Dossier à lister' } }
-                    }
-                }
-            },
-            {
-                type: 'function',
-                function: {
-                    name: 'search_files',
-                    description: 'Recherche une chaîne de texte dans les fichiers texte du workspace.',
-                    parameters: {
-                        type: 'object',
-                        properties: {
-                            pattern: { type: 'string' },
-                            path: { type: 'string', description: 'Fichier ou dossier de recherche' }
-                        },
-                        required: ['pattern']
-                    }
-                }
-            }
-        ];
-
-        const ALL_TOOL_SCHEMAS = [...TOOL_SCHEMAS, ...LOCAL_TOOL_SCHEMAS];
-
         function getToolSchemas() {
-            return getAgentConfig().token ? ALL_TOOL_SCHEMAS : TOOL_SCHEMAS;
+            return TOOL_SCHEMAS;
         }
 
         // ==========================================
@@ -784,57 +656,11 @@ Guidelines:
             }
         }
 
-        function toolChangeTheme(args) {
-            try {
-                const theme = args.theme;
-                if (theme === 'dark') {
-                    document.documentElement.classList.add('dark');
-                } else {
-                    document.documentElement.classList.remove('dark');
-                }
-                return `Thème changé en mode ${theme}.`;
-            } catch (e) {
-                return `Erreur lors du changement de thème: ${e.message}`;
-            }
-        }
-
-        function toolSetViewport(args) {
-            try {
-                const size = args.size;
-                setViewport(size);
-                return `Viewport changé en mode ${size}.`;
-            } catch (e) {
-                return `Erreur lors du changement de viewport: ${e.message}`;
-            }
-        }
-
         function toolGetCurrentCode(args) {
             try {
                 return `Code actuel (${rawCode.length} caractères):\n\`\`\`html\n${rawCode}\n\`\`\``;
             } catch (e) {
                 return `Erreur: ${e.message}`;
-            }
-        }
-
-        async function callLocalAgentTool(name, args) {
-            const { token, url } = getAgentConfig();
-            if (!token) return 'Erreur: configurez le jeton du serveur agent local.';
-            try {
-                const response = await fetch(`${url}/api/tools`, {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ name, args })
-                });
-                const data = await response.json().catch(() => ({}));
-                if (!response.ok) {
-                    return `Erreur agent local: ${data?.error?.message || `HTTP ${response.status}`}`;
-                }
-                return typeof data.result === 'string' ? data.result : JSON.stringify(data.result);
-            } catch (error) {
-                return `Erreur agent local: ${error.message}`;
             }
         }
 
@@ -848,15 +674,7 @@ Guidelines:
             
             switch (name) {
                 case 'update_canvas': return toolUpdateCanvas(args);
-                case 'change_theme': return toolChangeTheme(args);
-                case 'set_viewport': return toolSetViewport(args);
                 case 'get_current_code': return toolGetCurrentCode(args);
-                case 'read_file':
-                case 'write_file':
-                case 'run_command':
-                case 'list_directory':
-                case 'search_files':
-                    return callLocalAgentTool(name, args);
                 default: return `Erreur: outil inconnu '${name}'`;
             }
         }
@@ -874,8 +692,6 @@ Guidelines:
         const customModelInput = document.getElementById('custom-model-input');
         const saveApiBtn = document.getElementById('save-api-btn');
         const clearApiBtn = document.getElementById('clear-api-btn');
-        const agentTokenInput = document.getElementById('agent-token-input');
-        const agentUrlInput = document.getElementById('agent-url-input');
 
         function getProvider() {
             const provider = localStorage.getItem(STORAGE_KEY_PROVIDER);
@@ -888,24 +704,6 @@ Guidelines:
             const apiKey = (localStorage.getItem(config.storageKeyApi) || '').trim();
             const model = (localStorage.getItem(config.storageKeyModel) || config.defaultModel).trim();
             return { provider, ...config, apiKey, model };
-        }
-
-        function normalizeAgentUrl(value) {
-            try {
-                const url = new URL(value);
-                if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(url.hostname)) return null;
-                if (url.username || url.password) return null;
-                return url.origin;
-            } catch (_) {
-                return null;
-            }
-        }
-
-        function getAgentConfig() {
-            const token = (localStorage.getItem(STORAGE_KEY_AGENT_TOKEN) || '').trim();
-            const storedUrl = localStorage.getItem(STORAGE_KEY_AGENT_URL) || DEFAULT_AGENT_URL;
-            const url = normalizeAgentUrl(storedUrl) || DEFAULT_AGENT_URL;
-            return { token, url };
         }
 
         function updateModelOptions(selectedModel) {
@@ -947,11 +745,8 @@ Guidelines:
 
         function openApiModal() {
             const { provider, apiKey, model } = getApiConfig();
-            const { token: agentToken, url: agentUrl } = getAgentConfig();
             providerSelect.value = provider;
             apiKeyInput.value = apiKey;
-            agentTokenInput.value = agentToken;
-            agentUrlInput.value = agentUrl;
             apiKeyInput.type = 'password';
             const config = PROVIDERS[provider];
             apiKeyInput.placeholder = config.keyPlaceholder;
@@ -998,12 +793,6 @@ Guidelines:
             const model = modelSelect.value === 'custom'
                 ? (customModelInput.value.trim() || config.defaultModel)
                 : modelSelect.value;
-            const agentToken = agentTokenInput.value.trim();
-            const agentUrl = normalizeAgentUrl(agentUrlInput.value.trim());
-            if (!agentUrl) {
-                showToast('URL agent locale invalide');
-                return;
-            }
 
             localStorage.setItem(STORAGE_KEY_PROVIDER, provider);
             if (key) {
@@ -1012,12 +801,6 @@ Guidelines:
                 localStorage.removeItem(config.storageKeyApi);
             }
             localStorage.setItem(config.storageKeyModel, model);
-            if (agentToken) {
-                localStorage.setItem(STORAGE_KEY_AGENT_TOKEN, agentToken);
-            } else {
-                localStorage.removeItem(STORAGE_KEY_AGENT_TOKEN);
-            }
-            localStorage.setItem(STORAGE_KEY_AGENT_URL, agentUrl);
             showToast(key ? `Configuration ${config.name} enregistrée` : 'Clé vide — mode démo actif');
             updateApiStatusIndicator();
             closeApiModal();
@@ -1028,12 +811,8 @@ Guidelines:
             const config = PROVIDERS[provider];
             localStorage.removeItem(config.storageKeyApi);
             localStorage.removeItem(config.storageKeyModel);
-            localStorage.removeItem(STORAGE_KEY_AGENT_TOKEN);
             localStorage.setItem(STORAGE_KEY_PROVIDER, provider);
-            localStorage.setItem(STORAGE_KEY_AGENT_URL, DEFAULT_AGENT_URL);
             apiKeyInput.value = '';
-            agentTokenInput.value = '';
-            agentUrlInput.value = DEFAULT_AGENT_URL;
             updateModelOptions(config.defaultModel);
             updateApiStatusIndicator();
             showToast(`Clé API ${config.name} effacée — mode démo actif`);
@@ -1052,8 +831,24 @@ Guidelines:
             return null;
         }
 
-        function updateCanvasWithCode(code) {
-            rawCode = code;
+        function normalizeHTMLDocument(code) {
+            if (typeof code !== 'string' || !code.trim()) {
+                throw new Error('Le document HTML est vide.');
+            }
+            const document = code.trim();
+            if (/<!doctype|<html[\s>]/i.test(document)) return document;
+
+            const tailwindScript = '<' + 'script src="https://cdn.tailwindcss.com"></' + 'script>';
+            return '<!doctype html><html lang="fr"><head>'
+                + '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+                + tailwindScript
+                + '</head><body class="bg-white text-zinc-900 p-6 font-sans antialiased">'
+                + document
+                + '</body></html>';
+        }
+
+        function updateCanvasWithCode(code, persist = true) {
+            rawCode = normalizeHTMLDocument(code);
             document.getElementById('code-block').innerHTML = highlightHTML(rawCode);
 
             const staticPreview = document.getElementById('static-preview');
@@ -1067,24 +862,52 @@ Guidelines:
                 previewFrame.style.maxWidth = '100%';
             }
 
-            const hasFullDoc = /<!doctype|<html/i.test(code);
-            if (hasFullDoc) {
-                liveIframe.srcdoc = code;
-            } else {
-                const openScript = '<' + 'script src="https://cdn.tailwindcss.com"></' + 'script>';
-                liveIframe.srcdoc = '<!DOCTYPE html>'
-                    + '<html lang="fr">'
-                    + '<head>'
-                    + '<meta charset="UTF-8">'
-                    + '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
-                    + openScript
-                    + '</head>'
-                    + '<body class="bg-white text-zinc-900 p-6 font-sans antialiased">'
-                    + code
-                    + '</body>'
-                    + '</html>';
+            liveIframe.srcdoc = rawCode;
+
+            if (persist) {
+                try {
+                    localStorage.setItem(PROJECT_STORAGE_KEY, rawCode);
+                } catch (error) {
+                    showToast('Aperçu mis à jour, mais sauvegarde locale impossible.');
+                }
             }
         }
+
+        function restoreProject() {
+            try {
+                updateCanvasWithCode(localStorage.getItem(PROJECT_STORAGE_KEY) || rawCode, false);
+            } catch (error) {
+                updateCanvasWithCode(rawCode, false);
+                showToast('Projet local illisible : le modèle de départ a été chargé.');
+            }
+        }
+
+        document.getElementById('download-html-btn').addEventListener('click', () => {
+            const blob = new Blob([rawCode], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'index.html';
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast('index.html téléchargé');
+        });
+
+        const htmlFileInput = document.getElementById('html-file-input');
+        document.getElementById('import-html-btn').addEventListener('click', () => htmlFileInput.click());
+        htmlFileInput.addEventListener('change', async () => {
+            const file = htmlFileInput.files?.[0];
+            if (!file) return;
+            try {
+                if (file.size > 2_000_000) throw new Error('Le fichier dépasse la limite de 2 Mo.');
+                updateCanvasWithCode(await file.text());
+                showToast('Fichier HTML chargé dans l’aperçu');
+            } catch (error) {
+                showToast(error.message || 'Impossible de charger ce fichier HTML.');
+            } finally {
+                htmlFileInput.value = '';
+            }
+        });
 
         const chatForm = document.getElementById('chat-form');
         const chatInput = document.getElementById('chat-input');
@@ -1505,11 +1328,13 @@ Guidelines:
                         </svg>
                     </div>
                     <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-1">Nouvelle conversation</h3>
-                    <p class="text-xs text-zinc-500 dark:text-zinc-400 max-w-[240px]">Décrivez l'interface que vous souhaitez créer pour commencer.</p>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400 max-w-[240px]">Décrivez le site ou la modification à apporter à votre fichier index.html.</p>
                 </div>
             `;
             showToast('Nouvelle conversation prête');
         });
+
+        restoreProject();
     </script>
 </body>
 </html>
