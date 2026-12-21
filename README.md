@@ -5,7 +5,7 @@ Blaze est un studio de création web assisté par IA, conçu pour travailler sur
 ## Utilisation
 
 1. Ouvrez Blaze dans votre navigateur.
-2. Dans **API**, choisissez un fournisseur et saisissez votre clé API.
+2. Dans **API**, choisissez Groq, Coarena, OpenRouter ou Z.ai (Zhipu AI), puis saisissez votre clé API. Z.ai propose `GLM-4.5-Flash` comme modèle gratuit ; vérifiez les modèles et quotas disponibles dans votre compte.
 3. Décrivez le site à créer ou la modification à apporter. L’IA met à jour le document complet et l’aperçu.
 4. Le projet est sauvegardé automatiquement dans le stockage local du navigateur. Utilisez **Ouvrir** pour reprendre un fichier HTML et **Télécharger HTML** pour exporter le projet courant sous `index.html`.
 
@@ -13,6 +13,6 @@ L’agent n’a pas accès aux fichiers de votre ordinateur ni à un terminal. I
 
 ## Hébergement sur Vercel
 
-Importez le dépôt GitHub dans Vercel et sélectionnez la branche `copilot/netlify-single-html` (ou `main` après fusion). Choisissez le préréglage **Other**, laissez la commande de build vide et utilisez `.` comme dossier de sortie. `vercel.json` publie le site statique et redirige `/` vers `Blaze.html`.
+Importez le dépôt GitHub dans Vercel et sélectionnez la branche `main`. Choisissez le préréglage **Other**, laissez la commande de build vide et utilisez `.` comme dossier de sortie. `vercel.json` publie le site statique et redirige `/` vers `Blaze.html`.
 
 Chaque visiteur configure sa propre clé API. La clé est stockée dans son navigateur et envoyée directement au fournisseur choisi ; ne la mettez jamais dans le dépôt ou le code public.

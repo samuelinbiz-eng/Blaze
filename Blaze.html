@@ -356,6 +356,7 @@
                     <option value="groq">Groq</option>
                     <option value="coarena">Coarena</option>
                     <option value="openrouter">OpenRouter</option>
+                    <option value="zai">Z.ai (Zhipu AI)</option>
                 </select>
             </div>
 
@@ -385,6 +386,7 @@
                 Votre clé est stockée localement dans votre navigateur (<code class="font-mono text-[10px]">localStorage</code>) et envoyée uniquement à <code id="api-endpoint-note" class="font-mono text-[10px]">api.groq.com</code>.
             </p>
             <p id="provider-privacy-note" class="hidden rounded-[3px] bg-amber-100 dark:bg-amber-900/40 px-3 py-2.5 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed"></p>
+            <p id="provider-info-note" class="hidden rounded-[3px] bg-blue-50 dark:bg-blue-950/40 px-3 py-2.5 text-[11px] text-blue-800 dark:text-blue-200 leading-relaxed"></p>
 
             <!-- Boutons d'action -->
             <div class="flex items-center justify-between gap-2 pt-1">
@@ -584,6 +586,17 @@
                 keyPlaceholder: 'sk-or-v1-...',
                 storageKeyApi: 'studio_ia_openrouter_key',
                 storageKeyModel: 'studio_ia_openrouter_model'
+            },
+            zai: {
+                name: 'Z.ai (Zhipu AI)',
+                endpoint: 'https://api.z.ai/api/paas/v4/chat/completions',
+                endpointLabel: 'api.z.ai',
+                defaultModel: 'glm-4.5-flash',
+                models: ['glm-4.5-flash'],
+                keyPlaceholder: 'Clé API Z.ai',
+                storageKeyApi: 'studio_ia_zai_key',
+                storageKeyModel: 'studio_ia_zai_model',
+                infoNote: 'GLM-4.5-Flash est proposé gratuitement par Z.ai. Les modèles et quotas gratuits peuvent changer ; vérifiez leur disponibilité dans votre compte Z.ai.'
             }
         };
 
@@ -687,6 +700,7 @@ Règles de travail:
         const apiKeyInput = document.getElementById('api-key-input');
         const apiEndpointNote = document.getElementById('api-endpoint-note');
         const providerPrivacyNote = document.getElementById('provider-privacy-note');
+        const providerInfoNote = document.getElementById('provider-info-note');
         const toggleKeyVisibilityBtn = document.getElementById('toggle-key-visibility');
         const modelSelect = document.getElementById('model-select');
         const customModelInput = document.getElementById('custom-model-input');
@@ -729,6 +743,8 @@ Règles de travail:
             apiEndpointNote.textContent = config.endpointLabel;
             providerPrivacyNote.textContent = config.privacyNote || '';
             providerPrivacyNote.classList.toggle('hidden', !config.privacyNote);
+            providerInfoNote.textContent = config.infoNote || '';
+            providerInfoNote.classList.toggle('hidden', !config.infoNote);
             updateModelOptions(localStorage.getItem(config.storageKeyModel) || config.defaultModel);
         }
 
@@ -753,6 +769,8 @@ Règles de travail:
             apiEndpointNote.textContent = config.endpointLabel;
             providerPrivacyNote.textContent = config.privacyNote || '';
             providerPrivacyNote.classList.toggle('hidden', !config.privacyNote);
+            providerInfoNote.textContent = config.infoNote || '';
+            providerInfoNote.classList.toggle('hidden', !config.infoNote);
             updateModelOptions(model);
 
             apiModal.classList.remove('hidden');
