@@ -376,7 +376,7 @@
 
             <!-- Note de confidentialité -->
             <p class="rounded-[3px] bg-zinc-100/80 dark:bg-zinc-800/60 px-3 py-2.5 text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                Votre clé est stockée localement dans votre navigateur (<code class="font-mono text-[10px]">localStorage</code>) et envoyée uniquement à <code id="api-endpoint-note" class="font-mono text-[10px]">api.groq.com</code>.
+                Votre clé est conservée dans la session du navigateur (<code class="font-mono text-[10px]">sessionStorage</code>) et envoyée uniquement à <code id="api-endpoint-note" class="font-mono text-[10px]">api.groq.com</code>.
             </p>
             <p id="provider-privacy-note" class="hidden rounded-[3px] bg-amber-100 dark:bg-amber-900/40 px-3 py-2.5 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed"></p>
 
@@ -390,7 +390,7 @@
                     <label for="agent-url-input" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300">URL locale</label>
                     <input id="agent-url-input" type="url" value="http://127.0.0.1:8765" class="w-full rounded-[3px] bg-zinc-100 dark:bg-zinc-800 px-3 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100 focus:outline-none focus:bg-zinc-200/70 dark:focus:bg-zinc-700/70 transition-colors">
                 </div>
-                <p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">Serveur loopback uniquement. Les commandes shell restent désactivées sauf si BLAZE_ALLOW_COMMANDS=1.</p>
+                <p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">Serveur loopback uniquement. Le jeton est conservé pour la session en cours. Les commandes shell restent désactivées sauf si BLAZE_ALLOW_COMMANDS=1.</p>
             </div>
 
             <!-- Boutons d'action -->
@@ -556,7 +556,7 @@
         });
 
         // ==========================================
-        // CONFIGURATION DES FOURNISSEURS IA (localStorage)
+        // CONFIGURATION DES FOURNISSEURS IA
         // ==========================================
         const STORAGE_KEY_PROVIDER = 'studio_ia_provider';
         const STORAGE_KEY_AGENT_TOKEN = 'studio_ia_agent_token';
@@ -596,6 +596,21 @@
                 storageKeyModel: 'studio_ia_openrouter_model'
             }
         };
+
+        function migrateSecretStorage() {
+            const keys = [STORAGE_KEY_AGENT_TOKEN, ...Object.values(PROVIDERS).map(provider => provider.storageKeyApi)];
+            keys.forEach(key => {
+                const value = localStorage.getItem(key);
+                if (value !== null) {
+                    if (sessionStorage.getItem(key) === null) {
+                        sessionStorage.setItem(key, value);
+                    }
+                    localStorage.removeItem(key);
+                }
+            });
+        }
+
+        migrateSecretStorage();
 
         const SYSTEM_PROMPT = `Tu es un assistant expert en design UI/UX et développement front-end, équivalent à un agent de codage.
 
@@ -885,7 +900,7 @@ Guidelines:
         function getApiConfig() {
             const provider = getProvider();
             const config = PROVIDERS[provider];
-            const apiKey = (localStorage.getItem(config.storageKeyApi) || '').trim();
+            const apiKey = (sessionStorage.getItem(config.storageKeyApi) || '').trim();
             const model = (localStorage.getItem(config.storageKeyModel) || config.defaultModel).trim();
             return { provider, ...config, apiKey, model };
         }
@@ -902,7 +917,7 @@ Guidelines:
         }
 
         function getAgentConfig() {
-            const token = (localStorage.getItem(STORAGE_KEY_AGENT_TOKEN) || '').trim();
+            const token = (sessionStorage.getItem(STORAGE_KEY_AGENT_TOKEN) || '').trim();
             const storedUrl = localStorage.getItem(STORAGE_KEY_AGENT_URL) || DEFAULT_AGENT_URL;
             const url = normalizeAgentUrl(storedUrl) || DEFAULT_AGENT_URL;
             return { token, url };
@@ -926,7 +941,7 @@ Guidelines:
 
         function loadProviderFields() {
             const config = PROVIDERS[providerSelect.value];
-            apiKeyInput.value = (localStorage.getItem(config.storageKeyApi) || '').trim();
+            apiKeyInput.value = (sessionStorage.getItem(config.storageKeyApi) || '').trim();
             apiKeyInput.placeholder = config.keyPlaceholder;
             apiEndpointNote.textContent = config.endpointLabel;
             providerPrivacyNote.textContent = config.privacyNote || '';
@@ -1007,15 +1022,15 @@ Guidelines:
 
             localStorage.setItem(STORAGE_KEY_PROVIDER, provider);
             if (key) {
-                localStorage.setItem(config.storageKeyApi, key);
+                sessionStorage.setItem(config.storageKeyApi, key);
             } else {
-                localStorage.removeItem(config.storageKeyApi);
+                sessionStorage.removeItem(config.storageKeyApi);
             }
             localStorage.setItem(config.storageKeyModel, model);
             if (agentToken) {
-                localStorage.setItem(STORAGE_KEY_AGENT_TOKEN, agentToken);
+                sessionStorage.setItem(STORAGE_KEY_AGENT_TOKEN, agentToken);
             } else {
-                localStorage.removeItem(STORAGE_KEY_AGENT_TOKEN);
+                sessionStorage.removeItem(STORAGE_KEY_AGENT_TOKEN);
             }
             localStorage.setItem(STORAGE_KEY_AGENT_URL, agentUrl);
             showToast(key ? `Configuration ${config.name} enregistrée` : 'Clé vide — mode démo actif');
@@ -1026,9 +1041,9 @@ Guidelines:
         clearApiBtn.addEventListener('click', () => {
             const provider = providerSelect.value;
             const config = PROVIDERS[provider];
-            localStorage.removeItem(config.storageKeyApi);
+            sessionStorage.removeItem(config.storageKeyApi);
             localStorage.removeItem(config.storageKeyModel);
-            localStorage.removeItem(STORAGE_KEY_AGENT_TOKEN);
+            sessionStorage.removeItem(STORAGE_KEY_AGENT_TOKEN);
             localStorage.setItem(STORAGE_KEY_PROVIDER, provider);
             localStorage.setItem(STORAGE_KEY_AGENT_URL, DEFAULT_AGENT_URL);
             apiKeyInput.value = '';
@@ -1319,7 +1334,6 @@ Guidelines:
                 'Content-Type': 'application/json'
             };
             if (provider === 'openrouter') {
-                headers['HTTP-Referer'] = window.location.href || 'http://localhost';
                 headers['X-Title'] = 'Studio IA';
             }
 
