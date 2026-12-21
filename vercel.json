@@ -1,0 +1,9 @@
+{
+  "outputDirectory": ".",
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/Blaze.html"
+    }
+  ]
+}
