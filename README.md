@@ -1,36 +1,18 @@
 # Blaze
 
-## Agent de codage local
+Blaze est un studio de création web assisté par IA, conçu pour travailler sur **un seul fichier `index.html`**. Le HTML, le CSS et le JavaScript du site généré restent dans ce document, qui est affiché en direct dans l’aperçu.
 
-Le serveur Python utilise uniquement la bibliothèque standard et écoute sur `127.0.0.1`.
+## Utilisation
 
-1. Définissez un jeton aléatoire dans votre environnement, sans le committer :
-   ```bash
-   export BLAZE_AGENT_TOKEN='votre_jeton_local'
-   ```
-2. Facultatif : définissez le workspace et le port.
-   ```bash
-   export BLAZE_WORKSPACE="$PWD"
-   export BLAZE_AGENT_PORT=8765
-   ```
-3. Lancez le serveur.
-   ```bash
-   python3 agent_server.py
-   ```
-4. Ouvrez `http://127.0.0.1:8765/` et renseignez le même jeton dans la modale **API → Agent de codage local**.
+1. Ouvrez Blaze dans votre navigateur.
+2. Dans **API**, choisissez un fournisseur et saisissez votre clé API.
+3. Décrivez le site à créer ou la modification à apporter. L’IA met à jour le document complet et l’aperçu.
+4. Le projet est sauvegardé automatiquement dans le stockage local du navigateur. Utilisez **Ouvrir** pour reprendre un fichier HTML et **Télécharger HTML** pour exporter le projet courant sous `index.html`.
 
-Les outils `read_file`, `write_file`, `list_directory` et `search_files` sont alors disponibles dans le chat. Les chemins sont confinés au workspace et les fichiers sensibles (`.env`, `.git`, clés privées) sont bloqués.
+L’agent n’a pas accès aux fichiers de votre ordinateur ni à un terminal. Il modifie uniquement le document HTML chargé dans Blaze. L’aperçu est isolé dans une iframe sandboxée.
 
-L’exécution de commandes est désactivée par défaut. Pour l’activer explicitement sur une machine locale de confiance :
+## Hébergement sur Netlify
 
-```bash
-export BLAZE_ALLOW_COMMANDS=1
-```
+Le dépôt contient une configuration Netlify prête pour le site statique. Connectez le dépôt GitHub à Netlify, choisissez la branche `main`, puis lancez le déploiement sans build command. `netlify.toml` publie `Blaze.html` à la racine du site.
 
-Les commandes héritent d’un environnement minimal sans les secrets du serveur et ont un timeout maximal de 120 secondes.
-
-## Tests
-
-```bash
-python3 -m unittest -v test_agent_server.py
-```
+Chaque visiteur configure sa propre clé API. La clé est stockée dans son navigateur et envoyée directement au fournisseur choisi ; ne la mettez jamais dans le dépôt ou le code public.
