@@ -21,6 +21,8 @@ Le serveur Python utilise uniquement la bibliothèque standard et écoute sur `1
 
 Les outils `read_file`, `write_file`, `list_directory` et `search_files` sont alors disponibles dans le chat. Les chemins sont confinés au workspace et les fichiers sensibles (`.env`, `.git`, clés privées) sont bloqués.
 
+Les clés API et le jeton local sont conservés dans `sessionStorage`, donc supprimés à la fermeture de l’onglet. Les anciennes valeurs de `localStorage` sont migrées puis supprimées. Le serveur envoie également `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` et `Permissions-Policy` restrictive.
+
 L’exécution de commandes est désactivée par défaut. Pour l’activer explicitement sur une machine locale de confiance :
 
 ```bash

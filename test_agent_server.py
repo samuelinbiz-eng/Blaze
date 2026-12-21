@@ -103,6 +103,21 @@ class AgentServerTests(unittest.TestCase):
         status, _ = self.request('GET', '/api/health', host='evil.example')
         self.assertEqual(status, 403)
 
+    def test_security_headers(self):
+        connection = HTTPConnection('127.0.0.1', self.port, timeout=5)
+        connection.request('GET', '/api/health', headers={
+            'Host': f'127.0.0.1:{self.port}',
+            'Authorization': 'Bearer test-token',
+        })
+        response = connection.getresponse()
+        self.assertEqual(response.status, 200)
+        self.assertEqual(response.getheader('Referrer-Policy'), 'no-referrer')
+        self.assertEqual(response.getheader('X-Frame-Options'), 'DENY')
+        self.assertEqual(response.getheader('X-Content-Type-Options'), 'nosniff')
+        self.assertIn('camera=()', response.getheader('Permissions-Policy'))
+        response.read()
+        connection.close()
+
     def test_static_page_is_served(self):
         status, data = self.request('GET', '/', token=None)
         self.assertEqual(status, 200)
