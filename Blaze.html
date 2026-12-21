@@ -348,6 +348,7 @@
                 <label for="provider-select" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300">Fournisseur</label>
                 <select id="provider-select" class="w-full rounded-[3px] bg-zinc-100 dark:bg-zinc-800 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 focus:outline-none focus:bg-zinc-200/70 dark:focus:bg-zinc-700/70 transition-colors">
                     <option value="groq">Groq</option>
+                    <option value="coarena">Coarena</option>
                     <option value="openrouter">OpenRouter</option>
                 </select>
             </div>
@@ -377,6 +378,7 @@
             <p class="rounded-[3px] bg-zinc-100/80 dark:bg-zinc-800/60 px-3 py-2.5 text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
                 Votre clé est stockée localement dans votre navigateur (<code class="font-mono text-[10px]">localStorage</code>) et envoyée uniquement à <code id="api-endpoint-note" class="font-mono text-[10px]">api.groq.com</code>.
             </p>
+            <p id="provider-privacy-note" class="hidden rounded-[3px] bg-amber-100 dark:bg-amber-900/40 px-3 py-2.5 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed"></p>
 
             <!-- Boutons d'action -->
             <div class="flex items-center justify-between gap-2 pt-1">
@@ -556,6 +558,17 @@
                 storageKeyApi: 'studio_ia_groq_key',
                 storageKeyModel: 'studio_ia_groq_model'
             },
+            coarena: {
+                name: 'Coarena',
+                endpoint: 'https://coarena.ai/api/v1/chat/completions',
+                endpointLabel: 'coarena.ai/api/v1/chat/completions',
+                defaultModel: 'claude-fable-5',
+                models: ['claude-fable-5'],
+                keyPlaceholder: 'coa_...',
+                storageKeyApi: 'studio_ia_coarena_key',
+                storageKeyModel: 'studio_ia_coarena_model',
+                privacyNote: 'Coarena stocke les prompts et les réponses et peut les utiliser dans des datasets. Ne saisissez pas de données sensibles.'
+            },
             openrouter: {
                 name: 'OpenRouter',
                 endpoint: 'https://openrouter.ai/api/v1/chat/completions',
@@ -732,6 +745,7 @@ Guidelines:
         const providerSelect = document.getElementById('provider-select');
         const apiKeyInput = document.getElementById('api-key-input');
         const apiEndpointNote = document.getElementById('api-endpoint-note');
+        const providerPrivacyNote = document.getElementById('provider-privacy-note');
         const toggleKeyVisibilityBtn = document.getElementById('toggle-key-visibility');
         const modelSelect = document.getElementById('model-select');
         const customModelInput = document.getElementById('custom-model-input');
@@ -772,6 +786,8 @@ Guidelines:
             apiKeyInput.value = (localStorage.getItem(config.storageKeyApi) || '').trim();
             apiKeyInput.placeholder = config.keyPlaceholder;
             apiEndpointNote.textContent = config.endpointLabel;
+            providerPrivacyNote.textContent = config.privacyNote || '';
+            providerPrivacyNote.classList.toggle('hidden', !config.privacyNote);
             updateModelOptions(localStorage.getItem(config.storageKeyModel) || config.defaultModel);
         }
 
@@ -794,6 +810,8 @@ Guidelines:
             const config = PROVIDERS[provider];
             apiKeyInput.placeholder = config.keyPlaceholder;
             apiEndpointNote.textContent = config.endpointLabel;
+            providerPrivacyNote.textContent = config.privacyNote || '';
+            providerPrivacyNote.classList.toggle('hidden', !config.privacyNote);
             updateModelOptions(model);
 
             apiModal.classList.remove('hidden');
