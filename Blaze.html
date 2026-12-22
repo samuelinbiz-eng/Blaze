@@ -1742,6 +1742,12 @@ Règles de travail:
                 return;
             }
 
+            // Garde-fou conversationnel : salutations courts = réponse directe, pas de génération
+            if (text.length <= 30 && /^(salut|hello|hi|hey|bonjour|bonsoir|merci|bye|au revoir|ok|ça va|ca va|d accord|d'accord)[\s!.]*$/i.test(text)) {
+                appendAiMessage('<p>Bonjour ! Décris-moi le site ou la modification à apporter — par exemple « une landing page pour ma boulangerie ».</p>');
+                return;
+            }
+
             isGenerating = true;
             const mySession = session;
             sendBtn.disabled = true;
