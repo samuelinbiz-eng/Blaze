@@ -132,6 +132,12 @@
                         </svg>
                         Nouveau
                     </button>
+                    <button id="copy-chat-btn" title="Copier la discussion pour la partager" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-200/60 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
+                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                        </svg>
+                        Discussion
+                    </button>
                 </div>
             </header>
 
@@ -490,6 +496,45 @@
             }
             document.body.removeChild(textarea);
         }
+
+        // Copie de la discussion complète pour la partager
+        function copyConversation() {
+            const lines = [];
+            for (const msg of conversationHistory) {
+                if (msg.role === 'system') continue;
+                if (msg.role === 'user') {
+                    lines.push('Moi : ' + msg.content);
+                } else if (msg.role === 'assistant') {
+                    if (msg.content) lines.push('Blaze : ' + msg.content);
+                    if (Array.isArray(msg.tool_calls)) {
+                        for (const tc of msg.tool_calls) {
+                            let args = '';
+                            try { args = JSON.stringify(JSON.parse(tc.function.arguments || '{}')).slice(0, 150); }
+                            catch (_) { args = String(tc.function.arguments || '').slice(0, 150); }
+                            lines.push('  → outil ' + tc.function.name + ' ' + args);
+                        }
+                    }
+                } else if (msg.role === 'tool') {
+                    lines.push('  ← résultat : ' + String(msg.content || '').slice(0, 200));
+                }
+            }
+            const text = lines.length ? lines.join('\n\n') : 'Discussion vide';
+            const done = () => showToast('Discussion copiée !');
+            const fail = () => showToast('Copie impossible');
+            if (navigator.clipboard?.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(fail);
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); done(); } catch (_) { fail(); }
+                document.body.removeChild(ta);
+            }
+        }
+        document.getElementById('copy-chat-btn').addEventListener('click', copyConversation);
 
         // Notification toast
         function showToast(message) {
@@ -1799,12 +1844,37 @@ Règles de travail:
                 let spec = null;
                 try {
                     spec = await callJson([
-                        { role: 'system', content: 'Tu planifies la création d\'un site web mono-fichier. Réponds UNIQUEMENT par un JSON {"resume":"demande reformulée en une phrase","fonctions":["3 à 5 fonctions concrètes"],"criteres":["3 à 5 critères de qualité vérifiables dans le code"],"raisonnement":["2 à 3 justifications courtes des choix majeurs"]}. Rien d\'autre.' },
+                        { role: 'system', content: 'Tu analyses une demande pour un studio de création de sites web mono-fichier. Réponds UNIQUEMENT par un JSON {"resume":"demande reformulée en une phrase","conversation":true si le message est une salutation ou une question générale SANS demande de créer/modifier un site, false sinon,"fonctions":["3 à 5 fonctions concrètes si demande de site"],"criteres":["3 à 5 critères de qualité vérifiables dans le code si demande de site"],"raisonnement":["2 à 3 justifications courtes des choix majeurs"]}. Rien d\'autre.' },
                         { role: 'user', content: text }
                     ], config, mySession, 800, 0.2);
                 } catch (_) { spec = null; }
                 removeLoadingIndicator();
                 if (mySession !== session) return;
+                // Message conversationnel (salutation, question générale) : réponse directe sans génération de site
+                if (spec && spec.conversation === true) {
+                    let conversationBubble = null;
+                    const replyMsg = await callChatCompletion([
+                        { role: 'system', content: 'Tu es Blaze, un assistant de création de sites web. L\'utilisateur a juste salué ou posé une question générale sans demander de site. Réponds simplement, brièvement et naturellement en français pour engager la conversation. Ne génère aucun code et n\'appelle aucun outil.' },
+                        { role: 'user', content: text }
+                    ], [], config, mySession, (event) => {
+                        if (mySession !== session) return;
+                        if (event.type === 'token') {
+                            if (!conversationBubble) conversationBubble = createStreamingBubble();
+                            conversationBubble.update(event.content);
+                        }
+                    });
+                    if (mySession !== session) return;
+                    if (replyMsg && replyMsg.content) {
+                        const html = renderMarkdown(replyMsg.content);
+                        if (conversationBubble) conversationBubble.finalize(html);
+                        else { removeLoadingIndicator(); appendAiMessage(html); }
+                    } else {
+                        conversationBubble?.remove();
+                        removeLoadingIndicator();
+                    }
+                    stopReflection(true);
+                    return;
+                }
                 if (spec && (spec.fonctions || spec.criteres)) {
                     const notes = (Array.isArray(spec.raisonnement) ? spec.raisonnement : []).slice(0, 3);
                     appendPlanText(notes.length ? notes.join(' ') : (spec.resume || text));
