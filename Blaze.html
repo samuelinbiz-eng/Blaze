@@ -1427,13 +1427,26 @@ Règles de travail:
                 if (mySession !== session) return null;
 
                 if (!response.ok) {
-                    if (response.status >= 500 && attempt < 2) {
-                        const backoff = Math.pow(2, attempt) * 1000;
-                        updateLoadingText(`Erreur serveur (${response.status}), nouvelle tentative dans ${backoff/1000}s...`);
+                    const isRateLimit = response.status === 429;
+                    const isServerError = response.status >= 500;
+                    if ((isRateLimit || isServerError) && attempt < 2) {
+                        let backoff = Math.pow(2, attempt) * 1000;
+                        // Respecter le header Retry-After du provider (en secondes) s'il est présent
+                        const retryAfter = response.headers.get('Retry-After');
+                        if (retryAfter) {
+                            const seconds = parseInt(retryAfter, 10);
+                            if (!isNaN(seconds)) backoff = Math.max(backoff, seconds * 1000);
+                        }
+                        if (isRateLimit) backoff *= 2;
+                        const label = isRateLimit ? 'Limite de requêtes atteinte' : `Erreur serveur (${response.status})`;
+                        updateLoadingText(`${label}, nouvelle tentative dans ${Math.round(backoff / 1000)}s...`);
                         await new Promise(r => setTimeout(r, backoff));
                         continue;
                     }
                     const data = await response.json().catch(() => ({}));
+                    if (isRateLimit) {
+                        throw new Error(`Limite de requêtes ${config.name || 'du provider'} atteinte (429). Patiente quelques instants puis réessaie, change de modèle, ou utilise un autre fournisseur.`);
+                    }
                     throw new Error(data?.error?.message || `Erreur HTTP ${response.status}`);
                 }
 
