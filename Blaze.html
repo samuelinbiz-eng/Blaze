@@ -1807,12 +1807,6 @@ Règles de travail:
                 return;
             }
 
-            // Garde-fou conversationnel : salutations courts = réponse directe, pas de génération
-            if (text.length <= 30 && /^(salut|hello|hi|hey|bonjour|bonsoir|merci|bye|au revoir|ok|ça va|ca va|d accord|d'accord)[\s!.]*$/i.test(text)) {
-                appendAiMessage('<p>Bonjour ! Décris-moi le site ou la modification à apporter — par exemple « une landing page pour ma boulangerie ».</p>');
-                return;
-            }
-
             isGenerating = true;
             const mySession = session;
             sendBtn.disabled = true;
@@ -1822,6 +1816,7 @@ Règles de travail:
             const MAX_AGENT_ITERATIONS = 15;
             let activeStreamingBubble = null;
             let generationOk = false;
+            let codeModified = false;
 
             try {
                 // Étape 1 : Planification (workflow type Platinum)
@@ -1878,6 +1873,9 @@ Règles de travail:
                             updateLoadingText(`Exécution de ${toolName}...`);
                             const result = await dispatchTool(toolName, toolArgs);
                             removeLoadingIndicator();
+                            if ((toolName === 'apply_edits' || toolName === 'update_canvas') && typeof result === 'string' && !result.startsWith('Erreur')) {
+                                codeModified = true;
+                            }
                             
                             // Afficher le résultat de l'outil dans le chat
                             let parsedArgs = {};
@@ -1911,6 +1909,7 @@ Règles de travail:
                         // Si du code a été extrait (ancien format), le mettre à jour
                         if (extractedCode) {
                             updateCanvasWithCode(extractedCode);
+                            codeModified = true;
                             htmlReply += `
                                 <button onclick="switchMode('preview')" class="w-full sm:w-auto flex items-center gap-3 px-3.5 py-2.5 rounded-[4px] bg-zinc-100/90 dark:bg-zinc-900 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors text-left group">
                                     <div class="w-8 h-8 rounded-[3px] bg-white dark:bg-zinc-800 flex items-center justify-center text-zinc-600 dark:text-zinc-300 group-hover:bg-zinc-900 group-hover:text-white dark:group-hover:bg-zinc-100 group-hover:text-zinc-900 transition-colors">
@@ -1948,7 +1947,8 @@ Règles de travail:
                 }
 
                 // Étape 3 : Auto-critique du code produit face au plan
-                if (generationOk && spec && Array.isArray(spec.criteres) && spec.criteres.length && mySession === session) {
+                // (uniquement si le code a réellement été modifié pendant la génération)
+                if (generationOk && codeModified && spec && Array.isArray(spec.criteres) && spec.criteres.length && mySession === session) {
                     appendLoadingIndicator();
                     updateLoadingText('Auto-critique...');
                     let critique = null;
