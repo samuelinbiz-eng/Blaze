@@ -1488,6 +1488,12 @@ Règles de travail:
                     if (isRateLimit) {
                         throw new Error(`Limite de requêtes ${config.name || 'du provider'} atteinte (429). Patiente quelques instants puis réessaie, change de modèle, ou utilise un autre fournisseur.`);
                     }
+                    if (response.status === 401) {
+                        throw new Error(`Clé API invalide (401) pour ${config.name || 'le provider'}. Ouvre les settings API et vérifie que ta clé est correcte (elle commence par sk-or-v1- pour OpenRouter).`);
+                    }
+                    if (response.status === 403) {
+                        throw new Error(`Accès refusé (403) pour ${config.name || 'le provider'}. Vérifie les permissions de ta clé API.`);
+                    }
                     throw new Error(data?.error?.message || `Erreur HTTP ${response.status}`);
                 }
 
@@ -1582,6 +1588,9 @@ Règles de travail:
             if (!response.ok) {
                 if (response.status === 429) {
                     throw new Error(`Limite de requêtes ${config.name || 'du provider'} atteinte (429). Patiente puis réessaie.`);
+                }
+                if (response.status === 401) {
+                    throw new Error(`Clé API invalide (401) pour ${config.name || 'le provider'}. Vérifie ta clé dans les settings API.`);
                 }
                 throw new Error(data?.error?.message || `Erreur HTTP ${response.status}`);
             }
