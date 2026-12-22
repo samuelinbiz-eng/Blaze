@@ -88,6 +88,10 @@
         .work-action .w-ico { width: 16px; height: 16px; flex-shrink: 0; margin-top: 3px; color: #a1a1aa; }
         .dark .work-action .w-ico { color: #71717a; }
         .work-action .action-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+        /* Cadre téléphone pour la vue mobile de l’aperçu */
+        #preview-frame.viewport-mobile { border: 1px solid #e4e4e7; border-radius: 14px; overflow: hidden; box-shadow: 0 12px 32px rgb(0 0 0 / 10%); margin: 0 auto; }
+        .dark #preview-frame.viewport-mobile { border-color: #27272a; }
         @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
@@ -433,20 +437,32 @@
         }
 
         // Basculer la taille du viewport (Desktop / Mobile)
-        function setViewport(size) {
+        let currentViewport = 'desktop';
+
+        function applyViewport() {
             const frame = document.getElementById('preview-frame');
-            const liveIframe = document.getElementById('live-iframe');
+            if (!frame) return;
+            if (currentViewport === 'mobile') {
+                frame.style.width = '390px';
+                frame.style.maxWidth = '390px';
+                frame.classList.add('viewport-mobile');
+            } else {
+                frame.style.width = '100%';
+                frame.style.maxWidth = '100%';
+                frame.classList.remove('viewport-mobile');
+            }
+        }
+
+        function setViewport(size) {
+            currentViewport = size;
+            applyViewport();
             const btnDesktop = document.getElementById('vp-desktop');
             const btnMobile = document.getElementById('vp-mobile');
 
             if (size === 'mobile') {
-                frame.style.width = '340px';
-                frame.style.maxWidth = '340px';
                 btnMobile.className = 'p-1.5 rounded-[2px] bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 transition-all';
                 btnDesktop.className = 'p-1.5 rounded-[2px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-all';
             } else {
-                frame.style.width = '100%';
-                frame.style.maxWidth = '100%';
                 btnDesktop.className = 'p-1.5 rounded-[2px] bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 transition-all';
                 btnMobile.className = 'p-1.5 rounded-[2px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-all';
             }
@@ -1146,9 +1162,7 @@ Règles de travail:
             staticPreview.classList.add('hidden');
             liveIframe.classList.remove('hidden');
 
-            if (previewFrame.style.maxWidth !== '340px') {
-                previewFrame.style.maxWidth = '100%';
-            }
+            applyViewport();
 
             previewLogs.length = 0;
             renderConsoleLogs();
