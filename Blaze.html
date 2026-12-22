@@ -137,41 +137,15 @@
 
             <!-- Historique des messages -->
             <div id="chat-messages" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-6">
-                
-                <!-- Message Utilisateur exemple -->
-                <div class="flex justify-end animate-fade-in-up min-w-0">
-                    <div class="rounded-[4px] bg-zinc-100 dark:bg-zinc-900 px-4 py-3 text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed space-y-2" style="max-width:85%;min-width:0;width:fit-content;overflow-wrap:anywhere;">
-                        Crée une carte de présentation minimaliste pour une page d'accueil de produit SaaS, avec un badge discret, un titre percutant, une courte description et deux boutons d'action.
-                    </div>
-                </div>
-
-                <!-- Réponse IA exemple -->
-                <div class="flex items-start gap-3 animate-fade-in-up">
-                    <div class="w-7 h-7 flex items-center justify-center shrink-0 mt-0.5">
-                        <svg class="w-3.5 h-3.5 text-zinc-900 dark:text-zinc-100" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18H3" />
+                <div class="h-full flex flex-col items-center justify-center text-center px-6">
+                    <div class="w-10 h-10 rounded-[4px] bg-zinc-100 dark:bg-zinc-900 flex items-center justify-center mb-3">
+                        <svg class="w-5 h-5 text-zinc-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                         </svg>
                     </div>
-                    <div class="flex-1 space-y-3 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
-                        <p>
-                            J'ai créé une carte minimaliste sans bordure, aux coins nets et aux espaces généreux. Elle est immédiatement prête dans l'aperçu à droite.
-                        </p>
-                        
-                        <!-- Carte Artefact cliquable (rappelle le lien avec le panneau de droite) -->
-                        <button onclick="switchMode('preview')" class="w-full sm:w-auto flex items-center gap-3 px-3.5 py-2.5 rounded-[4px] bg-zinc-100/90 dark:bg-zinc-900 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors text-left group">
-                            <div class="w-8 h-8 rounded-[3px] bg-white dark:bg-zinc-800 flex items-center justify-center text-zinc-600 dark:text-zinc-300 group-hover:bg-zinc-900 group-hover:text-white dark:group-hover:bg-zinc-100 dark:group-hover:text-zinc-900 transition-colors">
-                                <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="m10 16-4-4 4-4" /><path d="m14 8 4 4-4 4" />
-                                </svg>
-                            </div>
-                            <div class="pr-2">
-                                <div class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">Carte Landing Page</div>
-                                <div class="text-[11px] text-zinc-500 dark:text-zinc-400">HTML & CSS • Cliquer pour voir</div>
-                            </div>
-                        </button>
-                    </div>
+                    <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-1">Nouveau projet</h3>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400 max-w-[240px]">Décris le site ou la modification à apporter à ton fichier index.html.</p>
                 </div>
-
             </div>
 
             <!-- Barre de saisie en bas -->
@@ -1910,16 +1884,20 @@ Règles de travail:
                         if (extractedCode) {
                             updateCanvasWithCode(extractedCode);
                             codeModified = true;
+                        }
+
+                        // Card d'aperçu cliquable en fin de message si le code a été modifié
+                        if (codeModified) {
                             htmlReply += `
                                 <button onclick="switchMode('preview')" class="w-full sm:w-auto flex items-center gap-3 px-3.5 py-2.5 rounded-[4px] bg-zinc-100/90 dark:bg-zinc-900 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors text-left group">
                                     <div class="w-8 h-8 rounded-[3px] bg-white dark:bg-zinc-800 flex items-center justify-center text-zinc-600 dark:text-zinc-300 group-hover:bg-zinc-900 group-hover:text-white dark:group-hover:bg-zinc-100 group-hover:text-zinc-900 transition-colors">
-                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="m10 16-4-4 4-4" /><path d="m14 8 4 4-4 4" />
                                         </svg>
                                     </div>
                                     <div class="pr-2">
-                                        <div class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">Aperçu mis à jour</div>
-                                        <div class="text-[11px] text-zinc-500 dark:text-zinc-400">HTML & Tailwind • Cliquer pour voir</div>
+                                        <div class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">Carte Landing Page</div>
+                                        <div class="text-[11px] text-zinc-500 dark:text-zinc-400">HTML & CSS • Cliquer pour voir</div>
                                     </div>
                                 </button>
                             `;
