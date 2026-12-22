@@ -1372,13 +1372,9 @@ Règles de travail:
 
         function appendAiMessage(htmlContent, isError = false) {
             const aiMsg = document.createElement('div');
-            aiMsg.className = 'flex items-start gap-3 animate-fade-in-up';
-            const iconColor = isError ? 'text-red-500' : 'text-zinc-900 dark:text-zinc-100';
+            aiMsg.className = 'animate-fade-in-up';
             aiMsg.innerHTML = `
-                <div class="w-7 h-7 flex items-center justify-center shrink-0 mt-0.5 ${iconColor}">
-                    ${lucideIcon(isError ? 'x' : 'sparkles')}
-                </div>
-                <div class="flex-1 space-y-3 text-sm ${isError ? 'text-red-600 dark:text-red-400' : 'text-zinc-700 dark:text-zinc-300'} leading-relaxed">
+                <div class="space-y-3 text-sm ${isError ? 'text-red-600 dark:text-red-400' : 'text-zinc-700 dark:text-zinc-300'} leading-relaxed">
                     ${htmlContent}
                 </div>
             `;
@@ -1631,12 +1627,9 @@ Règles de travail:
         function createStreamingBubble() {
             removeLoadingIndicator();
             const aiMsg = document.createElement('div');
-            aiMsg.className = 'flex items-start gap-3 animate-fade-in-up';
+            aiMsg.className = 'animate-fade-in-up';
             aiMsg.innerHTML = `
-                <div class="w-7 h-7 flex items-center justify-center shrink-0 mt-0.5">
-                    ${lucideIcon('sparkles', 'w-3.5 h-3.5 text-zinc-900 dark:text-zinc-100')}
-                </div>
-                <div class="flex-1 space-y-3 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                <div class="space-y-3 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
                     <div class="stream-content"><span class="inline-block w-2 h-4 bg-zinc-400 dark:bg-zinc-500 animate-pulse rounded-[1px] align-middle"></span></div>
                 </div>
             `;
