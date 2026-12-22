@@ -238,6 +238,9 @@
                     <button id="tab-code" onclick="switchMode('code')" class="px-3.5 py-1.5 rounded-[2px] text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100">
                         Code
                     </button>
+                    <button id="tab-console" onclick="switchMode('console')" class="px-3.5 py-1.5 rounded-[2px] text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100">
+                        Console
+                    </button>
                 </div>
 
                 <!-- Contrôles de droite : Viewport & Copier -->
@@ -336,6 +339,15 @@
                     </div>
                     <pre class="font-mono text-[13px] leading-relaxed overflow-x-auto"><code id="code-block"></code></pre>
                 </div>
+            </div>
+
+            <!-- ZONE CONSOLE (logs de l'aperçu) -->
+            <div id="console-view" class="hidden flex-1 overflow-auto bg-[#0d1117] text-zinc-300 p-4 font-mono text-xs">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-zinc-500">Console de l’aperçu</span>
+                    <button id="clear-console-btn" class="text-[11px] text-zinc-500 hover:text-zinc-300 transition-colors">Effacer</button>
+                </div>
+                <div id="console-logs" class="space-y-1"></div>
             </div>
 
         </main>
@@ -465,23 +477,22 @@
         function switchMode(mode) {
             const previewView = document.getElementById('preview-view');
             const codeView = document.getElementById('code-view');
+            const consoleView = document.getElementById('console-view');
             const tabPreview = document.getElementById('tab-preview');
             const tabCode = document.getElementById('tab-code');
+            const tabConsole = document.getElementById('tab-console');
             const viewportToggle = document.getElementById('viewport-toggle');
 
-            if (mode === 'preview') {
-                previewView.classList.remove('hidden');
-                codeView.classList.add('hidden');
-                viewportToggle.classList.remove('sm:hidden');
-                tabPreview.className = 'px-3.5 py-1.5 rounded-[2px] text-xs font-medium transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100';
-                tabCode.className = 'px-3.5 py-1.5 rounded-[2px] text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100';
-            } else {
-                previewView.classList.add('hidden');
-                codeView.classList.remove('hidden');
-                viewportToggle.classList.add('sm:hidden');
-                tabCode.className = 'px-3.5 py-1.5 rounded-[2px] text-xs font-medium transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100';
-                tabPreview.className = 'px-3.5 py-1.5 rounded-[2px] text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100';
-            }
+            const active = 'px-3.5 py-1.5 rounded-[2px] text-xs font-medium transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100';
+            const inactive = 'px-3.5 py-1.5 rounded-[2px] text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100';
+
+            previewView.classList.toggle('hidden', mode !== 'preview');
+            codeView.classList.toggle('hidden', mode !== 'code');
+            consoleView.classList.toggle('hidden', mode !== 'console');
+            viewportToggle.classList.toggle('sm:hidden', mode !== 'preview');
+            tabPreview.className = mode === 'preview' ? active : inactive;
+            tabCode.className = mode === 'code' ? active : inactive;
+            tabConsole.className = mode === 'console' ? active : inactive;
         }
 
         // Basculer la taille du viewport (Desktop / Mobile)
@@ -1151,6 +1162,39 @@ Règles de travail:
             }
         }
 
+        // ===== Console de l’aperçu =====
+        // Script injecté dans le document de l’aperçu pour capturer les logs
+        const CONSOLE_SNIPPET = `<script>(function(){var send=function(level,args){try{parent.postMessage({__blaze_console:true,level:level,args:args.map(function(a){try{return typeof a==='string'?a:JSON.stringify(a);}catch(e){return String(a);}})},'*');}catch(e){}};['log','info','warn','error'].forEach(function(level){var orig=console[level];console[level]=function(){var args=Array.prototype.slice.call(arguments);send(level,args);if(orig)orig.apply(console,args);};});window.addEventListener('error',function(e){send('error',[e.message]);});})();<\/script>`;
+
+        function injectConsoleCapture(html) {
+            if (/<head[\s>]/i.test(html)) return html.replace(/<head([^>]*)>/i, '<head$1>' + CONSOLE_SNIPPET);
+            return CONSOLE_SNIPPET + html;
+        }
+
+        const previewLogs = [];
+
+        function renderConsoleLogs() {
+            const container = document.getElementById('console-logs');
+            if (!container) return;
+            container.innerHTML = previewLogs.length ? previewLogs.map(entry => {
+                const color = entry.level === 'error' ? 'text-red-400' : entry.level === 'warn' ? 'text-amber-400' : entry.level === 'info' ? 'text-sky-400' : 'text-zinc-300';
+                return `<div class="${color} whitespace-pre-wrap break-words"><span class="text-zinc-600">[${entry.level}]</span> ${escapeHTML(entry.args.join(' '))}</div>`;
+            }).join('') : '<div class="text-zinc-600">Aucun log pour le moment.</div>';
+        }
+
+        window.addEventListener('message', (event) => {
+            const data = event.data;
+            if (!data || data.__blaze_console !== true) return;
+            previewLogs.push({ level: data.level || 'log', args: Array.isArray(data.args) ? data.args : [String(data.args)] });
+            if (previewLogs.length > 200) previewLogs.shift();
+            renderConsoleLogs();
+        });
+
+        document.getElementById('clear-console-btn').addEventListener('click', () => {
+            previewLogs.length = 0;
+            renderConsoleLogs();
+        });
+
         function updateCanvasWithCode(code, persist = true) {
             rawCode = normalizeHTMLDocument(code);
             document.getElementById('code-block').innerHTML = highlightHTML(rawCode);
@@ -1166,7 +1210,9 @@ Règles de travail:
                 previewFrame.style.maxWidth = '100%';
             }
 
-            liveIframe.srcdoc = rawCode;
+            previewLogs.length = 0;
+            renderConsoleLogs();
+            liveIframe.srcdoc = injectConsoleCapture(rawCode);
 
             if (persist) {
                 idbSetProject(rawCode).catch(() => {
@@ -1179,7 +1225,7 @@ Règles de travail:
             const liveIframe = document.getElementById('live-iframe');
             if (!liveIframe || liveIframe.classList.contains('hidden')) return;
             liveIframe.srcdoc = '';
-            setTimeout(() => { liveIframe.srcdoc = rawCode; }, 60);
+            setTimeout(() => { liveIframe.srcdoc = injectConsoleCapture(rawCode); }, 60);
             showToast('Aperçu rechargé');
         }
         document.getElementById('reload-preview-btn').addEventListener('click', reloadPreview);
@@ -2153,6 +2199,7 @@ Règles de travail:
                 id: Date.now(),
                 date: new Date().toISOString(),
                 title: (firstUser?.content || 'Conversation').slice(0, 60),
+                code: rawCode,
                 messages: conversationHistory
                     .filter(m => m.role !== 'system')
                     .map(m => ({ role: m.role, content: typeof m.content === 'string' ? m.content : '', tool_call_id: m.tool_call_id, tool_calls: m.tool_calls }))
@@ -2178,6 +2225,10 @@ Règles de travail:
             workEl = null;
             lastWorkEl = null;
             conversationHistory = [{ role: 'system', content: SYSTEM_PROMPT }, ...entry.messages];
+            if (entry.code) {
+                rawCode = entry.code;
+                updateCanvasWithCode(rawCode, false);
+            }
             renderConversation(entry.messages);
             closeHistoryModal();
             showToast('Conversation restaurée');
@@ -2190,7 +2241,7 @@ Règles de travail:
             overlay.id = 'history-modal';
             overlay.className = 'fixed inset-0 z-50 bg-black/30';
             const panel = document.createElement('div');
-            panel.className = 'absolute top-0 right-0 h-full w-80 max-w-[85vw] bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 shadow-xl flex flex-col';
+            panel.className = 'absolute top-0 left-0 h-full w-80 max-w-[85vw] bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 shadow-xl flex flex-col';
             panel.innerHTML = `
                 <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-200 dark:border-zinc-800">
                     <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Discussions</h3>
