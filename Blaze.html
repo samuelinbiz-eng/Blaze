@@ -90,8 +90,8 @@
                 <div class="flex items-center gap-2.5">
                     <!-- Logo minimaliste -->
                     <div class="w-7 h-7 rounded-[3px] bg-zinc-900 dark:bg-white flex items-center justify-center">
-                        <svg class="w-4 h-4 text-white dark:text-zinc-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        <svg class="w-4 h-4 text-white dark:text-zinc-900" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                         </svg>
                     </div>
                     <h1 class="font-semibold text-[15px] tracking-tight">Blaze</h1>
@@ -104,8 +104,10 @@
                     <!-- Bouton Clé API du fournisseur IA avec indicateur de statut -->
                     <button id="api-modal-btn" title="Configurer la clé API du fournisseur IA" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-200/60 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
                         <span id="api-status-dot" class="w-1.5 h-1.5 rounded-[1px] bg-zinc-400 dark:bg-zinc-500"></span>
-                        <svg class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                        <svg class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="7.5" cy="15.5" r="5.5" />
+                            <path d="m21 2-9.6 9.6" />
+                            <path d="m15.5 7.5 3 3L22 7l-3-3" />
                         </svg>
                         <span>API</span>
                     </button>
@@ -113,19 +115,20 @@
                     <!-- Bouton thème clair/sombre -->
                     <button id="theme-toggle" title="Changer le thème" class="p-2 rounded-[3px] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors">
                         <!-- Icône Soleil (visible en mode sombre) -->
-                        <svg id="sun-icon" class="w-4 h-4 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        <svg id="sun-icon" class="w-4 h-4 hidden dark:block" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
                         </svg>
                         <!-- Icône Lune (visible en mode clair) -->
-                        <svg id="moon-icon" class="w-4 h-4 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        <svg id="moon-icon" class="w-4 h-4 block dark:hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
                         </svg>
                     </button>
 
                     <!-- Bouton Nouveau -->
                     <button id="new-chat-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-200/60 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14" /><path d="M12 5v14" />
                         </svg>
                         Nouveau
                     </button>
@@ -145,8 +148,8 @@
                 <!-- Réponse IA exemple -->
                 <div class="flex items-start gap-3 animate-fade-in-up">
                     <div class="w-7 h-7 rounded-[3px] bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center shrink-0 mt-0.5">
-                        <svg class="w-3.5 h-3.5 text-white dark:text-zinc-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                        <svg class="w-3.5 h-3.5 text-white dark:text-zinc-900" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18H3" />
                         </svg>
                     </div>
                     <div class="flex-1 space-y-3 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
@@ -157,8 +160,8 @@
                         <!-- Carte Artefact cliquable (rappelle le lien avec le panneau de droite) -->
                         <button onclick="switchMode('preview')" class="w-full sm:w-auto flex items-center gap-3 px-3.5 py-2.5 rounded-[4px] bg-zinc-100/90 dark:bg-zinc-900 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors text-left group">
                             <div class="w-8 h-8 rounded-[3px] bg-white dark:bg-zinc-800 flex items-center justify-center text-zinc-600 dark:text-zinc-300 group-hover:bg-zinc-900 group-hover:text-white dark:group-hover:bg-zinc-100 dark:group-hover:text-zinc-900 transition-colors">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                                <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m10 16-4-4 4-4" /><path d="m14 8 4 4-4 4" />
                                 </svg>
                             </div>
                             <div class="pr-2">
@@ -185,21 +188,21 @@
                         <!-- Icônes subtiles à gauche -->
                         <div class="flex items-center gap-1">
                             <button type="button" title="Améliorer le prompt" onclick="fillSamplePrompt()" class="p-1.5 rounded-[3px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-300/40 dark:hover:bg-zinc-700/60 transition-colors">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                                <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18H3" />
                                 </svg>
                             </button>
                             <button type="button" title="Joindre un fichier (simulation)" class="p-1.5 rounded-[3px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-300/40 dark:hover:bg-zinc-700/60 transition-colors">
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                                <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
                                 </svg>
                             </button>
                         </div>
 
                         <!-- Bouton d'envoi minimaliste -->
                         <button type="submit" id="send-btn" class="inline-flex items-center justify-center w-8 h-8 rounded-[3px] bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-40">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+                            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m5 12 7-7 7 7" /><path d="M12 19V5" />
                             </svg>
                         </button>
                     </div>
@@ -240,27 +243,33 @@
                     <!-- Sélecteur Desktop / Mobile (visible uniquement en mode Aperçu) -->
                     <div id="viewport-toggle" class="hidden sm:inline-flex items-center p-1 rounded-[3px] bg-zinc-200/60 dark:bg-zinc-900">
                         <button id="vp-desktop" onclick="setViewport('desktop')" title="Vue Bureau" class="p-1.5 rounded-[2px] bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 transition-all">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="20" height="14" x="2" y="3" rx="2" /><path d="M8 21h8" /><path d="M12 17v4" />
                             </svg>
                         </button>
                         <button id="vp-mobile" onclick="setViewport('mobile')" title="Vue Mobile" class="p-1.5 rounded-[2px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-all">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                            <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="14" height="20" x="5" y="2" rx="2" ry="2" /><path d="M12 18h.01" />
                             </svg>
                         </button>
                     </div>
 
                     <input id="html-file-input" type="file" accept=".html,.htm,text/html" class="hidden">
                     <button id="import-html-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors">
+                        <svg class="w-3.5 h-3.5 text-zinc-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m17 8-5-5-5 5" /><path d="M12 3v12" />
+                        </svg>
                         Ouvrir
                     </button>
                     <button id="download-html-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors">
+                        <svg class="w-3.5 h-3.5 text-zinc-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /><path d="M12 15V3" />
+                        </svg>
                         Télécharger HTML
                     </button>
                     <button id="copy-btn" onclick="copyCode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors">
-                        <svg id="copy-icon" class="w-3.5 h-3.5 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        <svg id="copy-icon" class="w-3.5 h-3.5 text-zinc-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
                         </svg>
                         <span id="copy-text">Copier</span>
                     </button>
@@ -295,8 +304,8 @@
                         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                             <button type="button" onclick="showToast('Essai gratuit simulé !')" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[3px] bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-sm font-medium hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors">
                                 Commencer
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
                                 </svg>
                             </button>
                             <button type="button" onclick="switchMode('code')" class="inline-flex items-center justify-center px-5 py-2.5 rounded-[3px] bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 text-sm font-medium hover:bg-zinc-200/80 dark:hover:bg-zinc-800 transition-colors">
@@ -343,8 +352,8 @@
                     <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Connectez votre clé API pour créer et modifier votre fichier HTML.</p>
                 </div>
                 <button id="close-api-modal" type="button" class="p-1.5 rounded-[3px] text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6 6 18" /><path d="m6 6 12 12" />
                     </svg>
                 </button>
             </div>
@@ -367,9 +376,8 @@
                 <div class="relative flex items-center">
                     <input id="api-key-input" type="password" placeholder="gsk_..." autocomplete="off" class="w-full rounded-[3px] bg-zinc-100 dark:bg-zinc-800 pl-3 pr-10 py-2 text-xs font-mono text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:bg-zinc-200/70 dark:focus:bg-zinc-700/70 transition-colors">
                     <button id="toggle-key-visibility" type="button" title="Afficher / masquer la clé" class="absolute right-2 p-1 rounded-[2px] text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors">
-                        <svg id="eye-icon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        <svg id="eye-icon" class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" />
                         </svg>
                     </button>
                 </div>
@@ -618,11 +626,17 @@
 
         const SYSTEM_PROMPT = `Tu es Blaze, un assistant de création de sites web mono-fichier, expert en design UI/UX, HTML, CSS et JavaScript.
 
-Le projet de l'utilisateur est un unique fichier index.html. Son document complet est affiché dans l'aperçu et dans l'onglet Code. Tu peux uniquement modifier ce document avec update_canvas; tu n'as aucun accès au système de fichiers, au terminal ou à un serveur.
+Le projet de l'utilisateur est un unique fichier index.html. Son document complet est affiché dans l'aperçu et dans l'onglet Code. Tu n'as aucun accès au système de fichiers, au terminal ou à un serveur.
+
+Outils:
+- apply_edits : modifie le code en fournissant une liste d'edits {search, replace}. 'search' doit être du code EXISTANT copié exactement (indentation comprise) et unique dans le fichier ; 'replace' est le nouveau code. Fournis UNIQUEMENT les fragments modifiés, jamais le fichier complet. C'est ta méthode préférée pour toute modification.
+- get_current_code : retourne le code complet courant. À n'appeler que si tu as réellement besoin de relire le code, une fois au maximum avant tes edits.
+- update_canvas : remplace TOUT le document. Réserve-le à la création from scratch d'un nouveau site, jamais pour une simple modification.
 
 Règles de travail:
-- Pour une modification, appelle d'abord get_current_code, conserve tout le document et applique précisément les changements demandés.
-- Appelle update_canvas avec le document HTML complet après chaque modification, jamais seulement un fragment.
+- Pour une modification, utilise apply_edits avec des blocs 'search' suffisamment uniques (ajoute du contexte si nécessaire).
+- Si une edit échoue (search introuvable ou ambigu), appelle get_current_code puis corrige ta search.
+- Ne renvoie jamais le fichier HTML complet dans ta réponse texte ; passe par les outils.
 - Garde le HTML, le CSS dans <style> et le JavaScript dans <script> dans ce même fichier. N'ajoute ni fichiers, ni dépendances de build, ni backend.
 - Crée des interfaces responsives et soignées. Préserve les fonctionnalités existantes sauf demande contraire.
 - Réponds en français, brièvement, en décrivant le changement réalisé. N'affiche pas de raisonnement interne.`;
@@ -640,8 +654,39 @@ Règles de travail:
             {
                 type: 'function',
                 function: {
+                    name: 'apply_edits',
+                    description: "Modifie le code du projet en remplaçant des fragments exacts. Fournis la liste des edits {search, replace} : 'search' = code actuel exact et unique à remplacer, 'replace' = nouveau code. Utilise cet outil pour toute modification plutôt que de renvoyer le fichier complet.",
+                    parameters: {
+                        type: 'object',
+                        properties: {
+                            edits: {
+                                type: 'array',
+                                description: "Liste des remplacements à appliquer dans l'ordre.",
+                                items: {
+                                    type: 'object',
+                                    properties: {
+                                        search: {
+                                            type: 'string',
+                                            description: "Fragment de code actuel exact (indentation comprise) et unique dans le fichier."
+                                        },
+                                        replace: {
+                                            type: 'string',
+                                            description: "Nouveau code qui remplace 'search'."
+                                        }
+                                    },
+                                    required: ['search', 'replace']
+                                }
+                            }
+                        },
+                        required: ['edits']
+                    }
+                }
+            },
+            {
+                type: 'function',
+                function: {
                     name: 'update_canvas',
-                    description: 'Remplace le document complet index.html du projet. Utilise-le pour créer ou modifier le site et actualiser l’aperçu.',
+                    description: 'Remplace le document complet index.html du projet. À réserver à la création from scratch, pas aux modifications.',
                     parameters: {
                         type: 'object',
                         properties: {
@@ -658,7 +703,7 @@ Règles de travail:
                 type: 'function',
                 function: {
                     name: 'get_current_code',
-                    description: 'Retourne le document HTML complet du projet courant avant de le modifier.',
+                    description: 'Retourne le document HTML complet du projet courant. À n’appeler que pour relire le code avant des edits.',
                     parameters: {
                         type: 'object',
                         properties: {},
@@ -693,6 +738,38 @@ Règles de travail:
             }
         }
 
+        function toolApplyEdits(args) {
+            try {
+                const edits = args.edits;
+                if (!Array.isArray(edits) || edits.length === 0) {
+                    return "Erreur: 'edits' doit être un tableau non vide d'objets {search, replace}.";
+                }
+                let code = rawCode;
+                const applied = [];
+                for (let i = 0; i < edits.length; i++) {
+                    const edit = edits[i] || {};
+                    const search = edit.search;
+                    const replace = typeof edit.replace === 'string' ? edit.replace : '';
+                    if (typeof search !== 'string' || !search) {
+                        return `Erreur edit #${i + 1}: champ 'search' manquant ou vide.`;
+                    }
+                    const index = code.indexOf(search);
+                    if (index === -1) {
+                        return `Erreur edit #${i + 1}: le texte 'search' est introuvable dans le code. Il doit correspondre EXACTEMENT (espaces, indentation, sauts de ligne). Extrait reçu: "${search.slice(0, 120)}${search.length > 120 ? '...' : ''}". Appelle get_current_code pour relire le code exact.`;
+                    }
+                    if (code.indexOf(search, index + 1) !== -1) {
+                        return `Erreur edit #${i + 1}: le texte 'search' est AMBIGU (plusieurs occurrences). Ajoute du contexte autour pour le rendre unique.`;
+                    }
+                    code = code.slice(0, index) + replace + code.slice(index + search.length);
+                    applied.push(`edit #${i + 1} (${search.length} -> ${replace.length} car.)`);
+                }
+                updateCanvasWithCode(code);
+                return `Modifications appliquées avec succès: ${applied.join(', ')}. Aperçu actualisé (${code.length} caractères au total).`;
+            } catch (e) {
+                return `Erreur lors de l'application des edits: ${e.message}`;
+            }
+        }
+
         async function dispatchTool(name, argsJson) {
             let args;
             try {
@@ -702,6 +779,7 @@ Règles de travail:
             }
             
             switch (name) {
+                case 'apply_edits': return toolApplyEdits(args);
                 case 'update_canvas': return toolUpdateCanvas(args);
                 case 'get_current_code': return toolGetCurrentCode(args);
                 default: return `Erreur: outil inconnu '${name}'`;
@@ -810,7 +888,10 @@ Règles de travail:
         });
 
         toggleKeyVisibilityBtn.addEventListener('click', () => {
-            apiKeyInput.type = apiKeyInput.type === 'password' ? 'text' : 'password';
+            const show = apiKeyInput.type === 'password';
+            apiKeyInput.type = show ? 'text' : 'password';
+            const iconEl = toggleKeyVisibilityBtn.querySelector('svg');
+            if (iconEl) iconEl.outerHTML = lucideIcon(show ? 'eye-off' : 'eye', 'w-4 h-4');
         });
 
         providerSelect.addEventListener('change', loadProviderFields);
@@ -933,6 +1014,55 @@ Règles de travail:
                 + '</body></html>';
         }
 
+        // ==========================================
+        // PERSISTANCE INDEXEDDB (asynchrone, non bloquante)
+        // ==========================================
+        const IDB_NAME = 'blaze-storage';
+        const IDB_STORE = 'projects';
+        let idbPromise = null;
+
+        function openDB() {
+            if (idbPromise) return idbPromise;
+            idbPromise = new Promise((resolve, reject) => {
+                const req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = () => {
+                    req.result.createObjectStore(IDB_STORE);
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+            return idbPromise;
+        }
+
+        async function idbSetProject(code) {
+            try {
+                const db = await openDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    tx.objectStore(IDB_STORE).put(code, PROJECT_STORAGE_KEY);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (_) {
+                // Fallback localStorage si IndexedDB indisponible
+                try { localStorage.setItem(PROJECT_STORAGE_KEY, code); } catch (_) {}
+            }
+        }
+
+        async function idbGetProject() {
+            try {
+                const db = await openDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const req = tx.objectStore(IDB_STORE).get(PROJECT_STORAGE_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error);
+                });
+            } catch (_) {
+                try { return localStorage.getItem(PROJECT_STORAGE_KEY); } catch (_) { return null; }
+            }
+        }
+
         function updateCanvasWithCode(code, persist = true) {
             rawCode = normalizeHTMLDocument(code);
             document.getElementById('code-block').innerHTML = highlightHTML(rawCode);
@@ -951,17 +1081,16 @@ Règles de travail:
             liveIframe.srcdoc = rawCode;
 
             if (persist) {
-                try {
-                    localStorage.setItem(PROJECT_STORAGE_KEY, rawCode);
-                } catch (error) {
+                idbSetProject(rawCode).catch(() => {
                     showToast('Aperçu mis à jour, mais sauvegarde locale impossible.');
-                }
+                });
             }
         }
 
-        function restoreProject() {
+        async function restoreProject() {
             try {
-                updateCanvasWithCode(localStorage.getItem(PROJECT_STORAGE_KEY) || rawCode, false);
+                const saved = await idbGetProject();
+                updateCanvasWithCode(saved || rawCode, false);
             } catch (error) {
                 updateCanvasWithCode(rawCode, false);
                 showToast('Projet local illisible : le modèle de départ a été chargé.');
@@ -1118,6 +1247,25 @@ Règles de travail:
             return output.join('');
         }
 
+        // ==========================================
+        // ICONES LUCIDE (svg inline, style lucide.dev)
+        // ==========================================
+        const LUCIDE_PATHS = {
+            zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+            sparkles: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>',
+            'pen-line': '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.023 3.023L7.556 20.98a2 2 0 0 1-1.103.594l-4.413 1.382a.5.5 0 0 1-.616-.616l1.382-4.413a2 2 0 0 1 .594-1.103z"/><path d="m15 5 3 3"/>',
+            eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+            'eye-off': '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+            'panels-top-left': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/>',
+            'loader-circle': '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
+            x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+            check: '<path d="M20 6 9 17l-5-5"/>'
+        };
+
+        function lucideIcon(name, className = 'w-3.5 h-3.5') {
+            return `<svg class="${className}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LUCIDE_PATHS[name] || ''}</svg>`;
+        }
+
         function appendUserMessage(text) {
             const userMsg = document.createElement('div');
             userMsg.className = 'flex justify-end animate-fade-in-up min-w-0';
@@ -1136,9 +1284,7 @@ Règles de travail:
             const badgeBg = isError ? 'bg-red-500 text-white' : 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900';
             aiMsg.innerHTML = `
                 <div class="w-7 h-7 rounded-[3px] ${badgeBg} flex items-center justify-center shrink-0 mt-0.5">
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-                    </svg>
+                    ${lucideIcon(isError ? 'x' : 'sparkles')}
                 </div>
                 <div class="flex-1 space-y-3 text-sm ${isError ? 'text-red-600 dark:text-red-400' : 'text-zinc-700 dark:text-zinc-300'} leading-relaxed">
                     ${htmlContent}
@@ -1149,24 +1295,42 @@ Règles de travail:
             return aiMsg;
         }
 
+        // Trace d'agent : icone Lucide + libelle par outil, stats +X -Y pour les edits
+        const TOOL_UI = {
+            apply_edits: { icon: 'pen-line', label: 'Modifié', badge: 'bg-blue-500' },
+            get_current_code: { icon: 'eye', label: 'Code lu', badge: 'bg-zinc-500' },
+            update_canvas: { icon: 'panels-top-left', label: 'Aperçu mis à jour', badge: 'bg-emerald-600' }
+        };
+
         function appendToolMessage(toolName, args, result) {
             const toolMsg = document.createElement('div');
             toolMsg.className = 'flex items-start gap-3 animate-fade-in-up';
-            const argsStr = JSON.stringify(args);
-            const safeToolName = escapeHTML(toolName);
-            const safeArgs = escapeHTML(argsStr.slice(0, 60) + (argsStr.length > 60 ? '...' : ''));
+            const ui = TOOL_UI[toolName] || { icon: 'pen-line', label: toolName, badge: 'bg-blue-500' };
+            const isError = typeof result === 'string' && result.startsWith('Erreur');
+
+            let statsHtml = '';
+            if (toolName === 'apply_edits' && !isError && Array.isArray(args?.edits)) {
+                let additions = 0, deletions = 0;
+                for (const edit of args.edits) {
+                    deletions += edit.search ? edit.search.split('\n').length : 0;
+                    additions += edit.replace ? edit.replace.split('\n').length : 0;
+                }
+                statsHtml = ` <span class="text-emerald-600 dark:text-emerald-400 font-semibold">+${additions}</span> <span class="text-red-500 dark:text-red-400 font-semibold">−${deletions}</span>`;
+            }
+
+            let detailText = result;
+            if (toolName === 'get_current_code' && !isError) {
+                const m = result.match(/\((\d+) caractères\)/);
+                detailText = m ? `Document complet fourni à l'IA (${m[1]} caractères)` : 'Document complet fourni à l’IA';
+            }
+
             toolMsg.innerHTML = `
-                <div class="w-7 h-7 rounded-[3px] bg-blue-500 text-white flex items-center justify-center shrink-0 mt-0.5">
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
+                <div class="w-7 h-7 rounded-[3px] ${ui.badge} text-white flex items-center justify-center shrink-0 mt-0.5">
+                    ${lucideIcon(ui.icon)}
                 </div>
-                <div class="flex-1 text-sm">
-                    <div class="text-xs font-mono text-blue-600 dark:text-blue-400 mb-1">
-                        🔧 ${safeToolName}(${safeArgs})
-                    </div>
-                    <div class="text-xs text-zinc-500 dark:text-zinc-400 whitespace-pre-wrap">${escapeHTML(result.slice(0, 200))}${result.length > 200 ? '...' : ''}</div>
+                <div class="flex-1 text-sm min-w-0">
+                    <div class="text-xs font-medium text-zinc-700 dark:text-zinc-300">${escapeHTML(ui.label)}${statsHtml}</div>
+                    <div class="text-xs mt-0.5 whitespace-pre-wrap ${isError ? 'text-red-500 dark:text-red-400' : 'text-zinc-400 dark:text-zinc-500'}">${escapeHTML(detailText.slice(0, 180))}${detailText.length > 180 ? '...' : ''}</div>
                 </div>
             `;
             chatMessages.appendChild(toolMsg);
@@ -1179,10 +1343,7 @@ Règles de travail:
             loading.className = 'flex items-start gap-3 animate-fade-in-up';
             loading.innerHTML = `
                 <div class="w-7 h-7 rounded-[3px] bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center shrink-0 mt-0.5">
-                    <svg class="w-3.5 h-3.5 text-white dark:text-zinc-900 animate-spin" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-                    </svg>
+                    ${lucideIcon('loader-circle', 'w-3.5 h-3.5 text-white dark:text-zinc-900 animate-spin')}
                 </div>
                 <div class="flex-1 py-1 text-xs text-zinc-500 dark:text-zinc-400">
                     Génération...
@@ -1213,15 +1374,68 @@ Règles de travail:
         });
 
         // ==========================================
-        // APPEL API DU FOURNISSEUR AVEC RETRY
+        // UI MESSAGE EN STREAMING (throttle du rendu markdown)
         // ==========================================
-        async function callChatCompletion(messages, tools, config, mySession) {
+        const STREAM_RENDER_INTERVAL = 80; // ms entre deux renders markdown max
+        let lastStreamRender = 0;
+        let streamRenderTimer = null;
+
+        function createStreamingBubble() {
+            removeLoadingIndicator();
+            const aiMsg = document.createElement('div');
+            aiMsg.className = 'flex items-start gap-3 animate-fade-in-up';
+            aiMsg.innerHTML = `
+                <div class="w-7 h-7 rounded-[3px] bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center shrink-0 mt-0.5">
+                    ${lucideIcon('sparkles', 'w-3.5 h-3.5 text-white dark:text-zinc-900')}
+                </div>
+                <div class="flex-1 space-y-3 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                    <div class="stream-content"><span class="inline-block w-2 h-4 bg-zinc-400 dark:bg-zinc-500 animate-pulse rounded-[1px] align-middle"></span></div>
+                </div>
+            `;
+            chatMessages.appendChild(aiMsg);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            const contentEl = aiMsg.querySelector('.stream-content');
+            return {
+                element: aiMsg,
+                contentEl,
+                update(fullText) {
+                    const now = Date.now();
+                    const render = () => {
+                        lastStreamRender = Date.now();
+                        contentEl.innerHTML = renderMarkdown(fullText) +
+                            '<span class="inline-block w-2 h-4 bg-zinc-400 dark:bg-zinc-500 animate-pulse rounded-[1px] align-middle ml-0.5"></span>';
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                    };
+                    const elapsed = now - lastStreamRender;
+                    if (elapsed >= STREAM_RENDER_INTERVAL) {
+                        render();
+                    } else if (!streamRenderTimer) {
+                        streamRenderTimer = setTimeout(() => {
+                            streamRenderTimer = null;
+                            render();
+                        }, STREAM_RENDER_INTERVAL - elapsed);
+                    }
+                },
+                finalize(htmlContent) {
+                    if (streamRenderTimer) { clearTimeout(streamRenderTimer); streamRenderTimer = null; }
+                    contentEl.innerHTML = htmlContent;
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                },
+                remove() { aiMsg.remove(); }
+            };
+        }
+
+        // ==========================================
+        // APPEL API DU FOURNISSEUR AVEC STREAMING SSE + RETRY
+        // ==========================================
+        async function callChatCompletion(messages, tools, config, mySession, onEvent) {
             const { apiKey, model, endpoint, provider } = config;
             const payload = {
                 model: model,
                 messages: messages,
                 tools: tools,
-                tool_choice: 'auto'
+                tool_choice: 'auto',
+                stream: true
             };
             const headers = {
                 'Authorization': `Bearer ${apiKey}`,
@@ -1233,30 +1447,13 @@ Règles de travail:
             }
 
             for (let attempt = 0; attempt < 3; attempt++) {
+                let response;
                 try {
-                    const response = await fetch(endpoint, {
+                    response = await fetch(endpoint, {
                         method: 'POST',
                         headers,
                         body: JSON.stringify(payload)
                     });
-
-                    if (mySession !== session) return null;
-
-                    if (response.status >= 500 && attempt < 2) {
-                        const backoff = Math.pow(2, attempt) * 1000;
-                        updateLoadingText(`Erreur serveur (${response.status}), nouvelle tentative dans ${backoff/1000}s...`);
-                        await new Promise(r => setTimeout(r, backoff));
-                        continue;
-                    }
-
-                    const data = await response.json().catch(() => ({}));
-                    if (mySession !== session) return null;
-
-                    if (!response.ok) {
-                        const errMsg = data?.error?.message || `Erreur HTTP ${response.status}`;
-                        throw new Error(errMsg);
-                    }
-                    return data;
                 } catch (err) {
                     if (mySession !== session) return null;
                     if (attempt < 2 && (err.message.includes('fetch') || err.message.includes('network') || err.name === 'TypeError')) {
@@ -1267,8 +1464,141 @@ Règles de travail:
                     }
                     throw err;
                 }
+
+                if (mySession !== session) return null;
+
+                if (!response.ok) {
+                    const isRateLimit = response.status === 429;
+                    const isServerError = response.status >= 500;
+                    if ((isRateLimit || isServerError) && attempt < 2) {
+                        let backoff = Math.pow(2, attempt) * 1000;
+                        // Respecter le header Retry-After du provider (en secondes) s'il est présent
+                        const retryAfter = response.headers.get('Retry-After');
+                        if (retryAfter) {
+                            const seconds = parseInt(retryAfter, 10);
+                            if (!isNaN(seconds)) backoff = Math.max(backoff, seconds * 1000);
+                        }
+                        if (isRateLimit) backoff *= 2;
+                        const label = isRateLimit ? 'Limite de requêtes atteinte' : `Erreur serveur (${response.status})`;
+                        updateLoadingText(`${label}, nouvelle tentative dans ${Math.round(backoff / 1000)}s...`);
+                        await new Promise(r => setTimeout(r, backoff));
+                        continue;
+                    }
+                    const data = await response.json().catch(() => ({}));
+                    if (isRateLimit) {
+                        throw new Error(`Limite de requêtes ${config.name || 'du provider'} atteinte (429). Patiente quelques instants puis réessaie, change de modèle, ou utilise un autre fournisseur.`);
+                    }
+                    if (response.status === 401) {
+                        throw new Error(`Clé API invalide (401) pour ${config.name || 'le provider'}. Ouvre les settings API et vérifie que ta clé est correcte (elle commence par sk-or-v1- pour OpenRouter).`);
+                    }
+                    if (response.status === 403) {
+                        throw new Error(`Accès refusé (403) pour ${config.name || 'le provider'}. Vérifie les permissions de ta clé API.`);
+                    }
+                    throw new Error(data?.error?.message || `Erreur HTTP ${response.status}`);
+                }
+
+                // Fallback non-streaming si le body n'est pas lisible
+                if (!response.body || !response.body.getReader) {
+                    const data = await response.json().catch(() => ({}));
+                    return data.choices?.[0]?.message || null;
+                }
+
+                // Parsing du stream SSE
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+                const assistantMsg = { role: 'assistant', content: '' };
+                const toolCallsMap = new Map();
+                let done = false;
+
+                const processLine = (line) => {
+                    const trimmed = line.trim();
+                    if (!trimmed.startsWith('data:')) return;
+                    const data = trimmed.slice(5).trim();
+                    if (!data || data === '[DONE]') { if (data === '[DONE]') done = true; return; }
+                    let json;
+                    try { json = JSON.parse(data); } catch (_) { return; }
+                    const delta = json.choices?.[0]?.delta || {};
+
+                    if (delta.content) {
+                        assistantMsg.content += delta.content;
+                        onEvent?.({ type: 'token', content: assistantMsg.content });
+                    }
+                    if (delta.tool_calls) {
+                        for (const tc of delta.tool_calls) {
+                            const idx = tc.index ?? 0;
+                            if (!toolCallsMap.has(idx)) {
+                                toolCallsMap.set(idx, { id: '', type: 'function', function: { name: '', arguments: '' } });
+                            }
+                            const existing = toolCallsMap.get(idx);
+                            if (tc.id) existing.id = tc.id;
+                            if (tc.function?.name) existing.function.name = tc.function.name;
+                            if (tc.function?.arguments) existing.function.arguments += tc.function.arguments;
+                        }
+                        onEvent?.({ type: 'tool_calls', tool_calls: Array.from(toolCallsMap.values()) });
+                    }
+                };
+
+                try {
+                    while (true) {
+                        const { done: readerDone, value } = await reader.read();
+                        if (readerDone || done || mySession !== session) break;
+                        buffer += decoder.decode(value, { stream: true });
+                        const lines = buffer.split('\n');
+                        buffer = lines.pop() || '';
+                        for (const line of lines) processLine(line);
+                    }
+                    if (buffer.trim()) processLine(buffer);
+                } finally {
+                    try { reader.releaseLock(); } catch (_) {}
+                }
+
+                if (mySession !== session) return null;
+                if (toolCallsMap.size > 0) {
+                    assistantMsg.tool_calls = Array.from(toolCallsMap.values());
+                }
+                // Stream revenu vide : retenter en non-streaming pour diagnostic
+                if (!assistantMsg.content && !assistantMsg.tool_calls) {
+                    return callChatCompletionNonStreaming(messages, tools, config, mySession);
+                }
+                return assistantMsg;
             }
             throw new Error('Échec après 3 tentatives');
+        }
+
+        // Appel non-streaming de secours (si le SSE ne produit rien)
+        async function callChatCompletionNonStreaming(messages, tools, config, mySession) {
+            const { apiKey, model, endpoint, provider } = config;
+            const payload = { model, messages, tools, tool_choice: 'auto', stream: false };
+            const headers = {
+                'Authorization': `Bearer ${apiKey}`,
+                'Content-Type': 'application/json'
+            };
+            if (provider === 'openrouter') {
+                headers['HTTP-Referer'] = window.location.href || 'http://localhost';
+                headers['X-Title'] = 'Studio IA';
+            }
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify(payload)
+            });
+            if (mySession !== session) return null;
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                if (response.status === 429) {
+                    throw new Error(`Limite de requêtes ${config.name || 'du provider'} atteinte (429). Patiente puis réessaie.`);
+                }
+                if (response.status === 401) {
+                    throw new Error(`Clé API invalide (401) pour ${config.name || 'le provider'}. Vérifie ta clé dans les settings API.`);
+                }
+                throw new Error(data?.error?.message || `Erreur HTTP ${response.status}`);
+            }
+            const msg = data.choices?.[0]?.message;
+            if (!msg || (!msg.content && !msg.tool_calls)) {
+                throw new Error(`Réponse vide de ${config.name || 'du provider'}. Essaie un autre modèle ou fournisseur.`);
+            }
+            return msg;
         }
 
         chatForm.addEventListener('submit', async (e) => {
@@ -1299,17 +1629,29 @@ Règles de travail:
             conversationHistory.push({ role: 'user', content: text });
             appendLoadingIndicator();
 
+            const MAX_AGENT_ITERATIONS = 15;
+            let activeStreamingBubble = null;
+
             try {
                 // Boucle agentique : l'IA peut appeler des outils plusieurs fois
-                while (true) {
+                for (let iteration = 0; iteration < MAX_AGENT_ITERATIONS; iteration++) {
                     if (mySession !== session) return;
 
+                    appendLoadingIndicator();
                     updateLoadingText('L\'IA réfléchit...');
-                    const data = await callChatCompletion(conversationHistory, getToolSchemas(), config, mySession);
-                    if (!data) return;
-
-                    const choice = data.choices[0];
-                    const msg = choice.message;
+                    let streamingBubble = null;
+                    const msg = await callChatCompletion(conversationHistory, getToolSchemas(), config, mySession, (event) => {
+                        if (mySession !== session) return;
+                        if (event.type === 'token') {
+                            if (!streamingBubble) {
+                                streamingBubble = createStreamingBubble();
+                                activeStreamingBubble = streamingBubble;
+                            }
+                            streamingBubble.update(event.content);
+                        }
+                    });
+                    activeStreamingBubble = null;
+                    if (!msg) { streamingBubble?.remove(); return; }
 
                     // Ajouter le message assistant à l'historique
                     conversationHistory.push(msg);
@@ -1317,13 +1659,16 @@ Règles de travail:
                     // Vérifier s'il y a des tool calls
                     const toolCalls = msg.tool_calls;
                     if (toolCalls && toolCalls.length > 0) {
+                        streamingBubble?.remove();
                         // Exécuter les outils
                         for (const tc of toolCalls) {
                             const toolName = tc.function.name;
                             const toolArgs = tc.function.arguments;
                             
+                            appendLoadingIndicator();
                             updateLoadingText(`Exécution de ${toolName}...`);
                             const result = await dispatchTool(toolName, toolArgs);
+                            removeLoadingIndicator();
                             
                             // Afficher le résultat de l'outil dans le chat
                             let parsedArgs = {};
@@ -1342,8 +1687,6 @@ Règles de travail:
 
                     // Réponse texte finale
                     if (msg.content) {
-                        removeLoadingIndicator();
-                        
                         // Extraire le code si présent (compatibilité avec l'ancien système)
                         const extractedCode = extractCodeBlock(msg.content);
                         const cleanText = msg.content
@@ -1378,12 +1721,24 @@ Règles de travail:
                             htmlReply = '<p>Réponse reçue.</p>';
                         }
 
-                        appendAiMessage(htmlReply);
+                        if (streamingBubble) {
+                            streamingBubble.finalize(htmlReply);
+                        } else {
+                            appendAiMessage(htmlReply);
+                        }
+                    } else {
+                        streamingBubble?.remove();
+                        appendAiMessage(`
+                            <p class="font-medium">Réponse vide de ${name}</p>
+                            <p class="text-xs opacity-90">Le provider n'a rien retourné. Essaie un autre modèle ou fournisseur.</p>
+                        `, true);
                     }
                     break; // Sortir de la boucle agentique
                 }
             } catch (err) {
                 if (mySession !== session) return;
+                activeStreamingBubble?.remove();
+                activeStreamingBubble = null;
                 removeLoadingIndicator();
                 // Retirer le dernier message user en cas d'erreur
                 if (conversationHistory[conversationHistory.length - 1]?.role === 'user') {
