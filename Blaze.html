@@ -1338,9 +1338,9 @@ Règles de travail:
         }
 
         function appendLoadingIndicator() {
+            removeLoadingIndicator();
             const loading = document.createElement('div');
-            loading.id = 'ai-loading-indicator';
-            loading.className = 'flex items-start gap-3 animate-fade-in-up';
+            loading.className = 'ai-loading-indicator flex items-start gap-3 animate-fade-in-up';
             loading.innerHTML = `
                 <div class="w-7 h-7 flex items-center justify-center shrink-0 mt-0.5">
                     ${lucideIcon('loader-circle', 'w-3.5 h-3.5 text-zinc-500 animate-spin')}
@@ -1354,12 +1354,12 @@ Règles de travail:
         }
 
         function removeLoadingIndicator() {
-            const el = document.getElementById('ai-loading-indicator');
-            if (el) el.remove();
+            document.querySelectorAll('.ai-loading-indicator').forEach(el => el.remove());
         }
 
         function updateLoadingText(text) {
-            const el = document.getElementById('ai-loading-indicator');
+            const indicators = document.querySelectorAll('.ai-loading-indicator');
+            const el = indicators[indicators.length - 1];
             if (el) {
                 const textEl = el.querySelector('.flex-1');
                 if (textEl) textEl.textContent = text;
@@ -1627,7 +1627,6 @@ Règles de travail:
             const mySession = session;
             sendBtn.disabled = true;
             conversationHistory.push({ role: 'user', content: text });
-            appendLoadingIndicator();
 
             const MAX_AGENT_ITERATIONS = 15;
             let activeStreamingBubble = null;
@@ -1724,10 +1723,12 @@ Règles de travail:
                         if (streamingBubble) {
                             streamingBubble.finalize(htmlReply);
                         } else {
+                            removeLoadingIndicator();
                             appendAiMessage(htmlReply);
                         }
                     } else {
                         streamingBubble?.remove();
+                        removeLoadingIndicator();
                         appendAiMessage(`
                             <p class="font-medium">Réponse vide de ${name}</p>
                             <p class="text-xs opacity-90">Le provider n'a rien retourné. Essaie un autre modèle ou fournisseur.</p>
