@@ -127,14 +127,13 @@
 
                 <div class="flex items-center gap-2">
                     <!-- Bouton Clé API du fournisseur IA avec indicateur de statut -->
-                    <button id="api-modal-btn" title="Configurer la clé API du fournisseur IA" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-200/60 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
-                        <span id="api-status-dot" class="w-1.5 h-1.5 rounded-[1px] bg-zinc-400 dark:bg-zinc-500"></span>
-                        <svg class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button id="api-modal-btn" title="Configurer la clé API du fournisseur IA" class="relative inline-flex items-center justify-center p-2 rounded-[3px] text-zinc-700 dark:text-zinc-300 bg-zinc-200/60 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
+                        <span id="api-status-dot" class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500"></span>
+                        <svg class="w-4 h-4 text-zinc-500 dark:text-zinc-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="7.5" cy="15.5" r="5.5" />
                             <path d="m21 2-9.6 9.6" />
                             <path d="m15.5 7.5 3 3L22 7l-3-3" />
                         </svg>
-                        <span>API</span>
                     </button>
 
                     <!-- Bouton thème clair/sombre -->
@@ -151,23 +150,15 @@
                     </button>
 
                     <!-- Bouton Nouveau -->
-                    <button id="new-chat-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-200/60 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
-                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button id="new-chat-btn" title="Nouveau index.html" class="inline-flex items-center justify-center p-2 rounded-[3px] text-zinc-700 dark:text-zinc-300 bg-zinc-200/60 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
+                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M5 12h14" /><path d="M12 5v14" />
                         </svg>
-                        Nouveau
                     </button>
-                    <button id="copy-chat-btn" title="Copier la discussion pour la partager" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-200/60 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
-                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                    <button id="copy-chat-btn" title="Discussion et historique" class="inline-flex items-center justify-center p-2 rounded-[3px] text-zinc-700 dark:text-zinc-300 bg-zinc-200/60 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
+                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                         </svg>
-                        Discussion
-                    </button>
-                    <button id="history-btn" title="Historique des conversations" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-200/60 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
-                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" />
-                        </svg>
-                        Historique
                     </button>
                 </div>
             </header>
@@ -266,29 +257,25 @@
                     </div>
 
                     <input id="html-file-input" type="file" accept=".html,.htm,text/html" class="hidden">
-                    <button id="reload-preview-btn" type="button" title="Recharger l’aperçu" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors">
-                        <svg class="w-3.5 h-3.5 text-zinc-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button id="reload-preview-btn" type="button" title="Recharger l’aperçu" class="inline-flex items-center justify-center p-2 rounded-[3px] text-zinc-700 dark:text-zinc-200 bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors">
+                        <svg class="w-4 h-4 text-zinc-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" />
                         </svg>
-                        Recharger
                     </button>
-                    <button id="import-html-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors">
-                        <svg class="w-3.5 h-3.5 text-zinc-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button id="import-html-btn" type="button" title="Ouvrir un fichier HTML" class="inline-flex items-center justify-center p-2 rounded-[3px] text-zinc-700 dark:text-zinc-200 bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors">
+                        <svg class="w-4 h-4 text-zinc-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m17 8-5-5-5 5" /><path d="M12 3v12" />
                         </svg>
-                        Ouvrir
                     </button>
-                    <button id="download-html-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors">
-                        <svg class="w-3.5 h-3.5 text-zinc-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button id="download-html-btn" type="button" title="Télécharger index.html" class="inline-flex items-center justify-center p-2 rounded-[3px] text-zinc-700 dark:text-zinc-200 bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors">
+                        <svg class="w-4 h-4 text-zinc-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /><path d="M12 15V3" />
                         </svg>
-                        Télécharger HTML
                     </button>
-                    <button id="copy-btn" onclick="copyCode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors">
-                        <svg id="copy-icon" class="w-3.5 h-3.5 text-zinc-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <button id="copy-btn" onclick="copyCode()" title="Copier le code" class="inline-flex items-center justify-center p-2 rounded-[3px] text-zinc-700 dark:text-zinc-200 bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors">
+                        <svg id="copy-icon" class="w-4 h-4 text-zinc-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
                         </svg>
-                        <span id="copy-text">Copier</span>
                     </button>
                 </div>
             </header>
@@ -505,11 +492,13 @@
             const btnMobile = document.getElementById('vp-mobile');
 
             if (size === 'mobile') {
+                frame.style.width = '340px';
                 frame.style.maxWidth = '340px';
                 btnMobile.className = 'p-1.5 rounded-[2px] bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 transition-all';
                 btnDesktop.className = 'p-1.5 rounded-[2px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-all';
             } else {
-                frame.style.maxWidth = liveIframe.classList.contains('hidden') ? '460px' : '100%';
+                frame.style.width = '100%';
+                frame.style.maxWidth = '100%';
                 btnDesktop.className = 'p-1.5 rounded-[2px] bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 transition-all';
                 btnMobile.className = 'p-1.5 rounded-[2px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-all';
             }
@@ -525,10 +514,7 @@
             textarea.select();
             try {
                 document.execCommand('copy');
-                const copyText = document.getElementById('copy-text');
-                copyText.textContent = 'Copié !';
                 showToast('Code copié dans le presse-papiers');
-                setTimeout(() => { copyText.textContent = 'Copier'; }, 1800);
             } catch (err) {
                 showToast('Impossible de copier le code');
             }
@@ -572,7 +558,7 @@
                 document.body.removeChild(ta);
             }
         }
-        document.getElementById('copy-chat-btn').addEventListener('click', copyConversation);
+        document.getElementById('copy-chat-btn').addEventListener('click', openHistoryModal);
 
         // Notification toast
         function showToast(message) {
@@ -2198,32 +2184,41 @@ Règles de travail:
         }
 
         function openHistoryModal() {
+            closeHistoryModal();
             const history = getConversationHistory();
             const overlay = document.createElement('div');
             overlay.id = 'history-modal';
-            overlay.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4';
-            overlay.innerHTML = `
-                <div class="w-full max-w-md rounded-[4px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl max-h-[70vh] flex flex-col">
-                    <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-200 dark:border-zinc-800">
-                        <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Historique des conversations</h3>
-                        <button id="close-history-btn" class="p-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
-                            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            overlay.className = 'fixed inset-0 z-50 bg-black/30';
+            const panel = document.createElement('div');
+            panel.className = 'absolute top-0 right-0 h-full w-80 max-w-[85vw] bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 shadow-xl flex flex-col';
+            panel.innerHTML = `
+                <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-200 dark:border-zinc-800">
+                    <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Discussions</h3>
+                    <button id="close-history-btn" class="p-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                </div>
+                <div class="p-2 border-b border-zinc-200 dark:border-zinc-800">
+                    <button id="copy-current-conv-btn" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
+                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                        Copier la conversation
+                    </button>
+                </div>
+                <div class="flex-1 overflow-y-auto p-2 space-y-1">
+                    ${history.length ? history.map(h => `
+                        <button class="history-entry w-full text-left px-3 py-2.5 rounded-[3px] hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors" data-id="${h.id}">
+                            <div class="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate">${escapeHTML(h.title)}</div>
+                            <div class="text-[11px] text-zinc-500 dark:text-zinc-400">${new Date(h.date).toLocaleString('fr-FR')}</div>
                         </button>
-                    </div>
-                    <div class="flex-1 overflow-y-auto p-2 space-y-1">
-                        ${history.length ? history.map(h => `
-                            <button class="history-entry w-full text-left px-3 py-2.5 rounded-[3px] hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors" data-id="${h.id}">
-                                <div class="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate">${escapeHTML(h.title)}</div>
-                                <div class="text-[11px] text-zinc-500 dark:text-zinc-400">${new Date(h.date).toLocaleString('fr-FR')}</div>
-                            </button>
-                        `).join('') : '<p class="text-xs text-zinc-500 dark:text-zinc-400 text-center py-6">Aucune conversation sauvegardée</p>'}
-                    </div>
+                    `).join('') : '<p class="text-xs text-zinc-500 dark:text-zinc-400 text-center py-6">Aucune conversation sauvegardée</p>'}
                 </div>
             `;
+            overlay.appendChild(panel);
             document.body.appendChild(overlay);
-            overlay.querySelector('#close-history-btn').addEventListener('click', closeHistoryModal);
             overlay.addEventListener('click', (e) => { if (e.target === overlay) closeHistoryModal(); });
-            overlay.querySelectorAll('.history-entry').forEach(btn => {
+            panel.querySelector('#close-history-btn').addEventListener('click', closeHistoryModal);
+            panel.querySelector('#copy-current-conv-btn').addEventListener('click', copyConversation);
+            panel.querySelectorAll('.history-entry').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const entry = getConversationHistory().find(h => String(h.id) === btn.dataset.id);
                     if (entry) restoreConversation(entry);
@@ -2233,7 +2228,6 @@ Règles de travail:
         function closeHistoryModal() {
             document.getElementById('history-modal')?.remove();
         }
-        document.getElementById('history-btn').addEventListener('click', openHistoryModal);
 
         // Bouton Nouveau : sauvegarde la conversation et crée un nouveau index.html
         document.getElementById('new-chat-btn').addEventListener('click', () => {
