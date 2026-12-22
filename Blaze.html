@@ -73,6 +73,31 @@
         .tool-running {
             animation: pulse-glow 1s ease-in-out infinite;
         }
+
+        /* ===== Trace d'agent (style Platinum) ===== */
+        .work { margin: 0 0 18px; font-size: 14px; color: #71717a; }
+        .dark .work { color: #a1a1aa; }
+        .work-time { font-size: 13px; color: #a1a1aa; padding-bottom: 8px; border-bottom: 1px solid #e4e4e7; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+        .dark .work-time { color: #71717a; border-color: #27272a; }
+        .work.done .work-time { cursor: pointer; }
+        .work.folded .work-list { display: none; }
+        .work-group { margin: 10px 0 0; }
+        .work-group > b { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: #18181b; cursor: pointer; }
+        .dark .work-group > b { color: #f4f4f5; }
+        .work-group > b .w-ico { width: 16px; height: 16px; flex-shrink: 0; color: #71717a; }
+        .dark .work-group > b .w-ico { color: #a1a1aa; }
+        .work-group > b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .work:not(.done) .work-group:last-child > b::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-left: 8px; flex-shrink: 0; animation: pulse-glow 1s ease-in-out infinite; }
+        .work-group > b .cnt { margin-left: auto; font-size: 12px; font-weight: 600; color: #a1a1aa; flex-shrink: 0; }
+        .dark .work-group > b .cnt { color: #71717a; }
+        .work-detail { display: flex; align-items: center; gap: 7px; margin: 5px 0 0 24px; font-size: 13px; color: #71717a; min-width: 0; }
+        .dark .work-detail { color: #a1a1aa; }
+        .work-detail .w-ico { width: 13px; height: 13px; flex-shrink: 0; color: #a1a1aa; opacity: .85; }
+        .dark .work-detail .w-ico { color: #71717a; }
+        .work-detail.work-progress .w-ico { animation: spin 1.2s linear infinite; }
+        .work-detail span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .work-group.closed .work-detail { display: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body class="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-sans antialiased h-screen w-screen overflow-hidden flex flex-col">
@@ -1362,41 +1387,10 @@ Règles de travail:
             return aiMsg;
         }
 
-        // Trace d'agent : icone Lucide + libelle par outil, stats +X -Y pour les edits
-        const TOOL_UI = {
-            apply_edits: { icon: 'pen-line', label: 'Modifié', color: 'text-blue-500' },
-            get_current_code: { icon: 'eye', label: 'Code lu', color: 'text-zinc-400 dark:text-zinc-500' },
-            update_canvas: { icon: 'panels-top-left', label: 'Aperçu mis à jour', color: 'text-emerald-600 dark:text-emerald-500' }
-        };
-
+        // Trace des appels d'outils dans le système work (groupes par type d'action)
         function appendToolMessage(toolName, args, result) {
-            const toolMsg = document.createElement('div');
-            toolMsg.className = 'flex items-start gap-3 animate-fade-in-up';
-            const ui = TOOL_UI[toolName] || { icon: 'pen-line', label: toolName, color: 'text-blue-500' };
             const isError = typeof result === 'string' && result.startsWith('Erreur');
-
-            let statsHtml = '';
-            if (toolName === 'apply_edits' && !isError && Array.isArray(args?.edits)) {
-                let additions = 0, deletions = 0;
-                for (const edit of args.edits) {
-                    deletions += edit.search ? edit.search.split('\n').length : 0;
-                    additions += edit.replace ? edit.replace.split('\n').length : 0;
-                }
-                statsHtml = ` <span class="text-emerald-600 dark:text-emerald-400 font-semibold">+${additions}</span> <span class="text-red-500 dark:text-red-400 font-semibold">−${deletions}</span>`;
-            }
-
-            let detailText = result;
-            let lineLabel = ui.label;
-            if (toolName === 'get_current_code' && !isError) {
-                const m = result.match(/\((\d+) caractères\)/);
-                lineLabel = 'Lu index.html';
-                detailText = m ? `Document complet (${m[1]} caractères) fourni à l'IA` : 'Document complet fourni à l’IA';
-            }
-            if (toolName === 'apply_edits' && !isError) lineLabel = 'Modifié index.html';
-
-            // Erreur : libelle court pour l'utilisateur (le detail complet reste
-            // dans l'historique conversationnel, lu par l'IA pour se corriger)
-            let shortError = 'Échec de l’exécution';
+            let shortError = 'échec';
             if (isError) {
                 if (result.includes('introuvable')) shortError = 'search introuvable';
                 else if (result.includes('AMBIGU') || result.includes('ambigu')) shortError = 'search ambigu';
@@ -1405,98 +1399,187 @@ Règles de travail:
                 else shortError = result.slice(0, 60);
             }
 
-            const lineText = isError ? `${ui.label} — ${shortError}` : lineLabel;
-            const lineColor = isError ? 'text-red-500 dark:text-red-400' : 'text-zinc-600 dark:text-zinc-400';
-
-            toolMsg.className = 'agent-trace flex items-center gap-2 animate-fade-in-up text-xs';
-            toolMsg.innerHTML = `
-                <span class="${isError ? 'text-red-500' : ui.color} shrink-0">${lucideIcon(ui.icon, 'w-3.5 h-3.5')}</span>
-                <span class="flex-1 min-w-0 truncate ${lineColor}" title="${escapeHTML(result)}">${escapeHTML(lineText)}${statsHtml}</span>
-            `;
-            chatMessages.appendChild(toolMsg);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-
-        // Note de travail affichée dans le chat (étape du raisonnement agentique)
-        function appendWorkNote(label, text) {
-            const note = document.createElement('div');
-            note.className = 'agent-trace flex items-center gap-2 animate-fade-in-up text-xs';
-            note.innerHTML = `
-                <span class="text-zinc-400 dark:text-zinc-500 shrink-0">${lucideIcon('list-checks', 'w-3.5 h-3.5')}</span>
-                <span class="flex-1 min-w-0 truncate text-zinc-500 dark:text-zinc-400" title="${escapeHTML(text)}"><span class="font-medium">${escapeHTML(label)}</span> — ${escapeHTML(text)}</span>
-            `;
-            chatMessages.appendChild(note);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-
-        // Texte du plan en langage naturel (comme la trace d'agent de référence)
-        function appendPlanText(text) {
-            const el = document.createElement('div');
-            el.className = 'agent-trace animate-fade-in-up text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed px-1';
-            el.textContent = text;
-            chatMessages.appendChild(el);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-
-        // Bandeau de réflexion avec timer, repliable (style trace d'agent)
-        let reflectionEl = null;
-        let reflectionStart = 0;
-        let reflectionTimer = null;
-        let reflectionCollapsed = false;
-
-        function startReflection() {
-            stopReflectionTimers();
-            reflectionStart = Date.now();
-            reflectionCollapsed = false;
-            reflectionEl = document.createElement('div');
-            reflectionEl.id = 'reflection-banner';
-            reflectionEl.className = 'sticky top-0 z-10 flex items-center gap-2 px-1 py-2 text-xs text-zinc-500 dark:text-zinc-400 bg-white/90 dark:bg-zinc-950/90 backdrop-blur cursor-pointer select-none';
-            reflectionEl.innerHTML = `
-                <span class="reflection-dot inline-block w-1.5 h-1.5 rounded-full bg-zinc-400 animate-pulse shrink-0"></span>
-                <span class="reflection-text font-medium">Réflexion : 0s</span>
-                <span class="reflection-chevron ml-auto">${lucideIcon('chevron-down', 'w-3.5 h-3.5')}</span>
-            `;
-            reflectionEl.addEventListener('click', toggleReflection);
-            chatMessages.prepend(reflectionEl);
-            reflectionTimer = setInterval(() => {
-                const el = reflectionEl?.querySelector('.reflection-text');
-                if (el) el.textContent = `Réflexion : ${Math.round((Date.now() - reflectionStart) / 1000)}s`;
-            }, 500);
-        }
-
-        function toggleReflection() {
-            reflectionCollapsed = !reflectionCollapsed;
-            document.querySelectorAll('.agent-trace').forEach(el => {
-                el.style.display = reflectionCollapsed ? 'none' : '';
-            });
-            const chevron = reflectionEl?.querySelector('.reflection-chevron');
-            if (chevron) chevron.innerHTML = lucideIcon(reflectionCollapsed ? 'chevron-up' : 'chevron-down', 'w-3.5 h-3.5');
-        }
-
-        function stopReflectionTimers() {
-            if (reflectionTimer) { clearInterval(reflectionTimer); reflectionTimer = null; }
-        }
-
-        function stopReflection(success) {
-            stopReflectionTimers();
-            if (!reflectionEl) return;
-            const secs = Math.round((Date.now() - reflectionStart) / 1000);
-            const textEl = reflectionEl.querySelector('.reflection-text');
-            const dot = reflectionEl.querySelector('.reflection-dot');
-            const chevron = reflectionEl.querySelector('.reflection-chevron');
-            if (success === true) {
-                if (textEl) textEl.textContent = `Terminé en ${secs}s`;
-                if (dot) dot.className = 'reflection-dot inline-block w-1.5 h-1.5 rounded-full shrink-0 bg-emerald-500';
-            } else if (success === false) {
-                if (textEl) textEl.textContent = 'Interrompu';
-                if (dot) dot.className = 'reflection-dot inline-block w-1.5 h-1.5 rounded-full shrink-0 bg-red-400';
-            } else if (textEl) {
-                textEl.textContent = `Réflexion : ${secs}s`;
+            if (toolName === 'apply_edits') {
+                if (isError) { workNote('Modification ciblée', shortError); return; }
+                let additions = 0, deletions = 0;
+                if (Array.isArray(args?.edits)) {
+                    for (const edit of args.edits) {
+                        deletions += edit.search ? edit.search.split('\n').length : 0;
+                        additions += edit.replace ? edit.replace.split('\n').length : 0;
+                    }
+                }
+                workNote('Modification ciblée', `index.html +${additions} −${deletions}`);
+            } else if (toolName === 'get_current_code') {
+                workNote('Lecture du projet', isError ? shortError : 'index.html');
+            } else if (toolName === 'update_canvas') {
+                workNote('Génération du fichier', isError ? shortError : 'index.html — aperçu actualisé');
+            } else {
+                workNote(toolName, isError ? shortError : String(result).slice(0, 80));
             }
-            if (chevron) chevron.remove();
-            reflectionEl.style.cursor = 'default';
-            reflectionEl.replaceWith(reflectionEl.cloneNode(true));
-            reflectionEl = null;
+        }
+
+        // ===== Système de trace d'agent (adapté de Platinum) =====
+        const W_ICO = {
+            brain: '<path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294"/><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.465"/><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.465"/><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77"/>',
+            search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+            bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+            bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+            plan: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+            ccheck: '<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>',
+            refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+            pen: '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/>',
+            filetext: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+            file: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/>',
+            check: '<path d="M20 6 9 17l-5-5"/>',
+            loader: '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
+            circle: '<circle cx="12" cy="12" r="10"/>',
+            dot: '<circle cx="12" cy="12" r="1"/>'
+        };
+
+        function wsvg(key) {
+            return `<svg class="w-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${W_ICO[key] || W_ICO.dot}</svg>`;
+        }
+
+        function groupIcon(t) {
+            t = (t || '').toLowerCase();
+            if (/réflexion|brain/.test(t)) return 'brain';
+            if (/auto-critique|revue/.test(t)) return 'bot';
+            if (/conception|architecture/.test(t)) return 'bulb';
+            if (/analyse|décomposition|recherche|find|search/.test(t)) return 'search';
+            if (/lecture|read|code lu/.test(t)) return 'filetext';
+            if (/critères/.test(t)) return 'ccheck';
+            if (/plan/.test(t)) return 'plan';
+            if (/réparation|repair|correction/.test(t)) return 'refresh';
+            if (/terminée|finish/.test(t)) return 'check';
+            if (/génération|modification|réécriture|modifié|aperçu/.test(t)) return 'pen';
+            return 'circle';
+        }
+
+        function detailIcon(t) {
+            t = (t || '').toLowerCase();
+            if (/recherch|query|sélecteur|selector/.test(t)) return 'search';
+            if (/remplac|appliqu|correctif|écrit|modifi/.test(t)) return 'pen';
+            return 'file';
+        }
+
+        let workEl = null;
+        let workStart = 0;
+        let workTimer = null;
+        let lastWorkEl = null;
+
+        function workTick() {
+            if (!workEl) return;
+            const s = Math.floor((Date.now() - workStart) / 1000);
+            const el = workEl.querySelector('.work-time-text');
+            if (el) el.textContent = `Travaille depuis ${Math.floor(s / 60)}min ${s % 60}s`;
+        }
+
+        function startWork() {
+            if (workEl) return;
+            workStart = Date.now();
+            workEl = document.createElement('div');
+            workEl.className = 'work';
+            workEl.innerHTML = '<div class="work-time"><span class="work-time-text">Travaille depuis 0min 0s</span></div><div class="work-list"></div>';
+            chatMessages.appendChild(workEl);
+            lastWorkEl = workEl;
+            workTimer = setInterval(workTick, 1000);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function syncGroup(g) {
+            if (!g || g.dataset.done) return;
+            const c = g.querySelector('.cnt');
+            if (!c) return;
+            const n = g.querySelectorAll('.work-detail').length;
+            c.textContent = n ? `· ${n} action${n > 1 ? 's' : ''}` : '';
+        }
+
+        function completeGroup(g) {
+            if (!g || g.dataset.done) return;
+            g.dataset.done = '1';
+            g.classList.add('closed');
+            const c = g.querySelector('.cnt');
+            if (c) c.textContent = '';
+        }
+
+        function completePrevGroups(list) {
+            if (!list) return;
+            list.querySelectorAll('.work-group:not([data-done])').forEach(completeGroup);
+        }
+
+        function workNote(title, detail) {
+            if (!workEl || !title) return;
+            const list = workEl.querySelector('.work-list');
+            let g = list.lastElementChild;
+            if (!g || g.dataset.title !== title) {
+                completePrevGroups(list);
+                g = document.createElement('div');
+                g.className = 'work-group';
+                g.dataset.title = title;
+                const b = document.createElement('b');
+                b.innerHTML = wsvg(groupIcon(title)) + '<span></span>';
+                b.lastElementChild.textContent = title;
+                b.onclick = () => g.classList.toggle('closed');
+                const c = document.createElement('span');
+                c.className = 'cnt';
+                b.appendChild(c);
+                g.appendChild(b);
+                list.appendChild(g);
+            }
+            if (detail) {
+                const d = document.createElement('div');
+                d.className = 'work-detail';
+                d.innerHTML = wsvg(detailIcon(detail)) + '<span></span>';
+                d.lastElementChild.textContent = detail;
+                d.title = detail;
+                g.appendChild(d);
+            }
+            syncGroup(g);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function foldWork() {
+            const w = lastWorkEl;
+            if (!w || !w.isConnected) return;
+            const list = w.querySelector('.work-list');
+            const set = on => { w.classList.toggle('folded', on); if (list) list.style.display = on ? 'none' : ''; };
+            set(true);
+            const t = w.querySelector('.work-time');
+            if (t && !t.onclick) {
+                let on = true;
+                t.style.cursor = 'pointer';
+                t.onclick = () => { on = !on; set(on); };
+            }
+        }
+
+        function finishWork(failed) {
+            if (!workEl) return;
+            if (workTimer) { clearInterval(workTimer); workTimer = null; }
+            workEl.classList.add('done');
+            completePrevGroups(workEl.querySelector('.work-list'));
+            const s = Math.floor((Date.now() - workStart) / 1000);
+            const el = workEl.querySelector('.work-time-text');
+            if (el) el.textContent = (failed ? 'Interrompu après ' : 'Terminé en ') + Math.floor(s / 60) + 'min ' + (s % 60) + 's';
+            workEl = null;
+            foldWork();
+        }
+
+        // Wrappers de compatibilité
+        function startReflection() { startWork(); }
+        function stopReflectionTimers() { if (workTimer) { clearInterval(workTimer); workTimer = null; } }
+        function stopReflection(success) {
+            if (success === null) {
+                if (!workEl) return;
+                if (workTimer) { clearInterval(workTimer); workTimer = null; }
+                const s = Math.floor((Date.now() - workStart) / 1000);
+                const el = workEl.querySelector('.work-time-text');
+                if (el) el.textContent = `Réflexion : ${s}s`;
+                workEl.classList.add('done');
+                completePrevGroups(workEl.querySelector('.work-list'));
+                workEl = null;
+                return;
+            }
+            finishWork(success === false);
             if (success === true) {
                 const done = document.createElement('div');
                 done.className = 'agent-trace animate-fade-in-up text-xs text-zinc-500 dark:text-zinc-400 px-1 py-1';
@@ -1505,6 +1588,9 @@ Règles de travail:
                 chatMessages.scrollTop = chatMessages.scrollHeight;
             }
         }
+
+        function appendWorkNote(label, text) { workNote(label, text); }
+        function appendPlanText(text) { workNote('Plan', text); }
 
         function appendLoadingIndicator() {
             removeLoadingIndicator();
@@ -2065,7 +2151,8 @@ Règles de travail:
             sendBtn.disabled = false;
             removeLoadingIndicator();
             stopReflectionTimers();
-            reflectionEl = null;
+            workEl = null;
+            lastWorkEl = null;
             conversationHistory = [{ role: 'system', content: SYSTEM_PROMPT }];
             chatMessages.innerHTML = `
                 <div class="h-full flex flex-col items-center justify-center text-center px-6 animate-fade-in-up">
