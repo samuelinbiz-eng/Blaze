@@ -330,14 +330,14 @@
                 </div>
             </div>
 
-            <!-- ZONE DE CODE (Vue HTML/CSS syntaxée) -->
-            <div id="code-view" class="hidden flex-1 overflow-auto bg-[#0d1117] text-zinc-300 p-5 sm:p-7">
-                <div class="max-w-3xl mx-auto">
-                    <div class="flex items-center justify-between mb-4 pb-3 bg-zinc-900/50 px-3 py-2 rounded-[2px]">
+            <!-- ZONE DE CODE (Vue HTML/CSS modifiable) -->
+            <div id="code-view" class="hidden flex-1 bg-[#0d1117] text-zinc-300 p-5 sm:p-7 flex flex-col">
+                <div class="max-w-3xl mx-auto w-full flex flex-col flex-1 min-h-0">
+                    <div class="flex items-center justify-between mb-4 pb-3 bg-zinc-900/50 px-3 py-2 rounded-[2px] shrink-0">
                         <span class="text-xs font-mono text-zinc-400">index.html</span>
-                        <span class="text-[11px] font-mono text-zinc-500">HTML / CSS / JS</span>
+                        <span class="text-[11px] font-mono text-zinc-500">HTML / CSS / JS — modifiable</span>
                     </div>
-                    <pre class="font-mono text-[13px] leading-relaxed overflow-x-auto"><code id="code-block"></code></pre>
+                    <textarea id="code-editor" spellcheck="false" class="flex-1 w-full min-h-[300px] bg-transparent font-mono text-[13px] leading-relaxed text-zinc-300 resize-none focus:outline-none overflow-auto"></textarea>
                 </div>
             </div>
 
@@ -460,18 +460,20 @@
 </html>`;
         const DEFAULT_PROJECT_HTML = rawCode;
 
-        // Coloration syntaxique simple et propre pour la vue Code
-        function highlightHTML(code) {
-            const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            const span = (c, s) => `<span class="${c}">${esc(s)}</span>`;
-            return code.split(/(\x3c!--[\s\S]*?-->|<\/?[a-zA-Z0-9-]+|"[^"\n]*"|\/?>)/).map((part, i) => {
-                if (i % 2 === 0) return esc(part);
-                if (part.startsWith('\x3c!--')) return span('text-zinc-500 italic', part);
-                return span(part.startsWith('"') ? 'text-emerald-300' : 'text-sky-400', part);
-            }).join('');
-        }
-
-        document.getElementById('code-block').innerHTML = highlightHTML(rawCode);
+        // Édition directe du code : mise à jour de l’aperçu à la frappe (debounce)
+        const codeEditor = document.getElementById('code-editor');
+        codeEditor.value = rawCode;
+        let codeEditTimer = null;
+        codeEditor.addEventListener('input', (e) => {
+            clearTimeout(codeEditTimer);
+            codeEditTimer = setTimeout(() => {
+                try {
+                    updateCanvasWithCode(e.target.value, true);
+                } catch (err) {
+                    showToast(err.message || 'Code HTML invalide');
+                }
+            }, 600);
+        });
 
         // Basculer entre Aperçu et Code
         function switchMode(mode) {
@@ -1197,7 +1199,10 @@ Règles de travail:
 
         function updateCanvasWithCode(code, persist = true) {
             rawCode = normalizeHTMLDocument(code);
-            document.getElementById('code-block').innerHTML = highlightHTML(rawCode);
+            const editor = document.getElementById('code-editor');
+            if (editor && document.activeElement !== editor) {
+                editor.value = rawCode;
+            }
 
             const staticPreview = document.getElementById('static-preview');
             const liveIframe = document.getElementById('live-iframe');
