@@ -38,11 +38,35 @@ module.exports = async function handler(req, res) {
             },
             ...(body ? { body } : {})
         });
-        const responseBody = await upstream.text();
 
+        // Streamer la réponse upstream vers le client si possible
         res.setHeader('Content-Type', upstream.headers.get('content-type') || 'application/json');
-        return res.status(upstream.status).send(responseBody);
+        res.status(upstream.status);
+
+        if (upstream.body && typeof upstream.body.getReader === 'function') {
+            const reader = upstream.body.getReader();
+            const pump = async () => {
+                try {
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        res.write(Buffer.from(value));
+                    }
+                    res.end();
+                } catch (_) {
+                    res.end();
+                }
+            };
+            pump();
+            return;
+        }
+
+        const responseBody = await upstream.text();
+        return res.send(responseBody);
     } catch (error) {
-        return res.status(502).json({ error: { message: 'Unable to reach the Eden AI API' } });
+        if (!res.headersSent) {
+            return res.status(502).json({ error: { message: 'Unable to reach the Eden AI API' } });
+        }
+        res.end();
     }
 };

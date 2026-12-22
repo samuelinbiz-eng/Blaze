@@ -933,6 +933,55 @@ Règles de travail:
                 + '</body></html>';
         }
 
+        // ==========================================
+        // PERSISTANCE INDEXEDDB (asynchrone, non bloquante)
+        // ==========================================
+        const IDB_NAME = 'blaze-storage';
+        const IDB_STORE = 'projects';
+        let idbPromise = null;
+
+        function openDB() {
+            if (idbPromise) return idbPromise;
+            idbPromise = new Promise((resolve, reject) => {
+                const req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = () => {
+                    req.result.createObjectStore(IDB_STORE);
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+            return idbPromise;
+        }
+
+        async function idbSetProject(code) {
+            try {
+                const db = await openDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    tx.objectStore(IDB_STORE).put(code, PROJECT_STORAGE_KEY);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (_) {
+                // Fallback localStorage si IndexedDB indisponible
+                try { localStorage.setItem(PROJECT_STORAGE_KEY, code); } catch (_) {}
+            }
+        }
+
+        async function idbGetProject() {
+            try {
+                const db = await openDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const req = tx.objectStore(IDB_STORE).get(PROJECT_STORAGE_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error);
+                });
+            } catch (_) {
+                try { return localStorage.getItem(PROJECT_STORAGE_KEY); } catch (_) { return null; }
+            }
+        }
+
         function updateCanvasWithCode(code, persist = true) {
             rawCode = normalizeHTMLDocument(code);
             document.getElementById('code-block').innerHTML = highlightHTML(rawCode);
@@ -951,17 +1000,16 @@ Règles de travail:
             liveIframe.srcdoc = rawCode;
 
             if (persist) {
-                try {
-                    localStorage.setItem(PROJECT_STORAGE_KEY, rawCode);
-                } catch (error) {
+                idbSetProject(rawCode).catch(() => {
                     showToast('Aperçu mis à jour, mais sauvegarde locale impossible.');
-                }
+                });
             }
         }
 
-        function restoreProject() {
+        async function restoreProject() {
             try {
-                updateCanvasWithCode(localStorage.getItem(PROJECT_STORAGE_KEY) || rawCode, false);
+                const saved = await idbGetProject();
+                updateCanvasWithCode(saved || rawCode, false);
             } catch (error) {
                 updateCanvasWithCode(rawCode, false);
                 showToast('Projet local illisible : le modèle de départ a été chargé.');
@@ -1213,15 +1261,70 @@ Règles de travail:
         });
 
         // ==========================================
-        // APPEL API DU FOURNISSEUR AVEC RETRY
+        // UI MESSAGE EN STREAMING (throttle du rendu markdown)
         // ==========================================
-        async function callChatCompletion(messages, tools, config, mySession) {
+        const STREAM_RENDER_INTERVAL = 80; // ms entre deux renders markdown max
+        let lastStreamRender = 0;
+        let streamRenderTimer = null;
+
+        function createStreamingBubble() {
+            removeLoadingIndicator();
+            const aiMsg = document.createElement('div');
+            aiMsg.className = 'flex items-start gap-3 animate-fade-in-up';
+            aiMsg.innerHTML = `
+                <div class="w-7 h-7 rounded-[3px] bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-3.5 h-3.5 text-white dark:text-zinc-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <div class="flex-1 space-y-3 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                    <div class="stream-content"><span class="inline-block w-2 h-4 bg-zinc-400 dark:bg-zinc-500 animate-pulse rounded-[1px] align-middle"></span></div>
+                </div>
+            `;
+            chatMessages.appendChild(aiMsg);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            const contentEl = aiMsg.querySelector('.stream-content');
+            return {
+                element: aiMsg,
+                contentEl,
+                update(fullText) {
+                    const now = Date.now();
+                    const render = () => {
+                        lastStreamRender = Date.now();
+                        contentEl.innerHTML = renderMarkdown(fullText) +
+                            '<span class="inline-block w-2 h-4 bg-zinc-400 dark:bg-zinc-500 animate-pulse rounded-[1px] align-middle ml-0.5"></span>';
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                    };
+                    const elapsed = now - lastStreamRender;
+                    if (elapsed >= STREAM_RENDER_INTERVAL) {
+                        render();
+                    } else if (!streamRenderTimer) {
+                        streamRenderTimer = setTimeout(() => {
+                            streamRenderTimer = null;
+                            render();
+                        }, STREAM_RENDER_INTERVAL - elapsed);
+                    }
+                },
+                finalize(htmlContent) {
+                    if (streamRenderTimer) { clearTimeout(streamRenderTimer); streamRenderTimer = null; }
+                    contentEl.innerHTML = htmlContent;
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                },
+                remove() { aiMsg.remove(); }
+            };
+        }
+
+        // ==========================================
+        // APPEL API DU FOURNISSEUR AVEC STREAMING SSE + RETRY
+        // ==========================================
+        async function callChatCompletion(messages, tools, config, mySession, onEvent) {
             const { apiKey, model, endpoint, provider } = config;
             const payload = {
                 model: model,
                 messages: messages,
                 tools: tools,
-                tool_choice: 'auto'
+                tool_choice: 'auto',
+                stream: true
             };
             const headers = {
                 'Authorization': `Bearer ${apiKey}`,
@@ -1233,30 +1336,13 @@ Règles de travail:
             }
 
             for (let attempt = 0; attempt < 3; attempt++) {
+                let response;
                 try {
-                    const response = await fetch(endpoint, {
+                    response = await fetch(endpoint, {
                         method: 'POST',
                         headers,
                         body: JSON.stringify(payload)
                     });
-
-                    if (mySession !== session) return null;
-
-                    if (response.status >= 500 && attempt < 2) {
-                        const backoff = Math.pow(2, attempt) * 1000;
-                        updateLoadingText(`Erreur serveur (${response.status}), nouvelle tentative dans ${backoff/1000}s...`);
-                        await new Promise(r => setTimeout(r, backoff));
-                        continue;
-                    }
-
-                    const data = await response.json().catch(() => ({}));
-                    if (mySession !== session) return null;
-
-                    if (!response.ok) {
-                        const errMsg = data?.error?.message || `Erreur HTTP ${response.status}`;
-                        throw new Error(errMsg);
-                    }
-                    return data;
                 } catch (err) {
                     if (mySession !== session) return null;
                     if (attempt < 2 && (err.message.includes('fetch') || err.message.includes('network') || err.name === 'TypeError')) {
@@ -1267,6 +1353,81 @@ Règles de travail:
                     }
                     throw err;
                 }
+
+                if (mySession !== session) return null;
+
+                if (!response.ok) {
+                    if (response.status >= 500 && attempt < 2) {
+                        const backoff = Math.pow(2, attempt) * 1000;
+                        updateLoadingText(`Erreur serveur (${response.status}), nouvelle tentative dans ${backoff/1000}s...`);
+                        await new Promise(r => setTimeout(r, backoff));
+                        continue;
+                    }
+                    const data = await response.json().catch(() => ({}));
+                    throw new Error(data?.error?.message || `Erreur HTTP ${response.status}`);
+                }
+
+                // Fallback non-streaming si le body n'est pas lisible
+                if (!response.body || !response.body.getReader) {
+                    const data = await response.json().catch(() => ({}));
+                    return data.choices?.[0]?.message || null;
+                }
+
+                // Parsing du stream SSE
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+                const assistantMsg = { role: 'assistant', content: '' };
+                const toolCallsMap = new Map();
+                let done = false;
+
+                const processLine = (line) => {
+                    const trimmed = line.trim();
+                    if (!trimmed.startsWith('data:')) return;
+                    const data = trimmed.slice(5).trim();
+                    if (!data || data === '[DONE]') { if (data === '[DONE]') done = true; return; }
+                    let json;
+                    try { json = JSON.parse(data); } catch (_) { return; }
+                    const delta = json.choices?.[0]?.delta || {};
+
+                    if (delta.content) {
+                        assistantMsg.content += delta.content;
+                        onEvent?.({ type: 'token', content: assistantMsg.content });
+                    }
+                    if (delta.tool_calls) {
+                        for (const tc of delta.tool_calls) {
+                            const idx = tc.index ?? 0;
+                            if (!toolCallsMap.has(idx)) {
+                                toolCallsMap.set(idx, { id: '', type: 'function', function: { name: '', arguments: '' } });
+                            }
+                            const existing = toolCallsMap.get(idx);
+                            if (tc.id) existing.id = tc.id;
+                            if (tc.function?.name) existing.function.name = tc.function.name;
+                            if (tc.function?.arguments) existing.function.arguments += tc.function.arguments;
+                        }
+                        onEvent?.({ type: 'tool_calls', tool_calls: Array.from(toolCallsMap.values()) });
+                    }
+                };
+
+                try {
+                    while (true) {
+                        const { done: readerDone, value } = await reader.read();
+                        if (readerDone || done || mySession !== session) break;
+                        buffer += decoder.decode(value, { stream: true });
+                        const lines = buffer.split('\n');
+                        buffer = lines.pop() || '';
+                        for (const line of lines) processLine(line);
+                    }
+                    if (buffer.trim()) processLine(buffer);
+                } finally {
+                    try { reader.releaseLock(); } catch (_) {}
+                }
+
+                if (mySession !== session) return null;
+                if (toolCallsMap.size > 0) {
+                    assistantMsg.tool_calls = Array.from(toolCallsMap.values());
+                }
+                return assistantMsg;
             }
             throw new Error('Échec après 3 tentatives');
         }
@@ -1299,17 +1460,29 @@ Règles de travail:
             conversationHistory.push({ role: 'user', content: text });
             appendLoadingIndicator();
 
+            const MAX_AGENT_ITERATIONS = 15;
+            let activeStreamingBubble = null;
+
             try {
                 // Boucle agentique : l'IA peut appeler des outils plusieurs fois
-                while (true) {
+                for (let iteration = 0; iteration < MAX_AGENT_ITERATIONS; iteration++) {
                     if (mySession !== session) return;
 
+                    appendLoadingIndicator();
                     updateLoadingText('L\'IA réfléchit...');
-                    const data = await callChatCompletion(conversationHistory, getToolSchemas(), config, mySession);
-                    if (!data) return;
-
-                    const choice = data.choices[0];
-                    const msg = choice.message;
+                    let streamingBubble = null;
+                    const msg = await callChatCompletion(conversationHistory, getToolSchemas(), config, mySession, (event) => {
+                        if (mySession !== session) return;
+                        if (event.type === 'token') {
+                            if (!streamingBubble) {
+                                streamingBubble = createStreamingBubble();
+                                activeStreamingBubble = streamingBubble;
+                            }
+                            streamingBubble.update(event.content);
+                        }
+                    });
+                    activeStreamingBubble = null;
+                    if (!msg) { streamingBubble?.remove(); return; }
 
                     // Ajouter le message assistant à l'historique
                     conversationHistory.push(msg);
@@ -1317,13 +1490,16 @@ Règles de travail:
                     // Vérifier s'il y a des tool calls
                     const toolCalls = msg.tool_calls;
                     if (toolCalls && toolCalls.length > 0) {
+                        streamingBubble?.remove();
                         // Exécuter les outils
                         for (const tc of toolCalls) {
                             const toolName = tc.function.name;
                             const toolArgs = tc.function.arguments;
                             
+                            appendLoadingIndicator();
                             updateLoadingText(`Exécution de ${toolName}...`);
                             const result = await dispatchTool(toolName, toolArgs);
+                            removeLoadingIndicator();
                             
                             // Afficher le résultat de l'outil dans le chat
                             let parsedArgs = {};
@@ -1342,8 +1518,6 @@ Règles de travail:
 
                     // Réponse texte finale
                     if (msg.content) {
-                        removeLoadingIndicator();
-                        
                         // Extraire le code si présent (compatibilité avec l'ancien système)
                         const extractedCode = extractCodeBlock(msg.content);
                         const cleanText = msg.content
@@ -1378,12 +1552,20 @@ Règles de travail:
                             htmlReply = '<p>Réponse reçue.</p>';
                         }
 
-                        appendAiMessage(htmlReply);
+                        if (streamingBubble) {
+                            streamingBubble.finalize(htmlReply);
+                        } else {
+                            appendAiMessage(htmlReply);
+                        }
+                    } else {
+                        streamingBubble?.remove();
                     }
                     break; // Sortir de la boucle agentique
                 }
             } catch (err) {
                 if (mySession !== session) return;
+                activeStreamingBubble?.remove();
+                activeStreamingBubble = null;
                 removeLoadingIndicator();
                 // Retirer le dernier message user en cas d'erreur
                 if (conversationHistory[conversationHistory.length - 1]?.role === 'user') {
