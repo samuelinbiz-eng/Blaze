@@ -89,8 +89,8 @@
             <header class="h-14 px-4 sm:px-5 bg-zinc-50/80 dark:bg-zinc-900/50 flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2.5">
                     <!-- Logo minimaliste -->
-                    <div class="w-7 h-7 rounded-[3px] bg-zinc-900 dark:bg-white flex items-center justify-center">
-                        <svg class="w-4 h-4 text-white dark:text-zinc-900" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <div class="w-7 h-7 flex items-center justify-center">
+                        <svg class="w-4 h-4 text-zinc-900 dark:text-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                         </svg>
                     </div>
@@ -147,8 +147,8 @@
 
                 <!-- Réponse IA exemple -->
                 <div class="flex items-start gap-3 animate-fade-in-up">
-                    <div class="w-7 h-7 rounded-[3px] bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center shrink-0 mt-0.5">
-                        <svg class="w-3.5 h-3.5 text-white dark:text-zinc-900" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <div class="w-7 h-7 flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-3.5 h-3.5 text-zinc-900 dark:text-zinc-100" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18H3" />
                         </svg>
                     </div>
@@ -1281,9 +1281,9 @@ Règles de travail:
         function appendAiMessage(htmlContent, isError = false) {
             const aiMsg = document.createElement('div');
             aiMsg.className = 'flex items-start gap-3 animate-fade-in-up';
-            const badgeBg = isError ? 'bg-red-500 text-white' : 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900';
+            const iconColor = isError ? 'text-red-500' : 'text-zinc-900 dark:text-zinc-100';
             aiMsg.innerHTML = `
-                <div class="w-7 h-7 rounded-[3px] ${badgeBg} flex items-center justify-center shrink-0 mt-0.5">
+                <div class="w-7 h-7 flex items-center justify-center shrink-0 mt-0.5 ${iconColor}">
                     ${lucideIcon(isError ? 'x' : 'sparkles')}
                 </div>
                 <div class="flex-1 space-y-3 text-sm ${isError ? 'text-red-600 dark:text-red-400' : 'text-zinc-700 dark:text-zinc-300'} leading-relaxed">
@@ -1297,15 +1297,15 @@ Règles de travail:
 
         // Trace d'agent : icone Lucide + libelle par outil, stats +X -Y pour les edits
         const TOOL_UI = {
-            apply_edits: { icon: 'pen-line', label: 'Modifié', badge: 'bg-blue-500' },
-            get_current_code: { icon: 'eye', label: 'Code lu', badge: 'bg-zinc-500' },
-            update_canvas: { icon: 'panels-top-left', label: 'Aperçu mis à jour', badge: 'bg-emerald-600' }
+            apply_edits: { icon: 'pen-line', label: 'Modifié', color: 'text-blue-500' },
+            get_current_code: { icon: 'eye', label: 'Code lu', color: 'text-zinc-400 dark:text-zinc-500' },
+            update_canvas: { icon: 'panels-top-left', label: 'Aperçu mis à jour', color: 'text-emerald-600 dark:text-emerald-500' }
         };
 
         function appendToolMessage(toolName, args, result) {
             const toolMsg = document.createElement('div');
             toolMsg.className = 'flex items-start gap-3 animate-fade-in-up';
-            const ui = TOOL_UI[toolName] || { icon: 'pen-line', label: toolName, badge: 'bg-blue-500' };
+            const ui = TOOL_UI[toolName] || { icon: 'pen-line', label: toolName, color: 'text-blue-500' };
             const isError = typeof result === 'string' && result.startsWith('Erreur');
 
             let statsHtml = '';
@@ -1325,7 +1325,7 @@ Règles de travail:
             }
 
             toolMsg.innerHTML = `
-                <div class="w-7 h-7 rounded-[3px] ${ui.badge} text-white flex items-center justify-center shrink-0 mt-0.5">
+                <div class="w-7 h-7 flex items-center justify-center shrink-0 mt-0.5 ${ui.color}">
                     ${lucideIcon(ui.icon)}
                 </div>
                 <div class="flex-1 text-sm min-w-0">
@@ -1342,8 +1342,8 @@ Règles de travail:
             loading.id = 'ai-loading-indicator';
             loading.className = 'flex items-start gap-3 animate-fade-in-up';
             loading.innerHTML = `
-                <div class="w-7 h-7 rounded-[3px] bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center shrink-0 mt-0.5">
-                    ${lucideIcon('loader-circle', 'w-3.5 h-3.5 text-white dark:text-zinc-900 animate-spin')}
+                <div class="w-7 h-7 flex items-center justify-center shrink-0 mt-0.5">
+                    ${lucideIcon('loader-circle', 'w-3.5 h-3.5 text-zinc-500 animate-spin')}
                 </div>
                 <div class="flex-1 py-1 text-xs text-zinc-500 dark:text-zinc-400">
                     Génération...
@@ -1385,8 +1385,8 @@ Règles de travail:
             const aiMsg = document.createElement('div');
             aiMsg.className = 'flex items-start gap-3 animate-fade-in-up';
             aiMsg.innerHTML = `
-                <div class="w-7 h-7 rounded-[3px] bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center shrink-0 mt-0.5">
-                    ${lucideIcon('sparkles', 'w-3.5 h-3.5 text-white dark:text-zinc-900')}
+                <div class="w-7 h-7 flex items-center justify-center shrink-0 mt-0.5">
+                    ${lucideIcon('sparkles', 'w-3.5 h-3.5 text-zinc-900 dark:text-zinc-100')}
                 </div>
                 <div class="flex-1 space-y-3 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
                     <div class="stream-content"><span class="inline-block w-2 h-4 bg-zinc-400 dark:bg-zinc-500 animate-pulse rounded-[1px] align-middle"></span></div>
