@@ -635,7 +635,8 @@ Outils:
 
 Règles de travail:
 - Pour une modification, utilise apply_edits avec des blocs 'search' suffisamment uniques (ajoute du contexte si nécessaire).
-- Si une edit échoue (search introuvable ou ambigu), appelle get_current_code puis corrige ta search.
+- Copie le contenu de 'search' EXACTEMENT depuis get_current_code, indentation et sauts de ligne compris. Ne devine pas l'indentation.
+- Si une edit échoue (search introuvable ou ambigu), appelle get_current_code, repère la ligne exacte dans le message d'erreur, puis corrige ta search.
 - Ne renvoie jamais le fichier HTML complet dans ta réponse texte ; passe par les outils.
 - Garde le HTML, le CSS dans <style> et le JavaScript dans <script> dans ce même fichier. N'ajoute ni fichiers, ni dépendances de build, ni backend.
 - Crée des interfaces responsives et soignées. Préserve les fonctionnalités existantes sauf demande contraire.
@@ -738,6 +739,26 @@ Règles de travail:
             }
         }
 
+        // Matching fuzzy ligne par ligne : ignore l'indentation et les espaces multiples
+        function findFuzzyLines(code, search) {
+            const codeLines = code.split('\n');
+            const searchLines = search.split('\n');
+            if (searchLines.length > codeLines.length) return { status: 'notfound' };
+            const norm = s => s.trim().replace(/\s+/g, ' ');
+            const searchNorm = searchLines.map(norm);
+            const matches = [];
+            for (let i = 0; i <= codeLines.length - searchLines.length; i++) {
+                let ok = true;
+                for (let j = 0; j < searchLines.length; j++) {
+                    if (norm(codeLines[i + j]) !== searchNorm[j]) { ok = false; break; }
+                }
+                if (ok) matches.push(i);
+            }
+            if (matches.length === 1) return { status: 'unique', index: matches[0], lineCount: searchLines.length };
+            if (matches.length > 1) return { status: 'ambiguous' };
+            return { status: 'notfound' };
+        }
+
         function toolApplyEdits(args) {
             try {
                 const edits = args.edits;
@@ -754,14 +775,38 @@ Règles de travail:
                         return `Erreur edit #${i + 1}: champ 'search' manquant ou vide.`;
                     }
                     const index = code.indexOf(search);
-                    if (index === -1) {
-                        return `Erreur edit #${i + 1}: le texte 'search' est introuvable dans le code. Il doit correspondre EXACTEMENT (espaces, indentation, sauts de ligne). Extrait reçu: "${search.slice(0, 120)}${search.length > 120 ? '...' : ''}". Appelle get_current_code pour relire le code exact.`;
+                    if (index !== -1) {
+                        if (code.indexOf(search, index + 1) !== -1) {
+                            return `Erreur edit #${i + 1}: le texte 'search' est AMBIGU (plusieurs occurrences). Ajoute du contexte autour pour le rendre unique.`;
+                        }
+                        code = code.slice(0, index) + replace + code.slice(index + search.length);
+                        applied.push(`edit #${i + 1} (${search.length} -> ${replace.length} car.)`);
+                        continue;
                     }
-                    if (code.indexOf(search, index + 1) !== -1) {
-                        return `Erreur edit #${i + 1}: le texte 'search' est AMBIGU (plusieurs occurrences). Ajoute du contexte autour pour le rendre unique.`;
+                    // Fallback : matching tolérant à l'indentation
+                    const fuzzy = findFuzzyLines(code, search);
+                    if (fuzzy.status === 'unique') {
+                        const codeLines = code.split('\n');
+                        const replaceLines = replace.split('\n');
+                        code = [
+                            ...codeLines.slice(0, fuzzy.index),
+                            ...replaceLines,
+                            ...codeLines.slice(fuzzy.index + fuzzy.lineCount)
+                        ].join('\n');
+                        applied.push(`edit #${i + 1} (indentation corrigée)`);
+                        continue;
                     }
-                    code = code.slice(0, index) + replace + code.slice(index + search.length);
-                    applied.push(`edit #${i + 1} (${search.length} -> ${replace.length} car.)`);
+                    // Message d'erreur enrichi : montrer les lignes similaires du code
+                    const keyTerm = search.split('\n')[0].trim();
+                    const similar = code.split('\n')
+                        .map((l, idx) => ({ l, idx }))
+                        .filter(({ l }) => keyTerm && l.includes(keyTerm))
+                        .slice(0, 3);
+                    const hint = similar.length > 0
+                        ? '\nLignes similaires dans le code (copie l\'indentation exacte) :\n' + similar.map(({ l, idx }) => `  ligne ${idx + 1}: "${l}"`).join('\n')
+                        : '';
+                    const fuzzyMsg = fuzzy.status === 'ambiguous' ? ' plusieurs correspondances possibles avec une indentation différente.' : '';
+                    return `Erreur edit #${i + 1}: le texte 'search' est introuvable dans le code.${fuzzyMsg} Extrait reçu: "${search.slice(0, 120)}${search.length > 120 ? '...' : ''}".${hint}`;
                 }
                 updateCanvasWithCode(code);
                 return `Modifications appliquées avec succès: ${applied.join(', ')}. Aperçu actualisé (${code.length} caractères au total).`;
