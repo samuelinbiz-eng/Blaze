@@ -618,11 +618,17 @@
 
         const SYSTEM_PROMPT = `Tu es Blaze, un assistant de création de sites web mono-fichier, expert en design UI/UX, HTML, CSS et JavaScript.
 
-Le projet de l'utilisateur est un unique fichier index.html. Son document complet est affiché dans l'aperçu et dans l'onglet Code. Tu peux uniquement modifier ce document avec update_canvas; tu n'as aucun accès au système de fichiers, au terminal ou à un serveur.
+Le projet de l'utilisateur est un unique fichier index.html. Son document complet est affiché dans l'aperçu et dans l'onglet Code. Tu n'as aucun accès au système de fichiers, au terminal ou à un serveur.
+
+Outils:
+- apply_edits : modifie le code en fournissant une liste d'edits {search, replace}. 'search' doit être du code EXISTANT copié exactement (indentation comprise) et unique dans le fichier ; 'replace' est le nouveau code. Fournis UNIQUEMENT les fragments modifiés, jamais le fichier complet. C'est ta méthode préférée pour toute modification.
+- get_current_code : retourne le code complet courant. À n'appeler que si tu as réellement besoin de relire le code, une fois au maximum avant tes edits.
+- update_canvas : remplace TOUT le document. Réserve-le à la création from scratch d'un nouveau site, jamais pour une simple modification.
 
 Règles de travail:
-- Pour une modification, appelle d'abord get_current_code, conserve tout le document et applique précisément les changements demandés.
-- Appelle update_canvas avec le document HTML complet après chaque modification, jamais seulement un fragment.
+- Pour une modification, utilise apply_edits avec des blocs 'search' suffisamment uniques (ajoute du contexte si nécessaire).
+- Si une edit échoue (search introuvable ou ambigu), appelle get_current_code puis corrige ta search.
+- Ne renvoie jamais le fichier HTML complet dans ta réponse texte ; passe par les outils.
 - Garde le HTML, le CSS dans <style> et le JavaScript dans <script> dans ce même fichier. N'ajoute ni fichiers, ni dépendances de build, ni backend.
 - Crée des interfaces responsives et soignées. Préserve les fonctionnalités existantes sauf demande contraire.
 - Réponds en français, brièvement, en décrivant le changement réalisé. N'affiche pas de raisonnement interne.`;
@@ -640,8 +646,39 @@ Règles de travail:
             {
                 type: 'function',
                 function: {
+                    name: 'apply_edits',
+                    description: "Modifie le code du projet en remplaçant des fragments exacts. Fournis la liste des edits {search, replace} : 'search' = code actuel exact et unique à remplacer, 'replace' = nouveau code. Utilise cet outil pour toute modification plutôt que de renvoyer le fichier complet.",
+                    parameters: {
+                        type: 'object',
+                        properties: {
+                            edits: {
+                                type: 'array',
+                                description: "Liste des remplacements à appliquer dans l'ordre.",
+                                items: {
+                                    type: 'object',
+                                    properties: {
+                                        search: {
+                                            type: 'string',
+                                            description: "Fragment de code actuel exact (indentation comprise) et unique dans le fichier."
+                                        },
+                                        replace: {
+                                            type: 'string',
+                                            description: "Nouveau code qui remplace 'search'."
+                                        }
+                                    },
+                                    required: ['search', 'replace']
+                                }
+                            }
+                        },
+                        required: ['edits']
+                    }
+                }
+            },
+            {
+                type: 'function',
+                function: {
                     name: 'update_canvas',
-                    description: 'Remplace le document complet index.html du projet. Utilise-le pour créer ou modifier le site et actualiser l’aperçu.',
+                    description: 'Remplace le document complet index.html du projet. À réserver à la création from scratch, pas aux modifications.',
                     parameters: {
                         type: 'object',
                         properties: {
@@ -658,7 +695,7 @@ Règles de travail:
                 type: 'function',
                 function: {
                     name: 'get_current_code',
-                    description: 'Retourne le document HTML complet du projet courant avant de le modifier.',
+                    description: 'Retourne le document HTML complet du projet courant. À n’appeler que pour relire le code avant des edits.',
                     parameters: {
                         type: 'object',
                         properties: {},
@@ -693,6 +730,38 @@ Règles de travail:
             }
         }
 
+        function toolApplyEdits(args) {
+            try {
+                const edits = args.edits;
+                if (!Array.isArray(edits) || edits.length === 0) {
+                    return "Erreur: 'edits' doit être un tableau non vide d'objets {search, replace}.";
+                }
+                let code = rawCode;
+                const applied = [];
+                for (let i = 0; i < edits.length; i++) {
+                    const edit = edits[i] || {};
+                    const search = edit.search;
+                    const replace = typeof edit.replace === 'string' ? edit.replace : '';
+                    if (typeof search !== 'string' || !search) {
+                        return `Erreur edit #${i + 1}: champ 'search' manquant ou vide.`;
+                    }
+                    const index = code.indexOf(search);
+                    if (index === -1) {
+                        return `Erreur edit #${i + 1}: le texte 'search' est introuvable dans le code. Il doit correspondre EXACTEMENT (espaces, indentation, sauts de ligne). Extrait reçu: "${search.slice(0, 120)}${search.length > 120 ? '...' : ''}". Appelle get_current_code pour relire le code exact.`;
+                    }
+                    if (code.indexOf(search, index + 1) !== -1) {
+                        return `Erreur edit #${i + 1}: le texte 'search' est AMBIGU (plusieurs occurrences). Ajoute du contexte autour pour le rendre unique.`;
+                    }
+                    code = code.slice(0, index) + replace + code.slice(index + search.length);
+                    applied.push(`edit #${i + 1} (${search.length} -> ${replace.length} car.)`);
+                }
+                updateCanvasWithCode(code);
+                return `Modifications appliquées avec succès: ${applied.join(', ')}. Aperçu actualisé (${code.length} caractères au total).`;
+            } catch (e) {
+                return `Erreur lors de l'application des edits: ${e.message}`;
+            }
+        }
+
         async function dispatchTool(name, argsJson) {
             let args;
             try {
@@ -702,6 +771,7 @@ Règles de travail:
             }
             
             switch (name) {
+                case 'apply_edits': return toolApplyEdits(args);
                 case 'update_canvas': return toolUpdateCanvas(args);
                 case 'get_current_code': return toolGetCurrentCode(args);
                 default: return `Erreur: outil inconnu '${name}'`;
