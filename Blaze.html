@@ -1551,9 +1551,45 @@ Règles de travail:
                 if (toolCallsMap.size > 0) {
                     assistantMsg.tool_calls = Array.from(toolCallsMap.values());
                 }
+                // Stream revenu vide : retenter en non-streaming pour diagnostic
+                if (!assistantMsg.content && !assistantMsg.tool_calls) {
+                    return callChatCompletionNonStreaming(messages, tools, config, mySession);
+                }
                 return assistantMsg;
             }
             throw new Error('Échec après 3 tentatives');
+        }
+
+        // Appel non-streaming de secours (si le SSE ne produit rien)
+        async function callChatCompletionNonStreaming(messages, tools, config, mySession) {
+            const { apiKey, model, endpoint, provider } = config;
+            const payload = { model, messages, tools, tool_choice: 'auto', stream: false };
+            const headers = {
+                'Authorization': `Bearer ${apiKey}`,
+                'Content-Type': 'application/json'
+            };
+            if (provider === 'openrouter') {
+                headers['HTTP-Referer'] = window.location.href || 'http://localhost';
+                headers['X-Title'] = 'Studio IA';
+            }
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify(payload)
+            });
+            if (mySession !== session) return null;
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                if (response.status === 429) {
+                    throw new Error(`Limite de requêtes ${config.name || 'du provider'} atteinte (429). Patiente puis réessaie.`);
+                }
+                throw new Error(data?.error?.message || `Erreur HTTP ${response.status}`);
+            }
+            const msg = data.choices?.[0]?.message;
+            if (!msg || (!msg.content && !msg.tool_calls)) {
+                throw new Error(`Réponse vide de ${config.name || 'du provider'}. Essaie un autre modèle ou fournisseur.`);
+            }
+            return msg;
         }
 
         chatForm.addEventListener('submit', async (e) => {
@@ -1683,6 +1719,10 @@ Règles de travail:
                         }
                     } else {
                         streamingBubble?.remove();
+                        appendAiMessage(`
+                            <p class="font-medium">Réponse vide de ${name}</p>
+                            <p class="text-xs opacity-90">Le provider n'a rien retourné. Essaie un autre modèle ou fournisseur.</p>
+                        `, true);
                     }
                     break; // Sortir de la boucle agentique
                 }
