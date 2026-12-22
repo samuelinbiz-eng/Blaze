@@ -1369,13 +1369,28 @@ Règles de travail:
                 detailText = m ? `Document complet fourni à l'IA (${m[1]} caractères)` : 'Document complet fourni à l’IA';
             }
 
+            // Erreur : libelle court pour l'utilisateur (le detail complet reste
+            // dans l'historique conversationnel, lu par l'IA pour se corriger)
+            let shortError = 'Échec de l’exécution';
+            if (isError) {
+                if (result.includes('introuvable')) shortError = 'Search introuvable dans le code';
+                else if (result.includes('AMBIGU') || result.includes('ambigu')) shortError = 'Search ambigu — ajoute du contexte';
+                else if (result.includes('manquant')) shortError = 'Champ requis manquant';
+                else if (result.includes('JSON invalide')) shortError = 'Arguments JSON invalides';
+                else shortError = result.slice(0, 80);
+            }
+
+            const detailHtml = isError
+                ? `<div class="text-xs mt-0.5 text-red-500 dark:text-red-400 truncate" title="${escapeHTML(result)}">${escapeHTML(shortError)}</div>`
+                : `<div class="text-xs mt-0.5 text-zinc-400 dark:text-zinc-500 truncate" title="${escapeHTML(detailText)}">${escapeHTML(detailText)}</div>`;
+
             toolMsg.innerHTML = `
                 <div class="w-7 h-7 flex items-center justify-center shrink-0 mt-0.5 ${ui.color}">
                     ${lucideIcon(ui.icon)}
                 </div>
                 <div class="flex-1 text-sm min-w-0">
                     <div class="text-xs font-medium text-zinc-700 dark:text-zinc-300">${escapeHTML(ui.label)}${statsHtml}</div>
-                    <div class="text-xs mt-0.5 whitespace-pre-wrap ${isError ? 'text-red-500 dark:text-red-400' : 'text-zinc-400 dark:text-zinc-500'}">${escapeHTML(detailText.slice(0, 180))}${detailText.length > 180 ? '...' : ''}</div>
+                    ${detailHtml}
                 </div>
             `;
             chatMessages.appendChild(toolMsg);
@@ -1531,10 +1546,10 @@ Règles de travail:
                     }
                     const data = await response.json().catch(() => ({}));
                     if (isRateLimit) {
-                        throw new Error(`Limite de requêtes ${config.name || 'du provider'} atteinte (429). Patiente quelques instants puis réessaie, change de modèle, ou utilise un autre fournisseur.`);
+                        throw new Error(`Limite de requêtes (429). Patiente puis réessaie.`);
                     }
                     if (response.status === 401) {
-                        throw new Error(`Clé API invalide (401) pour ${config.name || 'le provider'}. Ouvre les settings API et vérifie que ta clé est correcte (elle commence par sk-or-v1- pour OpenRouter).`);
+                        throw new Error(`Clé API invalide (401). Vérifie ta clé dans les settings API.`);
                     }
                     if (response.status === 403) {
                         throw new Error(`Accès refusé (403) pour ${config.name || 'le provider'}. Vérifie les permissions de ta clé API.`);
@@ -1632,10 +1647,10 @@ Règles de travail:
             const data = await response.json().catch(() => ({}));
             if (!response.ok) {
                 if (response.status === 429) {
-                    throw new Error(`Limite de requêtes ${config.name || 'du provider'} atteinte (429). Patiente puis réessaie.`);
+                    throw new Error(`Limite de requêtes (429). Patiente puis réessaie.`);
                 }
                 if (response.status === 401) {
-                    throw new Error(`Clé API invalide (401) pour ${config.name || 'le provider'}. Vérifie ta clé dans les settings API.`);
+                    throw new Error(`Clé API invalide (401). Vérifie ta clé API.`);
                 }
                 throw new Error(data?.error?.message || `Erreur HTTP ${response.status}`);
             }
@@ -1775,8 +1790,7 @@ Règles de travail:
                         streamingBubble?.remove();
                         removeLoadingIndicator();
                         appendAiMessage(`
-                            <p class="font-medium">Réponse vide de ${name}</p>
-                            <p class="text-xs opacity-90">Le provider n'a rien retourné. Essaie un autre modèle ou fournisseur.</p>
+                            <p class="font-medium truncate">Réponse vide de ${name} — essaie un autre modèle ou fournisseur.</p>
                         `, true);
                     }
                     break; // Sortir de la boucle agentique
@@ -1791,8 +1805,7 @@ Règles de travail:
                     conversationHistory.pop();
                 }
                 appendAiMessage(`
-                    <p class="font-medium">Impossible de contacter ${name}</p>
-                    <p class="text-xs opacity-90">${escapeHTML(err.message || 'Erreur réseau ou clé invalide.')}</p>
+                    <p class="font-medium truncate" title="${escapeHTML(err.message || '')}">Impossible de contacter ${name} — ${escapeHTML(err.message || 'Erreur réseau ou clé invalide.')}</p>
                 `, true);
             } finally {
                 isGenerating = false;
