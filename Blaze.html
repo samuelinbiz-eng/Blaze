@@ -74,29 +74,20 @@
             animation: pulse-glow 1s ease-in-out infinite;
         }
 
-        /* ===== Trace d'agent (style Platinum) ===== */
-        .work { margin: 0 0 18px; font-size: 14px; color: #71717a; }
-        .dark .work { color: #a1a1aa; }
-        .work-time { font-size: 13px; color: #a1a1aa; padding-bottom: 8px; border-bottom: 1px solid #e4e4e7; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+        /* ===== Trace d'agent (style aligné référence) ===== */
+        .work { margin: 0 0 18px; }
+        .work-time { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #a1a1aa; padding-bottom: 8px; border-bottom: 1px solid #e4e4e7; margin-bottom: 10px; cursor: pointer; user-select: none; }
         .dark .work-time { color: #71717a; border-color: #27272a; }
-        .work.done .work-time { cursor: pointer; }
-        .work.folded .work-list { display: none; }
-        .work-group { margin: 10px 0 0; }
-        .work-group > b { display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: 14px; color: #18181b; cursor: pointer; }
-        .dark .work-group > b { color: #f4f4f5; }
-        .work-group > b .w-ico { width: 16px; height: 16px; flex-shrink: 0; color: #71717a; }
-        .dark .work-group > b .w-ico { color: #a1a1aa; }
-        .work-group > b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .work:not(.done) .work-group:last-child > b::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin-left: 8px; flex-shrink: 0; animation: pulse-glow 1s ease-in-out infinite; }
-        .work-group > b .cnt { margin-left: auto; font-size: 12px; font-weight: 600; color: #a1a1aa; flex-shrink: 0; }
-        .dark .work-group > b .cnt { color: #71717a; }
-        .work-detail { display: flex; align-items: center; gap: 7px; margin: 5px 0 0 24px; font-size: 13px; color: #71717a; min-width: 0; }
-        .dark .work-detail { color: #a1a1aa; }
-        .work-detail .w-ico { width: 13px; height: 13px; flex-shrink: 0; color: #a1a1aa; opacity: .85; }
-        .dark .work-detail .w-ico { color: #71717a; }
-        .work-detail.work-progress .w-ico { animation: spin 1.2s linear infinite; }
-        .work-detail span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .work-group.closed .work-detail { display: none; }
+        .work-time .w-ico { width: 14px; height: 14px; flex-shrink: 0; }
+        .work-plan { font-size: 14px; line-height: 1.625; color: #3f3f46; margin-bottom: 10px; }
+        .dark .work-plan { color: #d4d4d8; }
+        .work-list { display: flex; flex-direction: column; gap: 6px; }
+        .work.folded .work-list, .work.folded .work-plan { display: none; }
+        .work-action { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.625; color: #3f3f46; }
+        .dark .work-action { color: #d4d4d8; }
+        .work-action .w-ico { width: 16px; height: 16px; flex-shrink: 0; margin-top: 3px; color: #a1a1aa; }
+        .dark .work-action .w-ico { color: #71717a; }
+        .work-action .action-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
         @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
@@ -1399,7 +1390,7 @@ Règles de travail:
             }
 
             if (toolName === 'apply_edits') {
-                if (isError) { workNote('Modification ciblée', shortError); return; }
+                if (isError) { appendActionLine('pen', escapeHTML('Échec — ' + shortError)); return; }
                 let additions = 0, deletions = 0;
                 if (Array.isArray(args?.edits)) {
                     for (const edit of args.edits) {
@@ -1407,13 +1398,13 @@ Règles de travail:
                         additions += edit.replace ? edit.replace.split('\n').length : 0;
                     }
                 }
-                workNote('Modification ciblée', `index.html +${additions} −${deletions}`);
+                appendActionLine('pen', `Modifié index.html <span class="text-emerald-600 dark:text-emerald-400 font-medium">+${additions}</span> <span class="text-red-500 dark:text-red-400 font-medium">−${deletions}</span>`);
             } else if (toolName === 'get_current_code') {
-                workNote('Lecture du projet', isError ? shortError : 'index.html');
+                appendActionLine('filetext', isError ? escapeHTML(shortError) : 'Lu index.html');
             } else if (toolName === 'update_canvas') {
-                workNote('Génération du fichier', isError ? shortError : 'index.html — aperçu actualisé');
+                appendActionLine('pen', isError ? escapeHTML(shortError) : 'Aperçu mis à jour');
             } else {
-                workNote(toolName, isError ? shortError : String(result).slice(0, 80));
+                appendActionLine('circle', escapeHTML(isError ? shortError : toolName));
             }
         }
 
@@ -1431,6 +1422,8 @@ Règles de travail:
             file: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/>',
             check: '<path d="M20 6 9 17l-5-5"/>',
             loader: '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
+            'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+            'chevron-up': '<path d="m18 15-6-6-6 6"/>',
             circle: '<circle cx="12" cy="12" r="10"/>',
             dot: '<circle cx="12" cy="12" r="1"/>'
         };
@@ -1454,13 +1447,6 @@ Règles de travail:
             return 'circle';
         }
 
-        function detailIcon(t) {
-            t = (t || '').toLowerCase();
-            if (/recherch|query|sélecteur|selector/.test(t)) return 'search';
-            if (/remplac|appliqu|correctif|écrit|modifi/.test(t)) return 'pen';
-            return 'file';
-        }
-
         let workEl = null;
         let workStart = 0;
         let workTimer = null;
@@ -1470,7 +1456,7 @@ Règles de travail:
             if (!workEl) return;
             const s = Math.floor((Date.now() - workStart) / 1000);
             const el = workEl.querySelector('.work-time-text');
-            if (el) el.textContent = `Travaille depuis ${Math.floor(s / 60)}min ${s % 60}s`;
+            if (el) el.textContent = `Réflexion : ${s}s`;
         }
 
         function startWork() {
@@ -1478,89 +1464,64 @@ Règles de travail:
             workStart = Date.now();
             workEl = document.createElement('div');
             workEl.className = 'work';
-            workEl.innerHTML = '<div class="work-time"><span class="work-time-text">Travaille depuis 0min 0s</span></div><div class="work-list"></div>';
+            workEl.innerHTML = `<div class="work-time"><span class="work-time-text">Réflexion : 0s</span><span class="work-chevron ml-auto">${wsvg('chevron-down')}</span></div><div class="work-list"></div>`;
+            workEl.querySelector('.work-time').addEventListener('click', () => {
+                workEl.classList.toggle('folded');
+                const chev = workEl.querySelector('.work-chevron');
+                if (chev) chev.innerHTML = wsvg(workEl.classList.contains('folded') ? 'chevron-up' : 'chevron-down');
+            });
             chatMessages.appendChild(workEl);
             lastWorkEl = workEl;
             workTimer = setInterval(workTick, 1000);
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
-        function syncGroup(g) {
-            if (!g || g.dataset.done) return;
-            const c = g.querySelector('.cnt');
-            if (!c) return;
-            const n = g.querySelectorAll('.work-detail').length;
-            c.textContent = n ? `· ${n} action${n > 1 ? 's' : ''}` : '';
-        }
-
-        function completeGroup(g) {
-            if (!g || g.dataset.done) return;
-            g.dataset.done = '1';
-            g.classList.add('closed');
-            const c = g.querySelector('.cnt');
-            if (c) c.textContent = '';
-        }
-
-        function completePrevGroups(list) {
-            if (!list) return;
-            list.querySelectorAll('.work-group:not([data-done])').forEach(completeGroup);
+        // Ligne d'action plate : icône alignée à gauche + texte (même police que le bot)
+        function appendActionLine(iconKey, htmlContent) {
+            if (!workEl) return;
+            const list = workEl.querySelector('.work-list');
+            const line = document.createElement('div');
+            line.className = 'work-action';
+            line.innerHTML = wsvg(iconKey) + `<span class="action-text">${htmlContent}</span>`;
+            list.appendChild(line);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
         function workNote(title, detail) {
             if (!workEl || !title) return;
-            const list = workEl.querySelector('.work-list');
-            let g = list.lastElementChild;
-            if (!g || g.dataset.title !== title) {
-                completePrevGroups(list);
-                g = document.createElement('div');
-                g.className = 'work-group';
-                g.dataset.title = title;
-                const b = document.createElement('b');
-                b.innerHTML = wsvg(groupIcon(title)) + '<span></span>';
-                b.lastElementChild.textContent = title;
-                b.onclick = () => g.classList.toggle('closed');
-                const c = document.createElement('span');
-                c.className = 'cnt';
-                b.appendChild(c);
-                g.appendChild(b);
-                list.appendChild(g);
-            }
-            if (detail) {
-                const d = document.createElement('div');
-                d.className = 'work-detail';
-                d.innerHTML = wsvg(detailIcon(detail)) + '<span></span>';
-                d.lastElementChild.textContent = detail;
-                d.title = detail;
-                g.appendChild(d);
-            }
-            syncGroup(g);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-
-        function foldWork() {
-            const w = lastWorkEl;
-            if (!w || !w.isConnected) return;
-            const list = w.querySelector('.work-list');
-            const set = on => { w.classList.toggle('folded', on); if (list) list.style.display = on ? 'none' : ''; };
-            set(true);
-            const t = w.querySelector('.work-time');
-            if (t && !t.onclick) {
-                let on = true;
-                t.style.cursor = 'pointer';
-                t.onclick = () => { on = !on; set(on); };
-            }
+            const text = detail ? `${escapeHTML(title)} — ${escapeHTML(detail)}` : escapeHTML(title);
+            appendActionLine(groupIcon(title), text);
         }
 
         function finishWork(failed) {
             if (!workEl) return;
             if (workTimer) { clearInterval(workTimer); workTimer = null; }
-            workEl.classList.add('done');
-            completePrevGroups(workEl.querySelector('.work-list'));
             const s = Math.floor((Date.now() - workStart) / 1000);
             const el = workEl.querySelector('.work-time-text');
             if (el) el.textContent = (failed ? 'Interrompu après ' : 'Terminé en ') + Math.floor(s / 60) + 'min ' + (s % 60) + 's';
+            const chev = workEl.querySelector('.work-chevron');
+            if (chev) chev.remove();
+            workEl.classList.add('done');
             workEl = null;
-            foldWork();
+            // Replier automatiquement la trace terminée ; le bandeau reste cliquable
+            const w = lastWorkEl;
+            if (w && w.isConnected) {
+                w.classList.add('folded');
+                const list = w.querySelector('.work-list');
+                const plan = w.querySelector('.work-plan');
+                if (list) list.style.display = 'none';
+                if (plan) plan.style.display = 'none';
+                const t = w.querySelector('.work-time');
+                if (t) {
+                    let on = true;
+                    t.onclick = () => {
+                        on = !on;
+                        w.classList.toggle('folded', on);
+                        if (list) list.style.display = on ? 'none' : '';
+                        if (plan) plan.style.display = on ? 'none' : '';
+                    };
+                }
+            }
         }
 
         // Wrappers de compatibilité
@@ -1573,8 +1534,8 @@ Règles de travail:
                 const s = Math.floor((Date.now() - workStart) / 1000);
                 const el = workEl.querySelector('.work-time-text');
                 if (el) el.textContent = `Réflexion : ${s}s`;
-                workEl.classList.add('done');
-                completePrevGroups(workEl.querySelector('.work-list'));
+                const chev = workEl.querySelector('.work-chevron');
+                if (chev) chev.remove();
                 workEl = null;
                 return;
             }
@@ -1582,7 +1543,22 @@ Règles de travail:
         }
 
         function appendWorkNote(label, text) { workNote(label, text); }
-        function appendPlanText(text) { workNote('Plan', text); }
+
+        function appendPlanText(text) {
+            if (!workEl) {
+                const el = document.createElement('div');
+                el.className = 'text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed';
+                el.textContent = text;
+                chatMessages.appendChild(el);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                return;
+            }
+            const el = document.createElement('div');
+            el.className = 'work-plan';
+            el.textContent = text;
+            workEl.insertBefore(el, workEl.querySelector('.work-list'));
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
 
         function appendLoadingIndicator() {
             removeLoadingIndicator();
