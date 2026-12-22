@@ -1482,15 +1482,22 @@ Règles de travail:
             if (!reflectionEl) return;
             const secs = Math.round((Date.now() - reflectionStart) / 1000);
             const textEl = reflectionEl.querySelector('.reflection-text');
-            if (textEl) textEl.textContent = success ? `Terminé en ${secs}s` : 'Interrompu';
             const dot = reflectionEl.querySelector('.reflection-dot');
-            if (dot) dot.className = 'reflection-dot inline-block w-1.5 h-1.5 rounded-full shrink-0 ' + (success ? 'bg-emerald-500' : 'bg-red-400');
             const chevron = reflectionEl.querySelector('.reflection-chevron');
+            if (success === true) {
+                if (textEl) textEl.textContent = `Terminé en ${secs}s`;
+                if (dot) dot.className = 'reflection-dot inline-block w-1.5 h-1.5 rounded-full shrink-0 bg-emerald-500';
+            } else if (success === false) {
+                if (textEl) textEl.textContent = 'Interrompu';
+                if (dot) dot.className = 'reflection-dot inline-block w-1.5 h-1.5 rounded-full shrink-0 bg-red-400';
+            } else if (textEl) {
+                textEl.textContent = `Réflexion : ${secs}s`;
+            }
             if (chevron) chevron.remove();
             reflectionEl.style.cursor = 'default';
             reflectionEl.replaceWith(reflectionEl.cloneNode(true));
             reflectionEl = null;
-            if (success) {
+            if (success === true) {
                 const done = document.createElement('div');
                 done.className = 'agent-trace animate-fade-in-up text-xs text-zinc-500 dark:text-zinc-400 px-1 py-1';
                 done.textContent = 'C\'est fait.';
@@ -1872,7 +1879,7 @@ Règles de travail:
                         conversationBubble?.remove();
                         removeLoadingIndicator();
                     }
-                    stopReflection(true);
+                    stopReflection(null);
                     return;
                 }
                 if (spec && (spec.fonctions || spec.criteres)) {
