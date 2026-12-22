@@ -1305,7 +1305,9 @@ Règles de travail:
             'loader-circle': '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
             x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
             check: '<path d="M20 6 9 17l-5-5"/>',
-            'list-checks': '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>'
+            'list-checks': '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+            'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+            'chevron-up': '<path d="m18 15-6-6-6 6"/>'
         };
 
         function lucideIcon(name, className = 'w-3.5 h-3.5') {
@@ -1365,34 +1367,32 @@ Règles de travail:
             }
 
             let detailText = result;
+            let lineLabel = ui.label;
             if (toolName === 'get_current_code' && !isError) {
                 const m = result.match(/\((\d+) caractères\)/);
-                detailText = m ? `Document complet fourni à l'IA (${m[1]} caractères)` : 'Document complet fourni à l’IA';
+                lineLabel = 'Lu index.html';
+                detailText = m ? `Document complet (${m[1]} caractères) fourni à l'IA` : 'Document complet fourni à l’IA';
             }
+            if (toolName === 'apply_edits' && !isError) lineLabel = 'Modifié index.html';
 
             // Erreur : libelle court pour l'utilisateur (le detail complet reste
             // dans l'historique conversationnel, lu par l'IA pour se corriger)
             let shortError = 'Échec de l’exécution';
             if (isError) {
-                if (result.includes('introuvable')) shortError = 'Search introuvable dans le code';
-                else if (result.includes('AMBIGU') || result.includes('ambigu')) shortError = 'Search ambigu — ajoute du contexte';
-                else if (result.includes('manquant')) shortError = 'Champ requis manquant';
-                else if (result.includes('JSON invalide')) shortError = 'Arguments JSON invalides';
-                else shortError = result.slice(0, 80);
+                if (result.includes('introuvable')) shortError = 'search introuvable';
+                else if (result.includes('AMBIGU') || result.includes('ambigu')) shortError = 'search ambigu';
+                else if (result.includes('manquant')) shortError = 'champ manquant';
+                else if (result.includes('JSON invalide')) shortError = 'JSON invalide';
+                else shortError = result.slice(0, 60);
             }
 
-            const detailHtml = isError
-                ? `<div class="text-xs mt-0.5 text-red-500 dark:text-red-400 truncate" title="${escapeHTML(result)}">${escapeHTML(shortError)}</div>`
-                : `<div class="text-xs mt-0.5 text-zinc-400 dark:text-zinc-500 truncate" title="${escapeHTML(detailText)}">${escapeHTML(detailText)}</div>`;
+            const lineText = isError ? `${ui.label} — ${shortError}` : lineLabel;
+            const lineColor = isError ? 'text-red-500 dark:text-red-400' : 'text-zinc-600 dark:text-zinc-400';
 
+            toolMsg.className = 'agent-trace flex items-center gap-2 animate-fade-in-up text-xs';
             toolMsg.innerHTML = `
-                <div class="w-7 h-7 flex items-center justify-center shrink-0 mt-0.5 ${ui.color}">
-                    ${lucideIcon(ui.icon)}
-                </div>
-                <div class="flex-1 text-sm min-w-0">
-                    <div class="text-xs font-medium text-zinc-700 dark:text-zinc-300">${escapeHTML(ui.label)}${statsHtml}</div>
-                    ${detailHtml}
-                </div>
+                <span class="${isError ? 'text-red-500' : ui.color} shrink-0">${lucideIcon(ui.icon, 'w-3.5 h-3.5')}</span>
+                <span class="flex-1 min-w-0 truncate ${lineColor}" title="${escapeHTML(result)}">${escapeHTML(lineText)}${statsHtml}</span>
             `;
             chatMessages.appendChild(toolMsg);
             chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -1401,18 +1401,83 @@ Règles de travail:
         // Note de travail affichée dans le chat (étape du raisonnement agentique)
         function appendWorkNote(label, text) {
             const note = document.createElement('div');
-            note.className = 'flex items-start gap-3 animate-fade-in-up';
+            note.className = 'agent-trace flex items-center gap-2 animate-fade-in-up text-xs';
             note.innerHTML = `
-                <div class="w-7 h-7 flex items-center justify-center shrink-0 mt-0.5 text-zinc-400 dark:text-zinc-500">
-                    ${lucideIcon('list-checks')}
-                </div>
-                <div class="flex-1 text-sm min-w-0">
-                    <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">${escapeHTML(label)}</div>
-                    <div class="text-xs text-zinc-400 dark:text-zinc-500 truncate" title="${escapeHTML(text)}">${escapeHTML(text)}</div>
-                </div>
+                <span class="text-zinc-400 dark:text-zinc-500 shrink-0">${lucideIcon('list-checks', 'w-3.5 h-3.5')}</span>
+                <span class="flex-1 min-w-0 truncate text-zinc-500 dark:text-zinc-400" title="${escapeHTML(text)}"><span class="font-medium">${escapeHTML(label)}</span> — ${escapeHTML(text)}</span>
             `;
             chatMessages.appendChild(note);
             chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Texte du plan en langage naturel (comme la trace d'agent de référence)
+        function appendPlanText(text) {
+            const el = document.createElement('div');
+            el.className = 'agent-trace animate-fade-in-up text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed px-1';
+            el.textContent = text;
+            chatMessages.appendChild(el);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Bandeau de réflexion avec timer, repliable (style trace d'agent)
+        let reflectionEl = null;
+        let reflectionStart = 0;
+        let reflectionTimer = null;
+        let reflectionCollapsed = false;
+
+        function startReflection() {
+            stopReflectionTimers();
+            reflectionStart = Date.now();
+            reflectionCollapsed = false;
+            reflectionEl = document.createElement('div');
+            reflectionEl.id = 'reflection-banner';
+            reflectionEl.className = 'sticky top-0 z-10 flex items-center gap-2 px-1 py-2 text-xs text-zinc-500 dark:text-zinc-400 bg-white/90 dark:bg-zinc-950/90 backdrop-blur cursor-pointer select-none';
+            reflectionEl.innerHTML = `
+                <span class="reflection-dot inline-block w-1.5 h-1.5 rounded-full bg-zinc-400 animate-pulse shrink-0"></span>
+                <span class="reflection-text font-medium">Réflexion : 0s</span>
+                <span class="reflection-chevron ml-auto">${lucideIcon('chevron-down', 'w-3.5 h-3.5')}</span>
+            `;
+            reflectionEl.addEventListener('click', toggleReflection);
+            chatMessages.prepend(reflectionEl);
+            reflectionTimer = setInterval(() => {
+                const el = reflectionEl?.querySelector('.reflection-text');
+                if (el) el.textContent = `Réflexion : ${Math.round((Date.now() - reflectionStart) / 1000)}s`;
+            }, 500);
+        }
+
+        function toggleReflection() {
+            reflectionCollapsed = !reflectionCollapsed;
+            document.querySelectorAll('.agent-trace').forEach(el => {
+                el.style.display = reflectionCollapsed ? 'none' : '';
+            });
+            const chevron = reflectionEl?.querySelector('.reflection-chevron');
+            if (chevron) chevron.innerHTML = lucideIcon(reflectionCollapsed ? 'chevron-up' : 'chevron-down', 'w-3.5 h-3.5');
+        }
+
+        function stopReflectionTimers() {
+            if (reflectionTimer) { clearInterval(reflectionTimer); reflectionTimer = null; }
+        }
+
+        function stopReflection(success) {
+            stopReflectionTimers();
+            if (!reflectionEl) return;
+            const secs = Math.round((Date.now() - reflectionStart) / 1000);
+            const textEl = reflectionEl.querySelector('.reflection-text');
+            if (textEl) textEl.textContent = success ? `Terminé en ${secs}s` : 'Interrompu';
+            const dot = reflectionEl.querySelector('.reflection-dot');
+            if (dot) dot.className = 'reflection-dot inline-block w-1.5 h-1.5 rounded-full shrink-0 ' + (success ? 'bg-emerald-500' : 'bg-red-400');
+            const chevron = reflectionEl.querySelector('.reflection-chevron');
+            if (chevron) chevron.remove();
+            reflectionEl.style.cursor = 'default';
+            reflectionEl.replaceWith(reflectionEl.cloneNode(true));
+            reflectionEl = null;
+            if (success) {
+                const done = document.createElement('div');
+                done.className = 'agent-trace animate-fade-in-up text-xs text-zinc-500 dark:text-zinc-400 px-1 py-1';
+                done.textContent = 'C\'est fait.';
+                chatMessages.appendChild(done);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
         }
 
         function appendLoadingIndicator() {
@@ -1752,6 +1817,7 @@ Règles de travail:
             const mySession = session;
             sendBtn.disabled = true;
             conversationHistory.push({ role: 'user', content: text });
+            startReflection();
 
             const MAX_AGENT_ITERATIONS = 15;
             let activeStreamingBubble = null;
@@ -1772,7 +1838,7 @@ Règles de travail:
                 if (mySession !== session) return;
                 if (spec && (spec.fonctions || spec.criteres)) {
                     const notes = (Array.isArray(spec.raisonnement) ? spec.raisonnement : []).slice(0, 3);
-                    appendWorkNote('Plan', notes.length ? notes.join(' · ') : (spec.resume || text.slice(0, 80)));
+                    appendPlanText(notes.length ? notes.join(' ') : (spec.resume || text));
                     conversationHistory.push({ role: 'user', content: 'PLAN À SUIVRE POUR LA GÉNÉRATION :\n' + JSON.stringify(spec) });
                 }
 
@@ -1916,8 +1982,10 @@ Règles de travail:
                         }
                     }
                 }
+                stopReflection(true);
             } catch (err) {
                 if (mySession !== session) return;
+                stopReflection(false);
                 activeStreamingBubble?.remove();
                 activeStreamingBubble = null;
                 removeLoadingIndicator();
@@ -1929,6 +1997,7 @@ Règles de travail:
                     <p class="font-medium truncate" title="${escapeHTML(err.message || '')}">Impossible de contacter ${name} — ${escapeHTML(err.message || 'Erreur réseau ou clé invalide.')}</p>
                 `, true);
             } finally {
+                stopReflectionTimers();
                 isGenerating = false;
                 sendBtn.disabled = false;
             }
@@ -1940,6 +2009,8 @@ Règles de travail:
             isGenerating = false;
             sendBtn.disabled = false;
             removeLoadingIndicator();
+            stopReflectionTimers();
+            reflectionEl = null;
             conversationHistory = [{ role: 'system', content: SYSTEM_PROMPT }];
             chatMessages.innerHTML = `
                 <div class="h-full flex flex-col items-center justify-center text-center px-6 animate-fade-in-up">
