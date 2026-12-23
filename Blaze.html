@@ -1603,12 +1603,12 @@ Règles de travail:
         function appendLoadingIndicator() {
             removeLoadingIndicator();
             const loading = document.createElement('div');
-            loading.className = 'ai-loading-indicator flex items-start gap-3 animate-fade-in-up';
+            loading.className = 'ai-loading-indicator flex items-center gap-3 animate-fade-in-up';
             loading.innerHTML = `
-                <div class="w-7 h-7 flex items-center justify-center shrink-0 mt-0.5">
+                <div class="w-7 h-7 flex items-center justify-center shrink-0">
                     ${lucideIcon('loader-circle', 'w-3.5 h-3.5 text-zinc-500 animate-spin')}
                 </div>
-                <div class="flex-1 py-1 text-xs text-zinc-500 dark:text-zinc-400">
+                <div class="flex-1 text-xs text-zinc-500 dark:text-zinc-400">
                     Génération...
                 </div>
             `;
@@ -1984,9 +1984,9 @@ Règles de travail:
                 let spec = null;
                 try {
                     spec = await callJson([
-                        { role: 'system', content: 'Tu analyses un message pour un studio de création de sites web mono-fichier. Réponds UNIQUEMENT par un JSON {"resume":"demande reformulée en une phrase","conversation":true si le message NE contient PAS de demande claire de créer/modifier un site (salutation, question générale, message absurde ou illisible, demande ambiguë), false seulement si une demande de site explicite est présente,"fonctions":["3 à 5 fonctions concrètes si demande de site"],"criteres":["3 à 5 critères de qualité vérifiables dans le code si demande de site"],"raisonnement":["2 à 3 justifications courtes des choix majeurs"]}. Rien d\'autre.' },
+                        { role: 'system', content: 'Analyse ce message pour un studio de sites web. Réponds UNIQUEMENT en JSON {"resume":"demande en une phrase","conversation":true si pas de demande claire de créer/modifier un site (salutation, question, message absurde/illisible, ambigu), false sinon,"fonctions":["3-5 fonctions si demande de site"],"criteres":["3-5 critères vérifiables si demande de site"],"raisonnement":["2-3 justifications courtes"]}. Rien d\'autre.' },
                         { role: 'user', content: text }
-                    ], config, mySession, 800, 0.2);
+                    ], config, mySession, 400, 0.2);
                 } catch (_) { spec = null; }
                 removeLoadingIndicator();
                 if (mySession !== session) return;
