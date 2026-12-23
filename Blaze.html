@@ -1844,6 +1844,52 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             return '';
         }
 
+        const INTENT_MODEL = 'openai/gpt-oss-20b';
+
+        async function generateGroqIntent(request, mySession) {
+            const apiKey = (localStorage.getItem(PROVIDERS.groq.storageKeyApi) || '').trim();
+            if (!apiKey) return null;
+
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 8000);
+            let response;
+            try {
+                response = await fetch(PROVIDERS.groq.endpoint, {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: INTENT_MODEL,
+                        messages: [
+                            {
+                                role: 'system',
+                                content: 'En une phrase courte en français, annonce précisément ce que tu vas faire pour cette demande et pourquoi. Ne répète pas la demande et ne donne pas une formule générique. N’exécute pas la tâche.'
+                            },
+                            { role: 'user', content: request }
+                        ],
+                        max_tokens: 60,
+                        temperature: 0.2
+                    }),
+                    signal: controller.signal
+                });
+            } finally {
+                clearTimeout(timeout);
+            }
+
+            if (mySession !== session) return null;
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(data?.error?.message || `Erreur Groq HTTP ${response.status}`);
+            }
+            const intent = data?.choices?.[0]?.message?.content;
+            if (typeof intent !== 'string' || !intent.trim()) {
+                throw new Error('Groq n’a pas retourné d’intention.');
+            }
+            return intent.trim().replace(/^["“]|["”]$/g, '').slice(0, 240);
+        }
+
         function removeLoadingIndicator() {
             document.querySelectorAll('.ai-loading-indicator').forEach(el => el.remove());
         }
@@ -2185,8 +2231,23 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             let codeModified = false;
             let fixAttempts = 0;
             let jsErrors = [];
+            let intentText = 'Réflexion';
 
             try {
+                appendLoadingIndicator(intentText);
+                try {
+                    intentText = await generateGroqIntent(text, mySession) || intentText;
+                    if (mySession !== session) return;
+                    if (intentText === 'Réflexion') {
+                        showToast('Configure une clé Groq dans API pour afficher l’intention.');
+                    } else {
+                        updateLoadingText(intentText);
+                    }
+                } catch (error) {
+                    if (mySession !== session) return;
+                    showToast(`Intention Groq indisponible : ${error.message || 'erreur inconnue'}`);
+                }
+
                 for (let tour = 0; tour < MAX_TOURS; tour++) {
                     if (mySession !== session) return;
 
@@ -2195,7 +2256,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                         .filter(m => !isInternalMessage(m) && m.role !== 'system');
                     const codeContext = `CODE ACTUEL : index.html contient ${rawCode.length} caractères sur ${rawCode.split('\n').length} lignes. Le contenu complet n'est pas inclus; utilise read_html pour rechercher un texte exact ou lire les lignes pertinentes.${jsErrors.length ? `\n\nERREURS JAVASCRIPT DE L'APERÇU (à corriger) :\n${jsErrors.join('\n')}` : ''}`;
 
-                    appendLoadingIndicator();
+                    appendLoadingIndicator(intentText);
                     let streamingBubble = null;
                     const msg = await callChatCompletion([
                         { role: 'system', content: SYSTEM_PROMPT },
