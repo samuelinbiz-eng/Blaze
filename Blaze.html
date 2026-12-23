@@ -148,6 +148,9 @@
                 </div>
             </header>
 
+            <!-- Dégradé d'estompage en haut du défilement -->
+            <div class="absolute top-14 left-0 right-0 h-10 z-10 pointer-events-none bg-gradient-to-b from-white dark:from-zinc-950 via-white/80 dark:via-zinc-950/80 to-transparent"></div>
+
             <!-- Historique des messages -->
             <div id="chat-messages" class="flex-1 overflow-y-auto px-4 sm:px-6 pt-6 pb-36 space-y-6">
                 <div class="h-full flex flex-col items-center justify-center text-center px-6">
@@ -189,7 +192,7 @@
                     </div>
 
                     <!-- Bouton d'envoi -->
-                    <button type="submit" id="send-btn" class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-full bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-40">
+                    <button type="submit" id="send-btn" class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-[3px] bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-40">
                         <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12 19V5" /><path d="m5 12 7-7 7 7" />
                         </svg>
