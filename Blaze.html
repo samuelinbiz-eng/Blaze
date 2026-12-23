@@ -93,7 +93,7 @@
         <!-- ==========================================
              PANNEAU GAUCHE : CHAT IA (approx. 40%)
              ========================================== -->
-        <aside id="left-panel" class="w-full md:w-[40%] md:min-w-[300px] md:max-w-[70%] h-full flex flex-col bg-white dark:bg-zinc-950 shrink-0">
+        <aside id="left-panel" class="relative w-full md:w-[40%] md:min-w-[300px] md:max-w-[70%] h-full flex flex-col bg-white dark:bg-zinc-950 shrink-0">
             
             <!-- En-tête minimaliste du chat -->
             <header class="h-14 px-4 sm:px-5 bg-zinc-50/80 dark:bg-zinc-900/50 flex items-center justify-between shrink-0">
@@ -149,7 +149,7 @@
             </header>
 
             <!-- Historique des messages -->
-            <div id="chat-messages" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-6">
+            <div id="chat-messages" class="flex-1 overflow-y-auto px-4 sm:px-6 pt-6 pb-36 space-y-6">
                 <div class="h-full flex flex-col items-center justify-center text-center px-6">
                     <div class="w-10 h-10 rounded-[4px] bg-zinc-100 dark:bg-zinc-900 flex items-center justify-center mb-3">
                         <svg class="w-5 h-5 text-zinc-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -161,8 +161,8 @@
                 </div>
             </div>
 
-            <!-- Barre de saisie flottante en bas -->
-            <div class="p-3 bg-transparent shrink-0">
+            <!-- Barre de saisie flottante par-dessus le chat -->
+            <div class="absolute bottom-0 left-0 right-0 z-20 p-3 pt-10 bg-gradient-to-t from-white via-white/90 to-transparent dark:from-zinc-950 dark:via-zinc-950/90">
                 <div class="flex justify-end mb-1.5">
                     <button id="mobile-goto-preview-btn" type="button" title="Aperçu" onclick="setMobileTab('preview')" class="md:hidden inline-flex items-center justify-center p-1.5 rounded-[3px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors">
                         <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -170,7 +170,7 @@
                         </svg>
                     </button>
                 </div>
-                <form id="chat-form" class="relative rounded-[22px] bg-zinc-100 dark:bg-zinc-900 shadow-lg shadow-zinc-200/60 dark:shadow-black/50 focus-within:bg-zinc-200/70 dark:focus-within:bg-zinc-800/90 transition-all flex items-center gap-1.5 p-2 pl-4">
+                <form id="chat-form" class="relative rounded-[22px] bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-700/60 shadow-[0_10px_36px_rgb(0,0,0,0.14)] dark:shadow-[0_10px_36px_rgb(0,0,0,0.55)] focus-within:border-zinc-300 dark:focus-within:border-zinc-600 transition-all flex items-center gap-1.5 p-2 pl-4">
                     <textarea
                         id="chat-input"
                         rows="1"
@@ -1017,14 +1017,20 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             return null;
         }
 
+        function modelLogoFallback(img, initial) {
+            const span = document.createElement('span');
+            span.className = 'w-3.5 h-3.5 shrink-0 rounded-[3px] bg-zinc-200 dark:bg-zinc-700 text-[9px] font-bold inline-flex items-center justify-center text-zinc-600 dark:text-zinc-300';
+            span.textContent = initial;
+            img.replaceWith(span);
+        }
+
         function modelLogoHtml(model) {
             const slug = modelLogoSlug(model);
             const initial = (model || '?').trim().charAt(0).toUpperCase() || '?';
-            const badge = `<span class="absolute inset-0 rounded-[3px] bg-zinc-200 dark:bg-zinc-700 text-[9px] font-bold flex items-center justify-center text-zinc-600 dark:text-zinc-300">${initial}</span>`;
-            const img = slug
-                ? `<img src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/${slug}.svg" alt="" class="relative w-3.5 h-3.5" onerror="this.remove()">`
-                : '';
-            return `<span class="relative w-3.5 h-3.5 shrink-0 inline-flex items-center justify-center">${badge}${img}</span>`;
+            if (!slug) {
+                return `<span class="w-3.5 h-3.5 shrink-0 rounded-[3px] bg-zinc-200 dark:bg-zinc-700 text-[9px] font-bold inline-flex items-center justify-center text-zinc-600 dark:text-zinc-300">${initial}</span>`;
+            }
+            return `<img src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/${slug}.svg" alt="" class="w-3.5 h-3.5 shrink-0 dark:invert" onerror="modelLogoFallback(this, '${initial}')">`;
         }
 
         function updateModelPickerLabel() {
