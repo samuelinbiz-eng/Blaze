@@ -82,6 +82,8 @@
         /* Cadre téléphone pour la vue mobile de l’aperçu */
         #preview-frame.viewport-mobile { border: 1px solid #e4e4e7; border-radius: 14px; overflow: hidden; box-shadow: 0 12px 32px rgb(0 0 0 / 10%); margin: 0 auto; }
         .dark #preview-frame.viewport-mobile { border-color: #27272a; }
+        #preview-frame.selecting-preview-element,
+        #preview-frame.selecting-preview-element iframe { cursor: crosshair; }
         @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
@@ -252,6 +254,11 @@
                         </button>
                     </div>
 
+                    <button id="select-preview-element-btn" type="button" aria-label="Sélectionner un élément dans l’aperçu" aria-pressed="false" title="Sélectionner un élément dans l’aperçu" class="inline-flex items-center justify-center p-2 rounded-[3px] text-zinc-700 dark:text-zinc-200 bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors">
+                        <svg class="w-4 h-4 text-zinc-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 3l14 9-7 1-3 7-4-17z" />
+                        </svg>
+                    </button>
                     <input id="html-file-input" type="file" accept=".html,.htm,text/html" class="hidden">
                     <button id="reload-preview-btn" type="button" title="Recharger l’aperçu" class="inline-flex items-center justify-center p-2 rounded-[3px] text-zinc-700 dark:text-zinc-200 bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors">
                         <svg class="w-4 h-4 text-zinc-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -425,6 +432,7 @@
             const tabCode = document.getElementById('tab-code');
             const tabConsole = document.getElementById('tab-console');
             const viewportToggle = document.getElementById('viewport-toggle');
+            const selectPreviewElementBtn = document.getElementById('select-preview-element-btn');
 
             const active = 'px-3.5 py-1.5 rounded-[2px] text-xs font-medium transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100';
             const inactive = 'px-3.5 py-1.5 rounded-[2px] text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100';
@@ -433,6 +441,8 @@
             codeView.classList.toggle('hidden', mode !== 'code');
             consoleView.classList.toggle('hidden', mode !== 'console');
             viewportToggle.classList.toggle('sm:hidden', mode !== 'preview');
+            selectPreviewElementBtn.classList.toggle('hidden', mode !== 'preview');
+            if (mode !== 'preview') setPreviewSelectionMode(false);
             tabPreview.className = mode === 'preview' ? active : inactive;
             tabCode.className = mode === 'code' ? active : inactive;
             tabConsole.className = mode === 'console' ? active : inactive;
@@ -1163,10 +1173,12 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
         // ===== Console de l’aperçu =====
         // Script injecté dans le document de l’aperçu pour capturer les logs
         const CONSOLE_SNIPPET = `<script>(function(){var send=function(level,args){try{parent.postMessage({__blaze_console:true,level:level,args:args.map(function(a){try{return typeof a==='string'?a:JSON.stringify(a);}catch(e){return String(a);}})},'*');}catch(e){}};['log','info','warn','error'].forEach(function(level){var orig=console[level];console[level]=function(){var args=Array.prototype.slice.call(arguments);send(level,args);if(orig)orig.apply(console,args);};});window.addEventListener('error',function(e){send('error',[e.message]);});})();<\/script>`;
+        const PREVIEW_SELECTION_SNIPPET = `<script>(function(){var active=false;var style=document.createElement('style');style.textContent='html.blaze-select-mode,html.blaze-select-mode *{cursor:crosshair!important}html.blaze-select-mode *:hover{outline:2px solid #6366f1!important;outline-offset:2px}';document.head.appendChild(style);function setActive(value){active=value;document.documentElement.classList.toggle('blaze-select-mode',active)}function makeSelector(element){var parts=[];while(element&&element.nodeType===1&&parts.length<5){var part=element.tagName.toLowerCase();if(element.id){part+='#'+element.id;parts.unshift(part);break}var sibling=element;var index=1;while((sibling=sibling.previousElementSibling)){if(sibling.tagName===element.tagName)index++}parts.unshift(part+':nth-of-type('+index+')');element=element.parentElement}return parts.join(' > ')}window.addEventListener('message',function(event){if(event.source!==parent||!event.data||event.data.__blaze_selection_mode!==true)return;setActive(!!event.data.active)});document.addEventListener('click',function(event){if(!active)return;event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();var element=event.target instanceof Element?event.target:event.target.parentElement;if(!element)return;var text=(element.innerText||element.textContent||'').replace(/\\s+/g,' ').trim().slice(0,160);parent.postMessage({__blaze_preview_selection:true,tag:element.tagName.toLowerCase(),text:text,selector:makeSelector(element)},'*');setActive(false)},true)})();<\\/script>`;
 
         function injectConsoleCapture(html) {
-            if (/<head[\s>]/i.test(html)) return html.replace(/<head([^>]*)>/i, '<head$1>' + CONSOLE_SNIPPET);
-            return CONSOLE_SNIPPET + html;
+            const previewScripts = CONSOLE_SNIPPET + PREVIEW_SELECTION_SNIPPET;
+            if (/<head[\s>]/i.test(html)) return html.replace(/<head([^>]*)>/i, '<head$1>' + previewScripts);
+            return previewScripts + html;
         }
 
         const previewLogs = [];
@@ -1189,6 +1201,21 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
 
         window.addEventListener('message', (event) => {
             const data = event.data;
+            const liveIframe = document.getElementById('live-iframe');
+            if (event.source === liveIframe.contentWindow && data?.__blaze_preview_selection === true) {
+                setPreviewSelectionMode(false);
+                const tag = typeof data.tag === 'string' ? data.tag.slice(0, 40) : 'élément';
+                const text = typeof data.text === 'string' ? data.text.slice(0, 160) : '';
+                const selector = typeof data.selector === 'string' ? data.selector.slice(0, 240) : '';
+                const context = `Élément sélectionné dans l’aperçu : <${tag}>${text ? ` contenant « ${text} »` : ''}${selector ? ` (sélecteur : ${selector})` : ''}.`;
+                const existingText = chatInput.value.trimEnd();
+                chatInput.value = `${existingText ? `${existingText}\n\n` : ''}${context}\n`;
+                chatInput.dispatchEvent(new Event('input', { bubbles: true }));
+                chatInput.focus();
+                chatInput.setSelectionRange(chatInput.value.length, chatInput.value.length);
+                showToast('Élément ajouté à la demande de modification');
+                return;
+            }
             if (!data || data.__blaze_console !== true) return;
             previewLogs.push({ level: data.level || 'log', args: Array.isArray(data.args) ? data.args : [String(data.args)] });
             if (previewLogs.length > 200) previewLogs.shift();
@@ -1198,6 +1225,37 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
         document.getElementById('clear-console-btn').addEventListener('click', () => {
             previewLogs.length = 0;
             renderConsoleLogs();
+        });
+
+        let isSelectingPreviewElement = false;
+        const selectPreviewElementBtn = document.getElementById('select-preview-element-btn');
+        const previewFrame = document.getElementById('preview-frame');
+        const liveIframe = document.getElementById('live-iframe');
+
+        function setPreviewSelectionMode(enabled) {
+            isSelectingPreviewElement = enabled;
+            selectPreviewElementBtn.setAttribute('aria-pressed', String(enabled));
+            const label = enabled ? 'Annuler la sélection' : 'Sélectionner un élément dans l’aperçu';
+            selectPreviewElementBtn.setAttribute('aria-label', label);
+            selectPreviewElementBtn.title = label;
+            selectPreviewElementBtn.classList.toggle('bg-indigo-100', enabled);
+            selectPreviewElementBtn.classList.toggle('dark:bg-indigo-950', enabled);
+            selectPreviewElementBtn.classList.toggle('text-indigo-700', enabled);
+            selectPreviewElementBtn.classList.toggle('dark:text-indigo-300', enabled);
+            previewFrame.classList.toggle('selecting-preview-element', enabled);
+            liveIframe.contentWindow?.postMessage({ __blaze_selection_mode: true, active: enabled }, '*');
+        }
+
+        selectPreviewElementBtn.addEventListener('click', () => {
+            const enabled = !isSelectingPreviewElement;
+            setPreviewSelectionMode(enabled);
+            if (enabled) showToast('Clique sur un élément de l’aperçu pour l’ajouter à ta demande');
+        });
+
+        liveIframe.addEventListener('load', () => {
+            if (isSelectingPreviewElement) {
+                liveIframe.contentWindow?.postMessage({ __blaze_selection_mode: true, active: true }, '*');
+            }
         });
 
         function updateCanvasWithCode(code, persist = true) {
