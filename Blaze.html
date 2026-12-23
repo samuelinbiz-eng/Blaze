@@ -1971,15 +1971,6 @@ Règles de travail:
             const mySession = session;
             sendBtn.disabled = true;
             conversationHistory.push({ role: 'user', content: text });
-            let ackText = null;
-            try {
-                ackText = await generateAckMessage(text, config, mySession);
-            } catch (_) {}
-            if (!ackText) ackText = "J'ai bien compris ta demande — je vais m'en occuper.";
-            conversationHistory.push({ role: 'assistant', content: ackText });
-            appendAiMessage(renderMarkdown(ackText));
-            saveCurrentConversation();
-            startReflection();
 
             const MAX_AGENT_ITERATIONS = 15;
             let activeStreamingBubble = null;
@@ -2021,10 +2012,22 @@ Règles de travail:
                         conversationBubble?.remove();
                         removeLoadingIndicator();
                     }
+                    if (replyMsg) conversationHistory.push(replyMsg);
                     saveCurrentConversation();
-                    stopReflection(null);
                     return;
                 }
+
+                // Demande de site : message de compréhension AVANT la réflexion
+                let ackText = null;
+                try {
+                    ackText = await generateAckMessage(text, config, mySession);
+                } catch (_) {}
+                if (!ackText) ackText = "J'ai bien compris ta demande — je vais m'en occuper.";
+                conversationHistory.push({ role: 'assistant', content: ackText });
+                appendAiMessage(renderMarkdown(ackText));
+                saveCurrentConversation();
+                startReflection();
+
                 if (spec && (spec.fonctions || spec.criteres)) {
                     const notes = (Array.isArray(spec.raisonnement) ? spec.raisonnement : []).slice(0, 3);
                     appendPlanText(notes.length ? notes.join(' ') : (spec.resume || text));
