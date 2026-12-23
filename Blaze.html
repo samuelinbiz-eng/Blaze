@@ -1984,7 +1984,7 @@ Règles de travail:
                 let spec = null;
                 try {
                     spec = await callJson([
-                        { role: 'system', content: 'Analyse ce message pour un studio de sites web. Réponds UNIQUEMENT en JSON {"resume":"demande en une phrase","conversation":true SEULEMENT si c\'est une simple salutation ou une question générale SANS aucune idée de site ; false DES qu\'il exprime un souhait de créer/avoir/faire quelque chose pour un site, même court comme « Je veux un chronomètre »,"fonctions":["3-5 fonctions si demande de site"],"criteres":["3-5 critères vérifiables si demande de site"],"raisonnement":["2-3 justifications courtes"]}. Rien d\'autre.' },
+                        { role: 'system', content: 'Analyse ce message pour un studio de sites web. Réponds UNIQUEMENT en JSON {"resume":"demande en une phrase","conversation":true si c\'est une simple salutation/question SANS idée de site, OU si la demande de site est TROP VAGUE pour savoir QUOI créer précisément (ex: « un jeu de hazard » sans préciser le type de jeu) ; false DES qu\'il exprime un souhait CLAIR et DEFINI de créer quelque chose (ex: « Je veux un chronomètre »),"fonctions":["3-5 fonctions si demande de site claire"],"criteres":["3-5 critères vérifiables si demande de site claire"],"raisonnement":["2-3 justifications courtes"]}. Rien d\'autre.' },
                         { role: 'user', content: text }
                     ], config, mySession, 400, 0.2);
                 } catch (_) { spec = null; }
@@ -1997,7 +1997,7 @@ Règles de travail:
                 if (noSiteRequest) {
                     let conversationBubble = null;
                     const replyMsg = await callChatCompletion([
-                        { role: 'system', content: 'Tu es Blaze, un assistant de création de sites web. Réponds bref et naturel en français à un message qui n\'est PAS une demande de site claire. Si c\'est une simple salutation, salue et invite à décrire le site voulu. Si le message est illisible ou ambigu, demande UNE courte clarification. NE pose PAS de série de questions et ne répète pas ta question. Ne génère aucun code et n\'appelle aucun outil.' },
+                        { role: 'system', content: 'Tu es Blaze, un assistant de création de sites web. Réponds bref et naturel en français. Si c\'est une simple salutation, salue et invite à décrire le site. Si la demande de site est TROP VAGUE pour savoir QUOI créer précisément (ex: « un jeu de hazard » sans type), demande UNE clarification précise sur LE TYPE de site/jeu voulu (ex: roulette, dés, cartes...). Si le message est illisible, demande UNE courte clarification. NE pose PAS de série de questions. Ne génère aucun code et n\'appelle aucun outil.' },
                         { role: 'user', content: text }
                     ], [], config, mySession, (event) => {
                         if (mySession !== session) return;
