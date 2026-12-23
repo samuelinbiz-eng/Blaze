@@ -74,7 +74,7 @@
         .dark .work-plan { color: #d4d4d8; }
         .work-list { display: flex; flex-direction: column; gap: 6px; }
         .work.folded .work-list, .work.folded .work-plan { display: none; }
-        .work-action { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.625; color: #3f3f46; }
+        .work-action { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; padding-left: 4px; font-size: 14px; line-height: 1.625; color: #3f3f46; }
         .dark .work-action { color: #d4d4d8; }
         .work-action .w-ico { width: 16px; height: 16px; flex-shrink: 0; color: #a1a1aa; opacity: 0.6; }
         .dark .work-action .w-ico { color: #71717a; }
@@ -1680,7 +1680,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             chatMessages.appendChild(status);
         }
 
-        // Trace des appels d'outils dans le système work (groupes par type d'action)
+        // Trace les appels d'outils dans le fil, entre les messages de l'assistant.
         function appendToolMessage(toolName, args, result) {
             const isError = typeof result === 'string' && result.startsWith('Erreur');
             let shortError = 'échec';
@@ -1694,6 +1694,13 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
 
             if (toolName === 'apply_edits') {
                 if (isError) { appendActionLine('pen', escapeHTML('Échec — ' + shortError)); return; }
+                const hasOmittedCode = Array.isArray(args?.edits) && args.edits.some(edit =>
+                    /^\[\d+ caractères omis\]$/.test(edit?.ancien || '') || /^\[\d+ caractères omis\]$/.test(edit?.nouveau || '')
+                );
+                if (hasOmittedCode) {
+                    appendActionLine('pen', `Modifications appliquées (${args.edits.length} edit(s))`);
+                    return;
+                }
                 let additions = 0, deletions = 0;
                 if (Array.isArray(args?.edits)) {
                     for (const edit of args.edits) {
@@ -1704,6 +1711,19 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                 appendActionLine('pen', `Modifié index.html <span class="text-emerald-600 dark:text-emerald-400 font-medium">+${additions}</span> <span class="text-red-500 dark:text-red-400 font-medium">−${deletions}</span>`);
             } else if (toolName === 'write_html') {
                 appendActionLine('pen', isError ? escapeHTML('Échec — ' + shortError) : 'Écrit index.html (version complète)');
+            } else if (toolName === 'read_html') {
+                if (isError) {
+                    appendActionLine('search', escapeHTML('Échec de lecture — ' + shortError));
+                    return;
+                }
+                if (typeof result === 'string' && result.startsWith('Aucun résultat')) {
+                    appendActionLine('search', 'Aucun extrait trouvé');
+                    return;
+                }
+                const detail = typeof args?.query === 'string' && args.query
+                    ? `Recherche dans index.html : « ${args.query.slice(0, 80)}${args.query.length > 80 ? '…' : ''} »`
+                    : `Lecture d’index.html, lignes ${args?.start_line}–${args?.end_line}`;
+                appendActionLine('search', escapeHTML(detail));
             } else {
                 appendActionLine('circle', escapeHTML(isError ? shortError : toolName));
             }
@@ -1762,14 +1782,12 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
-        // Ligne d'action plate : icône alignée à gauche + texte (même police que le bot)
+        // Ligne d'action autonome dans le fil du chat.
         function appendActionLine(iconKey, htmlContent) {
-            if (!workEl) return;
-            const list = workEl.querySelector('.work-list');
             const line = document.createElement('div');
-            line.className = 'work-action';
+            line.className = 'work-action animate-fade-in-up';
             line.innerHTML = wsvg(iconKey) + `<span class="action-text">${htmlContent}</span>`;
-            list.appendChild(line);
+            chatMessages.appendChild(line);
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
@@ -2377,6 +2395,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             chatMessages.innerHTML = '';
             let codeChangedSinceReply = false;
             const codeChangeToolCalls = new Set();
+            const toolCallsById = new Map();
             for (const m of messages) {
                 if (isInternalMessage(m)) continue;
                 if (m.role === 'user') {
@@ -2386,6 +2405,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                 } else if (m.role === 'assistant') {
                     if (Array.isArray(m.tool_calls)) {
                         for (const toolCall of m.tool_calls) {
+                            toolCallsById.set(toolCall?.id, toolCall);
                             if (['write_html', 'apply_edits'].includes(toolCall?.function?.name)) codeChangeToolCalls.add(toolCall?.id);
                         }
                     }
@@ -2401,9 +2421,17 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                         appendAiMessage(html);
                         if (isFinalReply) codeChangedSinceReply = false;
                     }
-                } else if (m.role === 'tool' && codeChangeToolCalls.has(m.tool_call_id)) {
-                    if (typeof m.content === 'string' && !m.content.startsWith('Erreur')) codeChangedSinceReply = true;
-                    codeChangeToolCalls.delete(m.tool_call_id);
+                } else if (m.role === 'tool') {
+                    const toolCall = toolCallsById.get(m.tool_call_id);
+                    if (!toolCall) continue;
+                    let args = {};
+                    try { args = JSON.parse(toolCall.function?.arguments || '{}'); } catch (_) {}
+                    appendToolMessage(toolCall.function?.name || 'outil', args, m.content);
+                    if (codeChangeToolCalls.has(m.tool_call_id)) {
+                        if (typeof m.content === 'string' && !m.content.startsWith('Erreur')) codeChangedSinceReply = true;
+                        codeChangeToolCalls.delete(m.tool_call_id);
+                    }
+                    toolCallsById.delete(m.tool_call_id);
                 }
             }
             chatMessages.scrollTop = chatMessages.scrollHeight;
