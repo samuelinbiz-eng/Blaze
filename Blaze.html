@@ -163,18 +163,20 @@
 
             <!-- Barre de saisie en bas -->
             <div class="p-4 bg-white dark:bg-zinc-950 shrink-0">
+                <div class="flex justify-end mb-1.5">
+                    <button id="mobile-goto-preview-btn" type="button" title="Aperçu" onclick="setMobileTab('preview')" class="md:hidden inline-flex items-center justify-center p-1.5 rounded-[3px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors">
+                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="20" height="14" x="2" y="3" rx="2" /><path d="M8 21h8" /><path d="M12 17v4" />
+                        </svg>
+                    </button>
+                </div>
                 <form id="chat-form" class="relative rounded-[4px] bg-zinc-100 dark:bg-zinc-900 focus-within:bg-zinc-200/60 dark:focus-within:bg-zinc-800/90 transition-colors">
                     <textarea
                         id="chat-input"
                         rows="2"
                         placeholder="Décrivez le site à créer ou la modification à apporter à index.html..."
-                        class="w-full bg-transparent pl-4 pr-10 pt-3.5 pb-11 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 resize-none focus:outline-none leading-relaxed"
+                        class="w-full bg-transparent px-4 pt-3.5 pb-11 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 resize-none focus:outline-none leading-relaxed"
                     ></textarea>
-                    <button id="mobile-goto-preview-btn" type="button" title="Aperçu" onclick="setMobileTab('preview')" class="md:hidden absolute top-2 right-2 inline-flex items-center justify-center p-1.5 rounded-[3px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-300/40 dark:hover:bg-zinc-700/60 transition-colors">
-                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect width="20" height="14" x="2" y="3" rx="2" /><path d="M8 21h8" /><path d="M12 17v4" />
-                        </svg>
-                    </button>
                     
                     <div class="absolute bottom-2.5 left-3 right-2.5 flex items-center justify-between">
                         <!-- Icônes subtiles à gauche -->
