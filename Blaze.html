@@ -1955,6 +1955,9 @@ Règles de travail:
             const mySession = session;
             sendBtn.disabled = true;
             conversationHistory.push({ role: 'user', content: text });
+            const ackText = "J'ai bien compris ta demande — je vais m'en occuper.";
+            conversationHistory.push({ role: 'assistant', content: ackText });
+            appendAiMessage(renderMarkdown(ackText));
             saveCurrentConversation();
             startReflection();
 
