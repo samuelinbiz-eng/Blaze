@@ -1955,6 +1955,7 @@ Règles de travail:
             const mySession = session;
             sendBtn.disabled = true;
             conversationHistory.push({ role: 'user', content: text });
+            saveCurrentConversation();
             startReflection();
 
             const MAX_AGENT_ITERATIONS = 15;
@@ -1997,13 +1998,14 @@ Règles de travail:
                         conversationBubble?.remove();
                         removeLoadingIndicator();
                     }
+                    saveCurrentConversation();
                     stopReflection(null);
                     return;
                 }
                 if (spec && (spec.fonctions || spec.criteres)) {
                     const notes = (Array.isArray(spec.raisonnement) ? spec.raisonnement : []).slice(0, 3);
                     appendPlanText(notes.length ? notes.join(' ') : (spec.resume || text));
-                    conversationHistory.push({ role: 'user', content: 'PLAN À SUIVRE POUR LA GÉNÉRATION :\n' + JSON.stringify(spec) });
+                    conversationHistory.push({ role: 'user', internal: true, content: 'PLAN À SUIVRE POUR LA GÉNÉRATION :\n' + JSON.stringify(spec) });
                 }
 
                 // Étape 2 : Boucle agentique de génération
@@ -2109,6 +2111,7 @@ Règles de travail:
                             removeLoadingIndicator();
                             appendAiMessage(htmlReply);
                         }
+                        saveCurrentConversation();
                     } else {
                         streamingBubble?.remove();
                         removeLoadingIndicator();
@@ -2193,7 +2196,7 @@ Règles de travail:
                 title: (firstUser?.content || 'Conversation').slice(0, 60),
                 code: rawCode,
                 messages: compactHistoryForApi(conversationHistory)
-                    .filter(m => m.role !== 'system')
+                    .filter(m => m.role !== 'system' && !isInternalMessage(m))
                     .map(m => ({ role: m.role, content: typeof m.content === 'string' ? m.content : '', tool_call_id: m.tool_call_id, tool_calls: m.tool_calls }))
             };
             const idx = history.findIndex(h => String(h.id) === String(currentConversationId));
@@ -2202,9 +2205,46 @@ Règles de travail:
             try { localStorage.setItem(CONV_HISTORY_KEY, JSON.stringify(history.slice(0, 30))); } catch (_) {}
         }
 
+        // ===== Conversation courante : sauvegarde/restauration au rechargement =====
+        const CURRENT_CONV_KEY = 'blaze_current_conversation';
+
+        function saveCurrentConversation() {
+            if (!conversationHistory.some(m => m.role === 'user')) return;
+            const data = {
+                id: currentConversationId,
+                code: rawCode,
+                messages: compactHistoryForApi(conversationHistory)
+                    .filter(m => m.role !== 'system' && !isInternalMessage(m))
+                    .map(m => ({ role: m.role, content: typeof m.content === 'string' ? m.content : '', tool_call_id: m.tool_call_id, tool_calls: m.tool_calls }))
+            };
+            try { localStorage.setItem(CURRENT_CONV_KEY, JSON.stringify(data)); } catch (_) {}
+        }
+
+        function restoreCurrentConversation() {
+            try {
+                const raw = localStorage.getItem(CURRENT_CONV_KEY);
+                if (!raw) return false;
+                const data = JSON.parse(raw);
+                if (!data || !Array.isArray(data.messages) || data.messages.length === 0) return false;
+                currentConversationId = data.id || generateConversationId();
+                conversationHistory = [{ role: 'system', content: SYSTEM_PROMPT }, ...data.messages];
+                renderConversation(data.messages);
+                if (data.code) {
+                    rawCode = data.code;
+                    updateCanvasWithCode(data.code, false);
+                }
+                return true;
+            } catch (_) { return false; }
+        }
+
+        function isInternalMessage(m) {
+            return m.internal === true || (typeof m.content === 'string' && m.content.startsWith('PLAN À SUIVRE POUR LA GÉNÉRATION'));
+        }
+
         function renderConversation(messages) {
             chatMessages.innerHTML = '';
             for (const m of messages) {
+                if (isInternalMessage(m)) continue;
                 if (m.role === 'user') appendUserMessage(m.content);
                 else if (m.role === 'assistant' && m.content) appendAiMessage(renderMarkdown(m.content));
             }
@@ -2226,6 +2266,7 @@ Règles de travail:
                 updateCanvasWithCode(rawCode, false);
             }
             renderConversation(entry.messages);
+            saveCurrentConversation();
             closeHistoryModal();
             showToast('Conversation restaurée');
         }
@@ -2283,6 +2324,7 @@ Règles de travail:
             rawCode = DEFAULT_PROJECT_HTML;
             updateCanvasWithCode(rawCode, true);
             conversationHistory = [{ role: 'system', content: SYSTEM_PROMPT }];
+            try { localStorage.removeItem(CURRENT_CONV_KEY); } catch (_) {}
             chatMessages.innerHTML = `
                 <div class="h-full flex flex-col items-center justify-center text-center px-6 animate-fade-in-up">
                     <div class="w-10 h-10 rounded-[4px] bg-zinc-100 dark:bg-zinc-900 flex items-center justify-center mb-3">
@@ -2340,6 +2382,7 @@ Règles de travail:
         window.addEventListener('resize', applyLayout);
 
         restoreProject();
+        restoreCurrentConversation();
         applyLayout();
     </script>
 </body>
