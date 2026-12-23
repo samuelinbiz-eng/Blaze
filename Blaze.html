@@ -92,7 +92,7 @@
         @media (min-width: 768px) {
             #preview-frame:not(.viewport-mobile) {
                 border: 1px solid #e4e4e7;
-                border-radius: 12px;
+                border-radius: 6px;
                 overflow: hidden;
                 box-shadow: 0 16px 40px rgb(0 0 0 / 12%);
             }
@@ -1395,10 +1395,11 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
         // ===== Console de l’aperçu =====
         // Script injecté dans le document de l’aperçu pour capturer les logs
         const CONSOLE_SNIPPET = `<script>(function(){var send=function(level,args){try{parent.postMessage({__blaze_console:true,level:level,args:args.map(function(a){try{return typeof a==='string'?a:JSON.stringify(a);}catch(e){return String(a);}})},'*');}catch(e){}};['log','info','warn','error'].forEach(function(level){var orig=console[level];console[level]=function(){var args=Array.prototype.slice.call(arguments);send(level,args);if(orig)orig.apply(console,args);};});window.addEventListener('error',function(e){send('error',[e.message]);});})();<\/script>`;
+        const PREVIEW_SCROLLBAR_STYLE = `<style>html{scrollbar-width:thin!important;scrollbar-color:rgba(113,113,122,.55) transparent!important}::-webkit-scrollbar{width:6px!important;height:6px!important}::-webkit-scrollbar-track{background:transparent!important}::-webkit-scrollbar-thumb{background:rgba(113,113,122,.45)!important;border:1px solid transparent!important;border-radius:999px!important;background-clip:padding-box!important}::-webkit-scrollbar-thumb:hover{background:rgba(113,113,122,.75)!important}</style>`;
         const PREVIEW_SELECTION_SNIPPET = `<script>(function(){var active=false;var style=document.createElement('style');style.textContent='html.blaze-select-mode,html.blaze-select-mode *{cursor:crosshair!important}html.blaze-select-mode *:hover{outline:1px solid #fff!important;outline-offset:0;box-shadow:0 0 0 1px rgba(0,0,0,.4)}';document.head.appendChild(style);function setActive(value){active=value;document.documentElement.classList.toggle('blaze-select-mode',active)}function makeSelector(element){var parts=[];while(element&&element.nodeType===1&&parts.length<5){var part=element.tagName.toLowerCase();if(element.id){part+='#'+element.id;parts.unshift(part);break}var sibling=element;var index=1;while((sibling=sibling.previousElementSibling)){if(sibling.tagName===element.tagName)index++}parts.unshift(part+':nth-of-type('+index+')');element=element.parentElement}return parts.join(' > ')}window.addEventListener('message',function(event){if(event.source!==parent||!event.data||event.data.__blaze_selection_mode!==true)return;setActive(!!event.data.active)});document.addEventListener('click',function(event){if(!active)return;event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();var element=event.target instanceof Element?event.target:event.target.parentElement;if(!element)return;var text=(element.innerText||element.textContent||'').replace(/\\s+/g,' ').trim().slice(0,160);parent.postMessage({__blaze_preview_selection:true,tag:element.tagName.toLowerCase(),text:text,selector:makeSelector(element)},'*');setActive(false)},true)})();<\/script>`;
 
         function injectConsoleCapture(html) {
-            const previewScripts = CONSOLE_SNIPPET + PREVIEW_SELECTION_SNIPPET;
+            const previewScripts = PREVIEW_SCROLLBAR_STYLE + CONSOLE_SNIPPET + PREVIEW_SELECTION_SNIPPET;
             if (/<head[\s>]/i.test(html)) return html.replace(/<head([^>]*)>/i, '<head$1>' + previewScripts);
             return previewScripts + html;
         }
