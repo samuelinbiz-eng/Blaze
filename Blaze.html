@@ -1758,9 +1758,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
         // ==========================================
         // UI MESSAGE EN STREAMING (throttle du rendu markdown)
         // ==========================================
-        const STREAM_RENDER_INTERVAL = 80; // ms entre deux renders markdown max
-        let lastStreamRender = 0;
-        let streamRenderTimer = null;
+        const STREAM_RENDER_INTERVAL = 50; // ms entre deux renders markdown max
 
         function createStreamingBubble() {
             removeLoadingIndicator();
@@ -1778,25 +1776,31 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             chatMessages.appendChild(aiMsg);
             chatMessages.scrollTop = chatMessages.scrollHeight;
             const contentEl = aiMsg.querySelector('.stream-content');
+            let latestText = '';
+            let lastRender = 0;
+            let streamRenderTimer = null;
+
+            const renderLatestText = () => {
+                streamRenderTimer = null;
+                lastRender = Date.now();
+                contentEl.innerHTML = renderMarkdown(latestText) +
+                    '<span class="inline-block w-2 h-4 bg-zinc-400 dark:bg-zinc-500 animate-pulse rounded-[1px] align-middle ml-0.5"></span>';
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            };
+
             return {
                 element: aiMsg,
                 contentEl,
                 update(fullText) {
-                    const now = Date.now();
-                    const render = () => {
-                        lastStreamRender = Date.now();
-                        contentEl.innerHTML = renderMarkdown(fullText) +
-                            '<span class="inline-block w-2 h-4 bg-zinc-400 dark:bg-zinc-500 animate-pulse rounded-[1px] align-middle ml-0.5"></span>';
-                        chatMessages.scrollTop = chatMessages.scrollHeight;
-                    };
-                    const elapsed = now - lastStreamRender;
-                    if (elapsed >= STREAM_RENDER_INTERVAL) {
-                        render();
-                    } else if (!streamRenderTimer) {
+                    latestText = fullText;
+                    if (streamRenderTimer) return;
+                    const delay = Math.max(0, STREAM_RENDER_INTERVAL - (Date.now() - lastRender));
+                    if (delay === 0) {
+                        renderLatestText();
+                    } else {
                         streamRenderTimer = setTimeout(() => {
-                            streamRenderTimer = null;
-                            render();
-                        }, STREAM_RENDER_INTERVAL - elapsed);
+                            renderLatestText();
+                        }, delay);
                     }
                 },
                 finalize(htmlContent) {
@@ -1804,7 +1808,10 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                     contentEl.innerHTML = htmlContent;
                     chatMessages.scrollTop = chatMessages.scrollHeight;
                 },
-                remove() { aiMsg.remove(); }
+                remove() {
+                    if (streamRenderTimer) { clearTimeout(streamRenderTimer); streamRenderTimer = null; }
+                    aiMsg.remove();
+                }
             };
         }
 
