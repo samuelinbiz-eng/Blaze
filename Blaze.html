@@ -15,15 +15,16 @@
                     fontFamily: {
                         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
                         mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+                        brand: ['UnifrakturCook', 'serif'],
                     }
                 }
             }
         }
     </script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <!-- Google Fonts: Inter, JetBrains Mono & UnifrakturCook -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
     <style>
         /* Barre de défilement minimaliste */
         ::-webkit-scrollbar {
@@ -141,7 +142,7 @@
                     <div class="w-7 h-7 flex items-center justify-center">
                         <img src="helium-logo.png" alt="" aria-hidden="true" class="w-7 h-7 rounded-[3px] object-cover">
                     </div>
-                    <h1 class="font-semibold text-[15px] tracking-tight">Helium</h1>
+                    <h1 class="font-brand font-bold text-[15px] tracking-tight">Helium</h1>
                     <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-[2px] text-[10px] font-medium bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">
                         Bêta
                     </span>
@@ -2525,7 +2526,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             panel.className = 'absolute left-4 top-4 bottom-4 w-80 max-w-[85vw] rounded-[6px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl flex flex-col overflow-hidden';
             panel.innerHTML = `
                 <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-200 dark:border-zinc-800">
-                    <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Helium</h3>
+                    <h3 class="font-brand text-base font-bold text-zinc-900 dark:text-zinc-100">Helium</h3>
                     <button id="close-history-btn" class="p-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
                         <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                     </button>
