@@ -431,9 +431,9 @@
         }
 
         function highlightCode(source) {
-            const tokenPattern = /<!--[\s\S]*?-->|<!doctype\b[^>]*>|<\/?[A-Za-z][^>]*>|\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:async|await|break|case|catch|class|const|continue|default|else|export|extends|false|for|from|function|if|import|in|let|new|null|of|return|switch|this|throw|true|try|typeof|var|while|yield)\b|\b\d+(?:\.\d+)?\b/gi;
+            const tokenPattern = /\x3c!--[\s\S]*?-->|<!doctype\b[^>]*>|<\/?[A-Za-z][^>]*>|\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:async|await|break|case|catch|class|const|continue|default|else|export|extends|false|for|from|function|if|import|in|let|new|null|of|return|switch|this|throw|true|try|typeof|var|while|yield)\b|\b\d+(?:\.\d+)?\b/gi;
             return source.replace(tokenPattern, (token) => {
-                if (token.startsWith('<!--') || token.startsWith('/*') || token.startsWith('//')) {
+                if (token.startsWith(String.fromCharCode(60) + '!--') || token.startsWith('/*') || token.startsWith('//')) {
                     return `<span class="code-token-comment">${escapeHTML(token)}</span>`;
                 }
                 if (/^<!doctype\b/i.test(token)) return `<span class="code-token-punctuation">${escapeHTML(token)}</span>`;
