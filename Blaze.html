@@ -1757,23 +1757,13 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
         }
 
         let workEl = null;
-        let workStart = 0;
-        let workTimer = null;
         let lastWorkEl = null;
-
-        function workTick() {
-            if (!workEl) return;
-            const s = Math.floor((Date.now() - workStart) / 1000);
-            const el = workEl.querySelector('.work-time-text');
-            if (el) el.textContent = `Réflexion : ${s}s`;
-        }
 
         function startWork() {
             if (workEl) return;
-            workStart = Date.now();
             workEl = document.createElement('div');
             workEl.className = 'work';
-            workEl.innerHTML = `<div class="work-time"><span class="work-time-text">Réflexion : 0s</span><span class="work-chevron ml-auto">${wsvg('chevron-down')}</span></div><div class="work-list"></div>`;
+            workEl.innerHTML = `<div class="work-time"><span class="work-time-text">Réflexion en cours</span><span class="work-chevron ml-auto">${wsvg('chevron-down')}</span></div><div class="work-list"></div>`;
             workEl.querySelector('.work-time').addEventListener('click', () => {
                 workEl.classList.toggle('folded');
                 const chev = workEl.querySelector('.work-chevron');
@@ -1781,7 +1771,6 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             });
             chatMessages.appendChild(workEl);
             lastWorkEl = workEl;
-            workTimer = setInterval(workTick, 1000);
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
@@ -1796,7 +1785,6 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
 
         function finishWork(failed) {
             if (!workEl) return;
-            if (workTimer) { clearInterval(workTimer); workTimer = null; }
             const el = workEl.querySelector('.work-time-text');
             if (el) el.textContent = failed ? 'Réflexion interrompue' : 'Réflexion terminée';
             const chev = workEl.querySelector('.work-chevron');
@@ -1826,11 +1814,9 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
 
         // Wrappers de compatibilité
         function startReflection() { startWork(); }
-        function stopReflectionTimers() { if (workTimer) { clearInterval(workTimer); workTimer = null; } }
         function stopReflection(success) {
             if (success === null) {
                 if (!workEl) return;
-                if (workTimer) { clearInterval(workTimer); workTimer = null; }
                 const el = workEl.querySelector('.work-time-text');
                 if (el) el.textContent = 'Réflexion interrompue';
                 const chev = workEl.querySelector('.work-chevron');
@@ -2314,7 +2300,6 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                     <p class="font-medium truncate" title="${escapeHTML(err.message || '')}">Impossible de contacter ${name} — ${escapeHTML(err.message || 'Erreur réseau ou clé invalide.')}</p>
                 `, true);
             } finally {
-                stopReflectionTimers();
                 isGenerating = false;
                 sendBtn.disabled = false;
             }
@@ -2445,7 +2430,6 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             isGenerating = false;
             sendBtn.disabled = false;
             removeLoadingIndicator();
-            stopReflectionTimers();
             workEl = null;
             lastWorkEl = null;
             conversationHistory = [{ role: 'system', content: SYSTEM_PROMPT }, ...entry.messages];
@@ -2507,7 +2491,6 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             isGenerating = false;
             sendBtn.disabled = false;
             removeLoadingIndicator();
-            stopReflectionTimers();
             workEl = null;
             lastWorkEl = null;
             rawCode = DEFAULT_PROJECT_HTML;
