@@ -1718,6 +1718,29 @@ Règles de travail:
 
         // ==========================================
         // APPEL API DU FOURNISSEUR AVEC STREAMING SSE + RETRY
+        // Compaction de l'historique pour les appels API : économise les tokens
+        // en résumant les anciens résultats d'outils lourds (code HTML complet).
+        // Seul le dernier get_current_code reste complet pour que l'IA ait le code courant.
+        function compactHistoryForApi(history) {
+            const toolNameById = {};
+            for (const m of history) {
+                if (m.role === 'assistant' && Array.isArray(m.tool_calls)) {
+                    for (const tc of m.tool_calls) toolNameById[tc.id] = tc.function.name;
+                }
+            }
+            let lastGetCodeIdx = -1;
+            history.forEach((m, i) => {
+                if (m.role === 'tool' && toolNameById[m.tool_call_id] === 'get_current_code') lastGetCodeIdx = i;
+            });
+            return history.map((m, i) => {
+                if (m.role === 'tool' && i !== lastGetCodeIdx && typeof m.content === 'string' && m.content.length > 4000) {
+                    const name = toolNameById[m.tool_call_id] || 'outil';
+                    return { ...m, content: `[Résultat ${name} résumé pour économiser le contexte (${m.content.length} caractères omis). Le document courant est disponible via le dernier get_current_code.]` };
+                }
+                return m;
+            });
+        }
+
         // ==========================================
         async function callChatCompletion(messages, tools, config, mySession, onEvent) {
             const { apiKey, model, endpoint, provider } = config;
@@ -1976,7 +1999,7 @@ Règles de travail:
                     appendLoadingIndicator();
                     updateLoadingText('L\'IA réfléchit...');
                     let streamingBubble = null;
-                    const msg = await callChatCompletion(conversationHistory, getToolSchemas(), config, mySession, (event) => {
+                    const msg = await callChatCompletion(compactHistoryForApi(conversationHistory), getToolSchemas(), config, mySession, (event) => {
                         if (mySession !== session) return;
                         if (event.type === 'token') {
                             if (!streamingBubble) {
@@ -2155,7 +2178,7 @@ Règles de travail:
                 date: new Date().toISOString(),
                 title: (firstUser?.content || 'Conversation').slice(0, 60),
                 code: rawCode,
-                messages: conversationHistory
+                messages: compactHistoryForApi(conversationHistory)
                     .filter(m => m.role !== 'system')
                     .map(m => ({ role: m.role, content: typeof m.content === 'string' ? m.content : '', tool_call_id: m.tool_call_id, tool_calls: m.tool_calls }))
             });
