@@ -54,6 +54,18 @@
         .animate-fade-in-up {
             animation: fadeInUp 0.25s ease-out forwards;
         }
+        button:not(:disabled) {
+            transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, opacity 160ms ease, transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        @media (hover: hover) {
+            button:not(:disabled):hover { transform: translateY(-1px); }
+        }
+        button:not(:disabled):active { transform: scale(0.97); }
+        @media (prefers-reduced-motion: reduce) {
+            button:not(:disabled) { transition: none; }
+            button:not(:disabled):hover,
+            button:not(:disabled):active { transform: none; }
+        }
 
         /* Indicateur de tool en cours d'exécution */
         @keyframes pulse-glow {
@@ -932,6 +944,60 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
         const loadCoarenaModelsBtn = document.getElementById('load-coarena-models-btn');
         const saveApiBtn = document.getElementById('save-api-btn');
         const clearApiBtn = document.getElementById('clear-api-btn');
+        const panelAnimations = new WeakMap();
+        const panelOpenStates = new WeakMap();
+
+        function transitionPanel(element, opening, displayClass, onClosed) {
+            const isOpen = panelOpenStates.has(element)
+                ? panelOpenStates.get(element)
+                : !element.classList.contains('hidden');
+            if (isOpen === opening) return;
+            panelOpenStates.set(element, opening);
+            panelAnimations.get(element)?.cancel();
+            panelAnimations.delete(element);
+
+            if (opening) {
+                element.classList.remove('hidden');
+                if (displayClass) element.classList.add(displayClass);
+            } else if (element.classList.contains('hidden')) {
+                return;
+            }
+
+            const finish = () => {
+                if (!opening) {
+                    panelOpenStates.set(element, false);
+                    if (onClosed) onClosed();
+                    else {
+                        element.classList.add('hidden');
+                        if (displayClass) element.classList.remove(displayClass);
+                    }
+                }
+            };
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof element.animate !== 'function') {
+                finish();
+                return;
+            }
+
+            const animation = element.animate(
+                opening
+                    ? [
+                        { opacity: 0, transform: 'translateY(8px) scale(0.985)' },
+                        { opacity: 1, transform: 'translateY(0) scale(1)' }
+                    ]
+                    : [
+                        { opacity: 1, transform: 'translateY(0) scale(1)' },
+                        { opacity: 0, transform: 'translateY(5px) scale(0.99)' }
+                    ],
+                { duration: opening ? 220 : 160, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'both' }
+            );
+            panelAnimations.set(element, animation);
+            animation.onfinish = () => {
+                if (panelAnimations.get(element) !== animation) return;
+                finish();
+                animation.cancel();
+                panelAnimations.delete(element);
+            };
+        }
 
         function getProvider() {
             const provider = localStorage.getItem(STORAGE_KEY_PROVIDER);
@@ -1004,14 +1070,12 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             loadCoarenaModelsBtn.classList.toggle('hidden', provider !== 'coarena');
             updateModelOptions(model);
 
-            apiModal.classList.remove('hidden');
-            apiModal.classList.add('flex');
+            transitionPanel(apiModal, true, 'flex');
             apiKeyInput.focus();
         }
 
         function closeApiModal() {
-            apiModal.classList.add('hidden');
-            apiModal.classList.remove('flex');
+            transitionPanel(apiModal, false, 'flex');
         }
 
         apiModalBtn.addEventListener('click', openApiModal);
@@ -1237,7 +1301,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                     updateModelOptions(model);
                     updateModelPickerLabel();
                     updateApiStatusIndicator();
-                    modelPickerMenu.classList.add('hidden');
+                    transitionPanel(modelPickerMenu, false);
                     showToast(`Modèle : ${model} (${config.name})`);
                 });
             });
@@ -1246,14 +1310,17 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
         modelPickerBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             buildModelPickerMenu();
-            modelPickerMenu.classList.toggle('hidden');
+            const isOpen = panelOpenStates.has(modelPickerMenu)
+                ? panelOpenStates.get(modelPickerMenu)
+                : !modelPickerMenu.classList.contains('hidden');
+            transitionPanel(modelPickerMenu, !isOpen);
         });
 
         document.addEventListener('click', (e) => {
             if (!modelPickerMenu.classList.contains('hidden')
                 && !modelPickerMenu.contains(e.target)
                 && e.target !== modelPickerBtn) {
-                modelPickerMenu.classList.add('hidden');
+                transitionPanel(modelPickerMenu, false);
             }
         });
 
@@ -2445,11 +2512,17 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
         }
 
         function openHistoryModal() {
-            closeHistoryModal();
+            const previousModal = document.getElementById('history-modal');
+            if (previousModal) {
+                panelAnimations.get(previousModal)?.cancel();
+                panelAnimations.delete(previousModal);
+                panelOpenStates.delete(previousModal);
+                previousModal.remove();
+            }
             const history = getConversationHistory();
             const overlay = document.createElement('div');
             overlay.id = 'history-modal';
-            overlay.className = 'fixed inset-0 z-50 bg-black/30';
+            overlay.className = 'fixed inset-0 z-50 bg-black/30 hidden';
             const panel = document.createElement('div');
             panel.className = 'absolute top-0 left-0 h-full w-80 max-w-[85vw] bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 shadow-xl flex flex-col';
             panel.innerHTML = `
@@ -2470,6 +2543,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             `;
             overlay.appendChild(panel);
             document.body.appendChild(overlay);
+            transitionPanel(overlay, true);
             overlay.addEventListener('click', (e) => { if (e.target === overlay) closeHistoryModal(); });
             panel.querySelector('#close-history-btn').addEventListener('click', closeHistoryModal);
             panel.querySelectorAll('.history-entry').forEach(btn => {
@@ -2480,7 +2554,8 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             });
         }
         function closeHistoryModal() {
-            document.getElementById('history-modal')?.remove();
+            const overlay = document.getElementById('history-modal');
+            if (overlay) transitionPanel(overlay, false, null, () => overlay.remove());
         }
 
         // Bouton Nouveau : sauvegarde la conversation et crée un nouveau index.html
