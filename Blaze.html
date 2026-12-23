@@ -1984,17 +1984,20 @@ Règles de travail:
                 let spec = null;
                 try {
                     spec = await callJson([
-                        { role: 'system', content: 'Tu analyses une demande pour un studio de création de sites web mono-fichier. Réponds UNIQUEMENT par un JSON {"resume":"demande reformulée en une phrase","conversation":true si le message est une salutation ou une question générale SANS demande de créer/modifier un site, false sinon,"fonctions":["3 à 5 fonctions concrètes si demande de site"],"criteres":["3 à 5 critères de qualité vérifiables dans le code si demande de site"],"raisonnement":["2 à 3 justifications courtes des choix majeurs"]}. Rien d\'autre.' },
+                        { role: 'system', content: 'Tu analyses un message pour un studio de création de sites web mono-fichier. Réponds UNIQUEMENT par un JSON {"resume":"demande reformulée en une phrase","conversation":true si le message NE contient PAS de demande claire de créer/modifier un site (salutation, question générale, message absurde ou illisible, demande ambiguë), false seulement si une demande de site explicite est présente,"fonctions":["3 à 5 fonctions concrètes si demande de site"],"criteres":["3 à 5 critères de qualité vérifiables dans le code si demande de site"],"raisonnement":["2 à 3 justifications courtes des choix majeurs"]}. Rien d\'autre.' },
                         { role: 'user', content: text }
                     ], config, mySession, 800, 0.2);
                 } catch (_) { spec = null; }
                 removeLoadingIndicator();
                 if (mySession !== session) return;
                 // Message conversationnel (salutation, question générale) : réponse directe sans génération de site
-                if (spec && spec.conversation === true) {
+                const hasFunctions = !!spec && Array.isArray(spec.fonctions) && spec.fonctions.length > 0;
+                const hasCriteres = !!spec && Array.isArray(spec.criteres) && spec.criteres.length > 0;
+                const noSiteRequest = !spec || spec.conversation === true || (!hasFunctions && !hasCriteres);
+                if (noSiteRequest) {
                     let conversationBubble = null;
                     const replyMsg = await callChatCompletion([
-                        { role: 'system', content: 'Tu es Blaze, un assistant de création de sites web. L\'utilisateur a juste salué ou posé une question générale sans demander de site. Réponds simplement, brièvement et naturellement en français pour engager la conversation. Ne génère aucun code et n\'appelle aucun outil.' },
+                        { role: 'system', content: 'Tu es Blaze, un assistant de création de sites web. L\'utilisateur a envoyé un message qui ne demande pas clairement de créer/modifier un site (salutation, question générale, message illisible ou absurde, ou demande ambiguë). Réponds simplement, brièvement et naturellement en français. Si le message est illisible ou ambigu, demande poliment une clarification sur ce qu\'il souhaite créer ou modifier, avec un court raisonnement. Ne génère aucun code et n\'appelle aucun outil.' },
                         { role: 'user', content: text }
                     ], [], config, mySession, (event) => {
                         if (mySession !== session) return;
