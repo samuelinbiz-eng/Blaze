@@ -1755,6 +1755,22 @@ Règles de travail:
             });
         }
 
+        // Génère un message de compréhension contextuel via un appel IA léger
+        async function generateAckMessage(text, config, mySession) {
+            const recent = conversationHistory
+                .filter(m => !isInternalMessage(m) && m.role !== 'system')
+                .slice(-6)
+                .map(m => `${m.role === 'user' ? 'Utilisateur' : 'Assistant'} : ${String(m.content || '').slice(0, 160)}`)
+                .join('\n');
+            const msg = await callChatCompletion([
+                { role: 'system', content: 'Tu es Blaze, un assistant de création de sites web. Écris UNE phrase très courte en français (max 20 mots) pour confirmer que tu as compris la demande de l\'utilisateur et que tu vas la réaliser. Sois contextuel et naturel, jamais générique. Aucun code, aucune liste.' },
+                { role: 'user', content: `Demande : « ${text} »\nFil de la discussion :\n${recent || '(premier message)'}` }
+            ], [], config, mySession);
+            if (mySession !== session) return null;
+            const content = msg && msg.content;
+            return typeof content === 'string' && content.trim() ? content.trim() : null;
+        }
+
         // ==========================================
         async function callChatCompletion(messages, tools, config, mySession, onEvent) {
             const { apiKey, model, endpoint, provider } = config;
@@ -1955,7 +1971,11 @@ Règles de travail:
             const mySession = session;
             sendBtn.disabled = true;
             conversationHistory.push({ role: 'user', content: text });
-            const ackText = "J'ai bien compris ta demande — je vais m'en occuper.";
+            let ackText = null;
+            try {
+                ackText = await generateAckMessage(text, config, mySession);
+            } catch (_) {}
+            if (!ackText) ackText = "J'ai bien compris ta demande — je vais m'en occuper.";
             conversationHistory.push({ role: 'assistant', content: ackText });
             appendAiMessage(renderMarkdown(ackText));
             saveCurrentConversation();
