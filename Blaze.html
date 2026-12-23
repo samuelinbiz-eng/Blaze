@@ -1756,15 +1756,15 @@ Règles de travail:
         }
 
         // Génère un message de compréhension contextuel via un appel IA léger
-        async function generateAckMessage(text, config, mySession) {
+        async function generateAckMessage(text, config, mySession, spec) {
             const recent = conversationHistory
                 .filter(m => !isInternalMessage(m) && m.role !== 'system')
                 .slice(-6)
                 .map(m => `${m.role === 'user' ? 'Utilisateur' : 'Assistant'} : ${String(m.content || '').slice(0, 160)}`)
                 .join('\n');
             const msg = await callChatCompletion([
-                { role: 'system', content: 'Tu es Blaze, un assistant de création de sites web. Écris UNE phrase très courte en français (max 20 mots) pour confirmer que tu as compris la demande de l\'utilisateur et que tu vas la réaliser. Sois contextuel et naturel, jamais générique. Aucun code, aucune liste.' },
-                { role: 'user', content: `Demande : « ${text} »\nFil de la discussion :\n${recent || '(premier message)'}` }
+                { role: 'system', content: 'Tu es Blaze, un assistant de création de sites web. L\'utilisateur a fait une demande de site CLAIRE. Écris UNE phrase courte en français (max 20 mots) qui ANNONCE ce que tu vas créer, en reprenant sa demande. NE pose AUCUNE question et ne demande AUCUNE précision. Sois direct, naturel et confiant. Aucun code, aucune liste.' },
+                { role: 'user', content: `Demande : « ${text} »\nÀ créer : ${spec && spec.resume ? spec.resume : text}\nFil de la discussion :\n${recent || '(premier message)'}` }
             ], [], config, mySession);
             if (mySession !== session) return null;
             const content = msg && msg.content;
@@ -1984,7 +1984,7 @@ Règles de travail:
                 let spec = null;
                 try {
                     spec = await callJson([
-                        { role: 'system', content: 'Analyse ce message pour un studio de sites web. Réponds UNIQUEMENT en JSON {"resume":"demande en une phrase","conversation":true si pas de demande claire de créer/modifier un site (salutation, question, message absurde/illisible, ambigu), false sinon,"fonctions":["3-5 fonctions si demande de site"],"criteres":["3-5 critères vérifiables si demande de site"],"raisonnement":["2-3 justifications courtes"]}. Rien d\'autre.' },
+                        { role: 'system', content: 'Analyse ce message pour un studio de sites web. Réponds UNIQUEMENT en JSON {"resume":"demande en une phrase","conversation":true SEULEMENT si c\'est une simple salutation ou une question générale SANS aucune idée de site ; false DES qu\'il exprime un souhait de créer/avoir/faire quelque chose pour un site, même court comme « Je veux un chronomètre »,"fonctions":["3-5 fonctions si demande de site"],"criteres":["3-5 critères vérifiables si demande de site"],"raisonnement":["2-3 justifications courtes"]}. Rien d\'autre.' },
                         { role: 'user', content: text }
                     ], config, mySession, 400, 0.2);
                 } catch (_) { spec = null; }
@@ -1997,7 +1997,7 @@ Règles de travail:
                 if (noSiteRequest) {
                     let conversationBubble = null;
                     const replyMsg = await callChatCompletion([
-                        { role: 'system', content: 'Tu es Blaze, un assistant de création de sites web. L\'utilisateur a envoyé un message qui ne demande pas clairement de créer/modifier un site (salutation, question générale, message illisible ou absurde, ou demande ambiguë). Réponds simplement, brièvement et naturellement en français. Si le message est illisible ou ambigu, demande poliment une clarification sur ce qu\'il souhaite créer ou modifier, avec un court raisonnement. Ne génère aucun code et n\'appelle aucun outil.' },
+                        { role: 'system', content: 'Tu es Blaze, un assistant de création de sites web. Réponds bref et naturel en français à un message qui n\'est PAS une demande de site claire. Si c\'est une simple salutation, salue et invite à décrire le site voulu. Si le message est illisible ou ambigu, demande UNE courte clarification. NE pose PAS de série de questions et ne répète pas ta question. Ne génère aucun code et n\'appelle aucun outil.' },
                         { role: 'user', content: text }
                     ], [], config, mySession, (event) => {
                         if (mySession !== session) return;
@@ -2023,7 +2023,7 @@ Règles de travail:
                 // Demande de site : message de compréhension AVANT la réflexion
                 let ackText = null;
                 try {
-                    ackText = await generateAckMessage(text, config, mySession);
+                    ackText = await generateAckMessage(text, config, mySession, spec);
                 } catch (_) {}
                 if (!ackText) ackText = "J'ai bien compris ta demande — je vais m'en occuper.";
                 conversationHistory.push({ role: 'assistant', content: ackText });
