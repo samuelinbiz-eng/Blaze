@@ -1844,12 +1844,12 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
         function appendLoadingIndicator() {
             removeLoadingIndicator();
             const loading = document.createElement('div');
-            loading.className = 'ai-loading-indicator flex items-center gap-3 animate-fade-in-up';
+            loading.className = 'ai-loading-indicator flex items-center gap-2.5 animate-fade-in-up';
             loading.innerHTML = `
-                <div class="w-7 h-7 flex items-center justify-center shrink-0">
-                    ${lucideIcon('loader-circle', 'w-3.5 h-3.5 text-zinc-500 animate-spin')}
+                <div class="w-4 h-4 flex items-center justify-center shrink-0">
+                    ${lucideIcon('loader-circle', 'w-4 h-4 text-zinc-500 animate-spin')}
                 </div>
-                <div class="flex-1 text-xs text-zinc-500 dark:text-zinc-400">
+                <div class="flex-1 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
                     Génération...
                 </div>
             `;
