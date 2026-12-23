@@ -1812,53 +1812,17 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
-        function appendLoadingIndicator(text) {
-            const loadingText = text || 'Je prépare la tâche demandée…';
+        function appendLoadingIndicator() {
             removeLoadingIndicator();
             const loading = document.createElement('div');
-            loading.className = 'ai-loading-indicator flex items-center gap-2.5 animate-fade-in-up';
-            loading.innerHTML = `
-                <div class="w-4 h-4 flex items-center justify-center shrink-0">
-                    ${lucideIcon('loader-circle', 'w-4 h-4 text-zinc-500 animate-spin')}
-                </div>
-                <div class="flex-1 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-                    ${escapeHTML(loadingText)}
-                </div>
-            `;
+            loading.className = 'ai-loading-indicator flex items-center animate-fade-in-up';
+            loading.innerHTML = `<div class="w-4 h-4 flex items-center justify-center shrink-0">${lucideIcon('loader-circle', 'w-4 h-4 text-zinc-500 animate-spin')}</div>`;
             chatMessages.appendChild(loading);
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
-        function getRequestLoadingText(request) {
-            const summary = String(request || '').replace(/\s+/g, ' ').trim();
-            if (!summary) return 'Je prépare la tâche demandée…';
-            const shortened = summary.length > 90 ? `${summary.slice(0, 90).trimEnd()}…` : summary;
-            return `Je vais m’occuper de : « ${shortened} »`;
-        }
-
-        function getToolLoadingText(name, args) {
-            if (name === 'read_html') {
-                if (typeof args?.query === 'string' && args.query) {
-                    return `Je cherche « ${args.query.slice(0, 60)}${args.query.length > 60 ? '…' : ''} » dans index.html…`;
-                }
-                return `Je lis les lignes ${args?.start_line} à ${args?.end_line}…`;
-            }
-            if (name === 'apply_edits') return 'Je modifie index.html…';
-            if (name === 'write_html') return 'Je crée la page HTML…';
-            return `Je lance ${name}…`;
-        }
-
         function removeLoadingIndicator() {
             document.querySelectorAll('.ai-loading-indicator').forEach(el => el.remove());
-        }
-
-        function updateLoadingText(text) {
-            const indicators = document.querySelectorAll('.ai-loading-indicator');
-            const el = indicators[indicators.length - 1];
-            if (el) {
-                const textEl = el.querySelector('.flex-1');
-                if (textEl) textEl.textContent = text;
-            }
         }
 
         chatInput.addEventListener('keydown', (e) => {
@@ -2013,7 +1977,6 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                     if (mySession !== session) return null;
                     if (attempt < 2 && (err.message.includes('fetch') || err.message.includes('network') || err.name === 'TypeError')) {
                         const backoff = Math.pow(2, attempt) * 1000;
-                        updateLoadingText(`Erreur réseau, nouvelle tentative dans ${backoff/1000}s...`);
                         await new Promise(r => setTimeout(r, backoff));
                         continue;
                     }
@@ -2034,8 +1997,6 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                             if (!isNaN(seconds)) backoff = Math.max(backoff, seconds * 1000);
                         }
                         if (isRateLimit) backoff *= 2;
-                        const label = isRateLimit ? 'Limite de requêtes atteinte' : `Erreur serveur (${response.status})`;
-                        updateLoadingText(`${label}, nouvelle tentative dans ${Math.round(backoff / 1000)}s...`);
                         await new Promise(r => setTimeout(r, backoff));
                         continue;
                     }
@@ -2200,7 +2161,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                         .filter(m => !isInternalMessage(m) && m.role !== 'system');
                     const codeContext = `CODE ACTUEL : index.html contient ${rawCode.length} caractères sur ${rawCode.split('\n').length} lignes. Le contenu complet n'est pas inclus; utilise read_html pour rechercher un texte exact ou lire les lignes pertinentes.${jsErrors.length ? `\n\nERREURS JAVASCRIPT DE L'APERÇU (à corriger) :\n${jsErrors.join('\n')}` : ''}`;
 
-                    appendLoadingIndicator(getRequestLoadingText(text));
+                    appendLoadingIndicator();
                     let streamingBubble = null;
                     const msg = await callChatCompletion([
                         { role: 'system', content: SYSTEM_PROMPT },
@@ -2244,7 +2205,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                         for (const tc of toolCalls) {
                             let parsedArgs = {};
                             try { parsedArgs = JSON.parse(tc.function.arguments || '{}'); } catch (_) {}
-                            appendLoadingIndicator(getToolLoadingText(tc.function.name, parsedArgs));
+                            appendLoadingIndicator();
                             const result = await dispatchTool(tc.function.name, tc.function.arguments);
                             removeLoadingIndicator();
                             if ((tc.function.name === 'write_html' || tc.function.name === 'apply_edits') && typeof result === 'string' && !result.startsWith('Erreur')) {
