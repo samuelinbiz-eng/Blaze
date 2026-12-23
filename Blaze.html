@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Helium — Studio IA</title>
-    <link rel="icon" type="image/png" href="helium-logo.png?v=2">
+    <link rel="icon" type="image/png" href="helium-logo.png?v=3">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -60,13 +60,9 @@
         button:not(:disabled) {
             transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, opacity 160ms ease, transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
         }
-        @media (hover: hover) {
-            button:not(:disabled):hover { transform: translateY(-1px); }
-        }
         button:not(:disabled):active { transform: scale(0.97); }
         @media (prefers-reduced-motion: reduce) {
             button:not(:disabled) { transition: none; }
-            button:not(:disabled):hover,
             button:not(:disabled):active { transform: none; }
         }
 
@@ -117,6 +113,105 @@
         .code-token-number { color: #fdba74; }
         .code-token-punctuation { color: #a1a1aa; }
         @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ===== Finitions professionnelles ===== */
+        html { -webkit-text-size-adjust: 100%; }
+        body { font-feature-settings: 'cv11', 'ss01'; text-rendering: optimizeLegibility; }
+        ::selection { background: rgba(24, 24, 27, 0.14); }
+        .dark ::selection { background: rgba(244, 244, 245, 0.22); }
+        button:focus-visible, a:focus-visible, select:focus-visible {
+            outline: 2px solid #71717a; outline-offset: 2px;
+        }
+        /* Séparateurs fins sous les en-têtes */
+        #left-panel > header, #right-panel > header { border-bottom: 1px solid #e4e4e7; }
+        .dark #left-panel > header, .dark #right-panel > header { border-bottom-color: #27272a; }
+        /* Séparateur central : fine ligne + poignée au survol */
+        #resizer { position: relative; }
+        #resizer::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: #e4e4e7; transition: background-color 160ms ease, width 160ms ease; }
+        .dark #resizer::before { background: #27272a; }
+        #resizer:hover::before, body.resizing #resizer::before { background: #a1a1aa; width: 2px; margin-left: -0.5px; }
+        /* Champ de saisie : bordure fine + anneau de focus discret */
+        #chat-form { border: 1px solid #e4e4e7; border-radius: 6px; transition: border-color 160ms ease, box-shadow 160ms ease; }
+        .dark #chat-form { border-color: #27272a; }
+        #chat-form:focus-within { border-color: #a1a1aa; box-shadow: 0 0 0 3px rgba(161, 161, 170, 0.18); }
+        .dark #chat-form:focus-within { border-color: #52525b; box-shadow: 0 0 0 3px rgba(82, 82, 91, 0.3); }
+        #chat-form textarea:focus-visible { outline: none; }
+        /* Suggestions de l'état vide */
+        .starter-chip { display: block; width: 100%; text-align: left; padding: 9px 12px; border: 1px solid #e4e4e7; border-radius: 6px; font-size: 12px; line-height: 1.4; color: #52525b; background: transparent; }
+        .starter-chip:hover { background: #f4f4f5; color: #18181b; border-color: #d4d4d8; }
+        .dark .starter-chip { border-color: #27272a; color: #a1a1aa; }
+        .dark .starter-chip:hover { background: #18181b; color: #f4f4f5; border-color: #3f3f46; }
+
+        /* ===== Animations ===== */
+        :root { --ease-out: cubic-bezier(0.22, 1, 0.36, 1); }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes popIn { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: none; } }
+        @keyframes logoIn { from { opacity: 0; transform: scale(0.6) rotate(-14deg); } to { opacity: 1; transform: none; } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+        @keyframes dotPulse { 0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
+        @keyframes softFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+        /* Chargement de l'interface, par étapes */
+        #left-panel > header { animation: slideDown 0.7s var(--ease-out) both; }
+        #right-panel > header { animation: slideDown 0.7s var(--ease-out) 0.12s both; }
+        #left-panel > header .helium-logo-image { animation: logoIn 0.9s var(--ease-out) 0.2s both; }
+        #chat-form { animation: popIn 0.7s var(--ease-out) 0.3s both; }
+        #preview-view { animation: fadeIn 0.8s ease-out 0.3s both; }
+
+        /* État vide : apparition échelonnée */
+        #chat-messages > div:only-child > * { animation: popIn 0.5s var(--ease-out) both; }
+        #chat-messages > div:only-child > *:nth-child(1) { animation-delay: 0.25s; }
+        #chat-messages > div:only-child > *:nth-child(2) { animation-delay: 0.32s; }
+        #chat-messages > div:only-child > *:nth-child(3) { animation-delay: 0.39s; }
+        #chat-messages > div:only-child > *:nth-child(4) { animation-delay: 0.46s; }
+        #chat-messages > div:only-child .helium-logo-image { animation: logoIn 0.8s var(--ease-out) 0.25s both; }
+        .starter-chip { animation: popIn 0.45s var(--ease-out) both; }
+        .starter-chip:nth-child(1) { animation-delay: 0.5s; }
+        .starter-chip:nth-child(2) { animation-delay: 0.58s; }
+        .starter-chip:nth-child(3) { animation-delay: 0.66s; }
+        .starter-chip { transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 200ms var(--ease-out); }
+        .starter-chip:hover { transform: translateX(3px); }
+
+        /* Messages et actions : entrée plus douce */
+        .animate-fade-in-up { animation: fadeInUp 0.4s var(--ease-out) both; }
+
+        /* Menus, modales, onglets */
+        #model-picker-menu:not(.hidden) { animation: popIn 0.18s var(--ease-out) both; transform-origin: bottom left; }
+        #api-modal:not(.hidden) { animation: fadeIn 0.2s ease-out both; }
+        #api-modal:not(.hidden) > * { animation: popIn 0.25s var(--ease-out) both; }
+        #preview-view:not(.hidden), #code-view:not(.hidden), #console-view:not(.hidden) { animation: fadeIn 0.25s ease-out both; }
+        #live-iframe.iframe-fade { animation: fadeIn 0.35s ease-out both; }
+
+        /* Micro-interactions */
+        #left-panel > header button svg, #right-panel > header button svg { transition: transform 220ms var(--ease-out); }
+        #left-panel > header button:hover svg, #right-panel > header button:hover svg { transform: scale(1.12); }
+        #new-chat-btn:hover svg { transform: rotate(90deg) scale(1.12) !important; }
+        #reload-preview-btn:hover svg { transform: rotate(180deg) !important; }
+        #theme-toggle:hover svg { transform: rotate(25deg) scale(1.12) !important; }
+        #send-btn svg { transition: transform 220ms var(--ease-out); }
+        #send-btn:not(:disabled):hover svg { transform: translateY(-2px); }
+        .helium-logo-image { transition: transform 400ms var(--ease-out); }
+        #left-panel > header .helium-logo-image:hover { transform: rotate(-8deg) scale(1.06); }
+        #api-status-dot { transition: background-color 300ms ease, transform 300ms var(--ease-out); }
+        .ai-loading-indicator .animate-spin { animation-duration: 0.9s; }
+
+        .starter-chip:nth-child(4) { animation-delay: 0.74s; }
+        .starter-chip[data-templates] { text-align: center; border-style: dashed; color: #71717a; }
+        .attach-thumb { position: relative; width: 52px; height: 52px; border-radius: 4px; overflow: hidden; border: 1px solid #e4e4e7; animation: popIn 0.25s var(--ease-out) both; }
+        .dark .attach-thumb { border-color: #27272a; }
+        .attach-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .attach-thumb button { position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 9999px; background: rgba(24,24,27,.8); color: #fff; font-size: 11px; line-height: 16px; text-align: center; }
+        #chat-form.drag-over { border-color: #71717a; background: rgba(161,161,170,.12); }
+
+        /* Accessibilité : si le système réduit les animations, on garde de simples fondus (sans mouvement) */
+        @media (prefers-reduced-motion: reduce) {
+            @keyframes popIn { from { opacity: 0; } to { opacity: 1; } }
+            @keyframes logoIn { from { opacity: 0; } to { opacity: 1; } }
+            @keyframes slideDown { from { opacity: 0; } to { opacity: 1; } }
+            @keyframes fadeInUp { from { opacity: 0; } to { opacity: 1; } }
+            .starter-chip:hover, #left-panel > header .helium-logo-image:hover { transform: none; }
+            #left-panel > header button:hover svg, #right-panel > header button:hover svg { transform: none !important; }
+        }
     </style>
 </head>
 <body class="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-sans antialiased h-screen w-screen overflow-hidden flex flex-col">
@@ -132,14 +227,14 @@
             <!-- En-tête minimaliste du chat -->
             <header class="h-14 px-4 sm:px-5 bg-zinc-50 dark:bg-zinc-950/80 flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-1">
-                    <button id="copy-chat-btn" title="Historique des discussions" class="inline-flex items-center justify-center p-2 rounded-[3px] text-zinc-700 dark:text-zinc-300 transition-colors">
+                    <button id="copy-chat-btn" title="Historique des discussions" aria-label="Historique des discussions" class="inline-flex items-center justify-center p-2 rounded-[3px] text-zinc-700 dark:text-zinc-300 transition-colors">
                         <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                            <path d="M4 6h16" /><path d="M4 12h16" /><path d="M4 18h16" />
                         </svg>
                     </button>
                     <!-- Logo minimaliste -->
                     <div class="w-[49px] h-[49px] flex items-center justify-center">
-                        <img src="helium-logo.png?v=2" alt="" aria-hidden="true" class="helium-logo-image w-[49px] h-[49px] object-contain">
+                        <img src="helium-logo.png?v=3" alt="" aria-hidden="true" class="helium-logo-image w-[49px] h-[49px] object-contain">
                     </div>
                     <h1 class="font-brand font-bold text-xl tracking-tight">Helium</h1>
                     <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-[2px] text-[10px] font-medium bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">
@@ -172,7 +267,7 @@
                     </button>
 
                     <!-- Bouton Nouveau -->
-                    <button id="new-chat-btn" title="Nouveau index.html" class="inline-flex items-center justify-center p-2 rounded-[3px] text-zinc-700 dark:text-zinc-300 bg-zinc-200/60 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
+                    <button id="new-chat-btn" title="Nouveau projet" aria-label="Nouveau projet" class="inline-flex items-center justify-center p-2 rounded-[3px] text-zinc-700 dark:text-zinc-300 bg-zinc-200/60 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
                         <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M5 12h14" /><path d="M12 5v14" />
                         </svg>
@@ -187,10 +282,16 @@
             <div id="chat-messages" class="flex-1 overflow-y-auto px-4 sm:px-6 pt-6 pb-36 space-y-6">
                 <div class="h-full flex flex-col items-center justify-center text-center px-6">
                     <div class="w-[49px] h-[49px] flex items-center justify-center mb-3">
-                        <img src="helium-logo.png?v=2" alt="" aria-hidden="true" class="helium-logo-image w-[49px] h-[49px] object-contain">
+                        <img src="helium-logo.png?v=3" alt="" aria-hidden="true" class="helium-logo-image w-[49px] h-[49px] object-contain">
                     </div>
                     <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-1">Nouveau projet</h3>
                     <p class="text-xs text-zinc-500 dark:text-zinc-400 max-w-[240px]">Décris le site ou la modification à apporter à ton fichier index.html.</p>
+                    <div class="mt-5 w-full max-w-[280px] space-y-2">
+                        <button type="button" class="starter-chip" data-starter="Crée une page d'accueil moderne pour une boutique en ligne.">Page d'accueil d'une boutique en ligne</button>
+                        <button type="button" class="starter-chip" data-starter="Crée un portfolio minimaliste avec une section projets et un formulaire de contact.">Portfolio minimaliste avec contact</button>
+                        <button type="button" class="starter-chip" data-starter="Crée une landing page pour une application mobile, avec tarifs et FAQ.">Landing page pour une application</button>
+                        <button type="button" class="starter-chip" data-templates>Voir tous les modèles →</button>
+                    </div>
                 </div>
             </div>
 
@@ -204,6 +305,7 @@
                     </button>
                 </div>
                 <form id="chat-form" class="relative bg-zinc-100 dark:bg-zinc-900 transition-colors flex flex-col gap-1 p-2">
+                    <div id="attachments" class="hidden flex-wrap gap-2 px-1 pt-1"></div>
                     <textarea
                         id="chat-input"
                         rows="1"
@@ -212,6 +314,12 @@
                     ></textarea>
 
                     <div class="flex items-center justify-between gap-1.5">
+                      <div class="flex items-center gap-0.5 min-w-0">
+                        <!-- Joindre une image -->
+                        <button type="button" id="attach-btn" title="Joindre une image (ou coller / glisser)" aria-label="Joindre une image" class="shrink-0 inline-flex items-center justify-center p-1.5 rounded-[3px] text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+                            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                        </button>
+                        <input id="attach-input" type="file" accept="image/*" multiple class="hidden">
                         <!-- Sélecteur de modèles -->
                         <div class="relative shrink-0">
                             <button type="button" id="model-picker-btn" title="Choisir le modèle" class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-[3px] text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors">
@@ -221,6 +329,7 @@
                             </button>
                             <div id="model-picker-menu" class="hidden absolute bottom-full left-0 mb-2 w-72 max-h-80 overflow-y-auto rounded-[6px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl p-1.5 z-50"></div>
                         </div>
+                      </div>
 
                         <!-- Bouton d'envoi -->
                         <button type="submit" id="send-btn" class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-[3px] bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-40">
@@ -230,6 +339,7 @@
                         </button>
                     </div>
                 </form>
+                <p class="mt-1.5 text-center text-[10.5px] text-zinc-400 dark:text-zinc-500 select-none">Entrée pour envoyer · Maj + Entrée pour une nouvelle ligne</p>
             </div>
         </aside>
 
@@ -255,12 +365,25 @@
                         Code
                     </button>
                     <button id="tab-console" onclick="switchMode('console')" class="px-3.5 py-1.5 rounded-[2px] text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100">
-                        Console
+                        Console<span id="console-badge" class="hidden ml-1.5 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] leading-4 text-center align-middle"></span>
                     </button>
                 </div>
 
                 <!-- Contrôles de droite : Viewport & Copier -->
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 min-w-0 overflow-x-auto [&>*]:shrink-0">
+                    <!-- Annuler / Rétablir / Versions -->
+                    <div class="inline-flex items-center p-1 rounded-[3px] bg-zinc-200/60 dark:bg-zinc-900">
+                        <button id="undo-btn" type="button" disabled title="Annuler (Ctrl+Z)" aria-label="Annuler" class="p-1.5 rounded-[2px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
+                            <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+                        </button>
+                        <button id="redo-btn" type="button" disabled title="Rétablir (Ctrl+Y)" aria-label="Rétablir" class="p-1.5 rounded-[2px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
+                            <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+                        </button>
+                        <button id="versions-btn" type="button" title="Historique des versions" aria-label="Historique des versions" class="p-1.5 rounded-[2px] text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-all">
+                            <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                        </button>
+                    </div>
+
                     <button id="mobile-goto-chat-btn" title="Retour au chat" onclick="setMobileTab('chat')" class="md:hidden inline-flex items-center justify-center p-2 rounded-[3px] text-zinc-700 dark:text-zinc-200 bg-zinc-200/60 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors">
                         <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M19 12H5" /><path d="m12 19-7-7 7-7" />
@@ -338,7 +461,10 @@
             <div id="console-view" class="hidden flex-1 overflow-auto bg-[#0d1117] text-zinc-300 p-4 font-mono text-xs">
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-zinc-500">Console de l’aperçu</span>
-                    <button id="clear-console-btn" class="text-[11px] text-zinc-500 hover:text-zinc-300 transition-colors">Effacer</button>
+                    <div class="flex items-center gap-3">
+                        <button id="fix-console-btn" type="button" class="hidden text-[11px] px-2 py-1 rounded-[3px] bg-zinc-100 text-zinc-900 hover:bg-white transition-colors">Corriger avec l’IA</button>
+                        <button id="clear-console-btn" class="text-[11px] text-zinc-500 hover:text-zinc-300 transition-colors">Effacer</button>
+                    </div>
                 </div>
                 <div id="console-logs" class="space-y-1"></div>
             </div>
@@ -479,7 +605,7 @@
             clearTimeout(codeEditTimer);
             codeEditTimer = setTimeout(() => {
                 try {
-                    updateCanvasWithCode(e.target.value, true);
+                    updateCanvasWithCode(e.target.value, true, 'Édition manuelle');
                 } catch (err) {
                     showToast(err.message || 'Code HTML invalide');
                 }
@@ -517,27 +643,79 @@
         // Basculer la taille du viewport (Desktop / Mobile)
         let currentViewport = 'desktop';
 
+        // Tailles réelles simulées : le site est rendu à sa vraie largeur
+        // (1280 px bureau, 390 × 844 mobile) puis réduit pour tenir dans le panneau.
+        const VIEWPORT_SIZES = { desktop: { w: 1280 }, mobile: { w: 390, h: 844 } };
+
+        let animateViewportChange = false;
+
         function applyViewport() {
             const frame = document.getElementById('preview-frame');
-            if (!frame) return;
-            if (currentViewport === 'mobile') {
-                frame.style.width = '390px';
-                frame.style.maxWidth = '390px';
-                frame.style.height = '80%';
-                frame.style.margin = '24px auto';
-                frame.classList.add('viewport-mobile');
-            } else {
+            const holder = document.getElementById('preview-view');
+            const iframe = document.getElementById('live-iframe');
+            if (!frame || !holder || !iframe) return;
+
+            const hs = getComputedStyle(holder);
+            const availW = holder.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight);
+            const availH = holder.clientHeight - parseFloat(hs.paddingTop) - parseFloat(hs.paddingBottom);
+            if (availW <= 0 || availH <= 0) return; // onglet masqué : recalculé à l'affichage
+
+            const isPhoneScreen = window.innerWidth < 768;
+            const mobile = currentViewport === 'mobile' && !isPhoneScreen;
+            frame.classList.toggle('viewport-mobile', mobile);
+            const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+            frame.style.transition = animateViewportChange ? `width 0.4s ${ease}, max-width 0.4s ${ease}, height 0.4s ${ease}` : 'none';
+            iframe.style.transition = animateViewportChange ? `transform 0.4s ${ease}, width 0.4s ${ease}, height 0.4s ${ease}` : 'none';
+            const bw = parseFloat(getComputedStyle(frame).borderLeftWidth) || 0;
+
+            const fill = () => {
                 frame.style.width = '100%';
                 frame.style.maxWidth = '100%';
                 frame.style.height = '100%';
                 frame.style.margin = '0';
-                frame.classList.remove('viewport-mobile');
+                iframe.style.width = '';
+                iframe.style.height = '';
+                iframe.style.transform = '';
+                iframe.style.transformOrigin = '';
+            };
+            const scaled = (vw, vh, scale, frameW, frameH, margin) => {
+                frame.style.width = frameW + 'px';
+                frame.style.maxWidth = frameW + 'px';
+                frame.style.height = frameH + 'px';
+                frame.style.margin = margin;
+                iframe.style.width = vw + 'px';
+                iframe.style.height = vh + 'px';
+                iframe.style.transform = scale < 1 ? 'scale(' + scale + ')' : '';
+                iframe.style.transformOrigin = '0 0';
+            };
+
+            if (mobile) {
+                const { w, h } = VIEWPORT_SIZES.mobile;
+                const scale = Math.min(1, (availW - 2 * bw) / w, (availH - 2 * bw) / h);
+                scaled(w, h, scale, Math.round(w * scale) + 2 * bw, Math.round(h * scale) + 2 * bw, '0 auto');
+            } else if (!isPhoneScreen && availW < VIEWPORT_SIZES.desktop.w) {
+                const w = VIEWPORT_SIZES.desktop.w;
+                const scale = (availW - 2 * bw) / w;
+                scaled(w, Math.ceil((availH - 2 * bw) / scale), scale, availW, availH, '0');
+            } else {
+                fill();
             }
+        }
+
+        window.addEventListener('resize', applyViewport);
+        if ('ResizeObserver' in window) {
+            let viewportRaf = 0;
+            new ResizeObserver(() => {
+                cancelAnimationFrame(viewportRaf);
+                viewportRaf = requestAnimationFrame(applyViewport);
+            }).observe(document.getElementById('preview-view'));
         }
 
         function setViewport(size) {
             currentViewport = size;
+            animateViewportChange = true;
             applyViewport();
+            setTimeout(() => { animateViewportChange = false; }, 450);
             const btnDesktop = document.getElementById('vp-desktop');
             const btnMobile = document.getElementById('vp-mobile');
 
@@ -1413,7 +1591,31 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                 const color = entry.level === 'error' ? 'text-red-400' : entry.level === 'warn' ? 'text-amber-400' : entry.level === 'info' ? 'text-sky-400' : 'text-zinc-300';
                 return `<div class="${color} whitespace-pre-wrap break-words"><span class="text-zinc-600">[${entry.level}]</span> ${escapeHTML(entry.args.join(' '))}</div>`;
             }).join('') : '<div class="text-zinc-600">Aucun log pour le moment.</div>';
+            updateConsoleErrorUi();
         }
+
+        function getConsoleErrors() {
+            return previewLogs.filter(l => l.level === 'error').map(l => l.args.join(' '));
+        }
+
+        function updateConsoleErrorUi() {
+            const count = getConsoleErrors().length;
+            const badge = document.getElementById('console-badge');
+            const fixBtn = document.getElementById('fix-console-btn');
+            if (badge) { badge.textContent = count > 9 ? '9+' : String(count); badge.classList.toggle('hidden', count === 0); }
+            if (fixBtn) fixBtn.classList.toggle('hidden', count === 0);
+        }
+
+        function fixConsoleErrorsWithAI() {
+            const errors = [...new Set(getConsoleErrors())].slice(0, 8).map(e => e.slice(0, 400));
+            if (!errors.length) { showToast('Aucune erreur à corriger'); return; }
+            if (isGenerating) { showToast('Une génération est déjà en cours'); return; }
+            chatInput.value = `Corrige ces erreurs affichées dans la console de l’aperçu, sans changer le reste du design :\n\n${errors.map(e => '- ' + e).join('\n')}`;
+            chatInput.dispatchEvent(new Event('input', { bubbles: true }));
+            if (isMobileLayout()) setMobileTab('chat');
+            chatForm.requestSubmit();
+        }
+        document.getElementById('fix-console-btn').addEventListener('click', fixConsoleErrorsWithAI);
 
         // Collecte les erreurs JavaScript de l'iframe après mise à jour de l'aperçu
         async function collectIframeJsErrors() {
@@ -1476,13 +1678,224 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
         });
 
         liveIframe.addEventListener('load', () => {
+            liveIframe.classList.remove('iframe-fade');
+            void liveIframe.offsetWidth;
+            liveIframe.classList.add('iframe-fade');
             if (isSelectingPreviewElement) {
                 liveIframe.contentWindow?.postMessage({ __blaze_selection_mode: true, active: true }, '*');
             }
         });
 
-        function updateCanvasWithCode(code, persist = true) {
+        // ===== Fenêtre modale générique =====
+        function openOverlayModal(id, title) {
+            document.getElementById(id)?.remove();
+            const overlay = document.createElement('div');
+            overlay.id = id;
+            overlay.className = 'fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 backdrop-blur-[2px] p-4';
+            overlay.style.animation = 'fadeIn 0.2s ease-out both';
+            overlay.innerHTML = `
+                <div role="dialog" aria-label="${escapeHTML(title)}" class="w-full max-w-xl max-h-[85vh] flex flex-col rounded-[6px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden" style="animation: popIn 0.25s var(--ease-out) both">
+                    <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
+                        <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">${escapeHTML(title)}</h3>
+                        <button type="button" data-close aria-label="Fermer" class="p-1.5 rounded-[3px] text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+                            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                        </button>
+                    </div>
+                    <div class="modal-body overflow-y-auto p-2"></div>
+                </div>`;
+            const onKey = (e) => { if (e.key === 'Escape') close(); };
+            const close = () => { overlay.remove(); document.removeEventListener('keydown', onKey); };
+            document.addEventListener('keydown', onKey);
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay || e.target.closest('[data-close]')) close();
+            });
+            document.body.appendChild(overlay);
+            return { body: overlay.querySelector('.modal-body'), close };
+        }
+
+        // ===== Historique des versions (annuler / rétablir) =====
+        const VERSIONS_KEY = 'blaze_versions_v1';
+        const MAX_VERSIONS = 30;
+        let versions = [];       // [{ code, time, label }]
+        let versionIndex = -1;
+        let versionsSaveTimer = null;
+
+        async function idbPutKey(key, value) {
+            try {
+                const db = await openDB();
+                return await new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    tx.objectStore(IDB_STORE).put(value, key);
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (_) {}
+        }
+
+        async function idbGetKey(key) {
+            try {
+                const db = await openDB();
+                return await new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const req = tx.objectStore(IDB_STORE).get(key);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error);
+                });
+            } catch (_) { return null; }
+        }
+
+        function scheduleVersionsSave() {
+            clearTimeout(versionsSaveTimer);
+            versionsSaveTimer = setTimeout(() => idbPutKey(VERSIONS_KEY, { versions, index: versionIndex }), 800);
+        }
+
+        function updateHistoryButtons() {
+            const undoBtn = document.getElementById('undo-btn');
+            const redoBtn = document.getElementById('redo-btn');
+            if (!undoBtn || !redoBtn) return;
+            undoBtn.disabled = versionIndex <= 0;
+            redoBtn.disabled = versionIndex < 0 || versionIndex >= versions.length - 1;
+        }
+
+        function recordVersion(code, label, previousCode) {
+            const now = Date.now();
+            if (versions.length === 0 && previousCode && previousCode !== code) {
+                versions = [{ code: previousCode, time: now, label: 'Version initiale' }];
+                versionIndex = 0;
+            }
+            const last = versions[versionIndex];
+            if (last && last.code === code) return;
+            versions = versions.slice(0, versionIndex + 1);
+            if (last && label === 'Édition manuelle' && last.label === 'Édition manuelle' && now - last.time < 30000 && versions.length > 1) {
+                versions[versionIndex] = { code, time: now, label }; // fusionne les frappes rapprochées
+            } else {
+                versions.push({ code, time: now, label });
+                if (versions.length > MAX_VERSIONS) versions.shift();
+                versionIndex = versions.length - 1;
+            }
+            updateHistoryButtons();
+            scheduleVersionsSave();
+        }
+
+        async function initVersions(currentCode) {
+            const saved = await idbGetKey(VERSIONS_KEY);
+            if (versions.length === 0) {
+                if (saved && Array.isArray(saved.versions) && saved.versions.length && Number.isInteger(saved.index)) {
+                    versions = saved.versions.slice(-MAX_VERSIONS);
+                    versionIndex = Math.min(Math.max(saved.index - (saved.versions.length - versions.length), 0), versions.length - 1);
+                    if (versions[versionIndex].code !== currentCode) recordVersion(currentCode, 'Reprise de la session');
+                } else {
+                    versions = [{ code: currentCode, time: Date.now(), label: 'Version initiale' }];
+                    versionIndex = 0;
+                }
+            }
+            updateHistoryButtons();
+        }
+
+        function goToVersion(index) {
+            if (index < 0 || index >= versions.length) return;
+            if (isGenerating) { showToast('Attends la fin de la génération.'); return; }
+            versionIndex = index;
+            updateCanvasWithCode(versions[index].code, true, '__history');
+            updateHistoryButtons();
+            scheduleVersionsSave();
+        }
+
+        function undoVersion() {
+            if (versionIndex > 0) { goToVersion(versionIndex - 1); showToast('Modification annulée'); }
+        }
+        function redoVersion() {
+            if (versionIndex < versions.length - 1) { goToVersion(versionIndex + 1); showToast('Modification rétablie'); }
+        }
+
+        function relativeTime(ts) {
+            const sec = Math.max(0, Math.round((Date.now() - ts) / 1000));
+            if (sec < 45) return 'à l’instant';
+            if (sec < 3600) return `il y a ${Math.round(sec / 60)} min`;
+            if (sec < 86400) return `il y a ${Math.round(sec / 3600)} h`;
+            return new Date(ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+        }
+
+        function openVersionsModal() {
+            const { body, close } = openOverlayModal('versions-modal', 'Historique des versions');
+            if (!versions.length) {
+                body.innerHTML = '<p class="p-4 text-xs text-zinc-500 dark:text-zinc-400">Aucune version pour le moment. Elles apparaissent à chaque modification.</p>';
+                return;
+            }
+            body.innerHTML = '';
+            for (let i = versions.length - 1; i >= 0; i--) {
+                const v = versions[i];
+                const isCurrent = i === versionIndex;
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-3 px-3 py-2.5 rounded-[4px] hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors';
+                row.innerHTML = `
+                    <div class="min-w-0">
+                        <div class="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate">${escapeHTML(v.label)}${isCurrent ? ' <span class="ml-1 text-[10px] font-normal text-zinc-500 dark:text-zinc-400">· actuelle</span>' : ''}</div>
+                        <div class="text-[11px] text-zinc-500 dark:text-zinc-400">${relativeTime(v.time)} · ${Math.max(1, Math.round(v.code.length / 1024))} Ko</div>
+                    </div>
+                    ${isCurrent ? '' : '<button type="button" class="shrink-0 text-[11px] px-2.5 py-1 rounded-[3px] bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-85 transition-opacity">Restaurer</button>'}`;
+                row.querySelector('button')?.addEventListener('click', () => {
+                    goToVersion(i);
+                    close();
+                    showToast(`Version « ${v.label} » restaurée`);
+                });
+                body.appendChild(row);
+            }
+        }
+
+        document.getElementById('undo-btn').addEventListener('click', undoVersion);
+        document.getElementById('redo-btn').addEventListener('click', redoVersion);
+        document.getElementById('versions-btn').addEventListener('click', openVersionsModal);
+        document.addEventListener('keydown', (e) => {
+            if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+            const t = e.target;
+            if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+            const k = e.key.toLowerCase();
+            if (k === 'z' && !e.shiftKey) { e.preventDefault(); undoVersion(); }
+            else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redoVersion(); }
+        });
+
+        // ===== Modèles de départ =====
+        const STYLE_NOTE = ' Style minimaliste et moderne, responsive (mobile d’abord), un seul fichier HTML.';
+        const TEMPLATES = [
+            { name: 'Portfolio développeur', desc: 'Présentation, projets, compétences, contact', prompt: 'Crée un portfolio de développeur : en-tête avec nom et titre, section « À propos », grille de projets avec image, description et liens, compétences, et un formulaire de contact.' + STYLE_NOTE },
+            { name: 'Boutique en ligne', desc: 'Catalogue, panier, commande WhatsApp', prompt: 'Crée une boutique en ligne : catalogue de produits avec filtres par catégorie, fiche produit, panier fonctionnel (ajout, quantité, total en FCFA) et un bouton pour envoyer la commande par WhatsApp.' + STYLE_NOTE },
+            { name: 'Landing page d’application', desc: 'Accroche, fonctionnalités, tarifs, FAQ', prompt: 'Crée une landing page pour une application mobile : accroche forte avec boutons de téléchargement, fonctionnalités, captures, tarifs, témoignages et FAQ déroulante.' + STYLE_NOTE },
+            { name: 'Commande WhatsApp', desc: 'Petit commerce : menu et commande en un clic', prompt: 'Crée une page de commande pour un petit commerce : liste de produits avec prix en FCFA et quantités, récapitulatif, et un bouton qui ouvre WhatsApp avec le message de commande déjà rédigé.' + STYLE_NOTE },
+            { name: 'Restaurant', desc: 'Menu, horaires, réservation', prompt: 'Crée le site d’un restaurant : présentation, menu par catégories avec prix, horaires, adresse, galerie et formulaire de réservation.' + STYLE_NOTE },
+            { name: 'CV en ligne', desc: 'Expériences, formation, compétences', prompt: 'Crée un CV en ligne : photo et résumé, expériences, formation, compétences avec niveaux, langues, et un bouton pour imprimer en PDF.' + STYLE_NOTE },
+            { name: 'Blog', desc: 'Liste d’articles et page de lecture', prompt: 'Crée un blog : page d’accueil avec articles à la une et liste récente, catégories, page de lecture d’un article avec temps de lecture, et une inscription à la newsletter.' + STYLE_NOTE },
+            { name: 'Site d’entreprise', desc: 'Services, équipe, références, contact', prompt: 'Crée le site vitrine d’une entreprise de services : accroche, services, chiffres clés, équipe, références clients, et section contact avec carte et formulaire.' + STYLE_NOTE },
+            { name: 'Tableau de bord', desc: 'Statistiques, graphiques, tableau', prompt: 'Crée un tableau de bord d’administration : barre latérale, cartes de statistiques, graphiques (lignes et barres) dessinés en SVG ou canvas, et un tableau de données avec recherche et tri.' + STYLE_NOTE },
+            { name: 'Page de liens', desc: 'Profil et liens, pour les réseaux sociaux', prompt: 'Crée une page de liens pour les réseaux sociaux : photo, nom, courte bio, liste de boutons de liens et icônes des réseaux.' + STYLE_NOTE },
+            { name: 'Invitation d’événement', desc: 'Mariage, baptême, anniversaire', prompt: 'Crée une page d’invitation pour un événement : titre, date, lieu, compte à rebours, programme, et un formulaire de confirmation de présence.' + STYLE_NOTE },
+            { name: 'École ou association', desc: 'Présentation, actualités, inscription', prompt: 'Crée le site d’une école ou d’une association : présentation, actualités, activités, galerie, informations pratiques et formulaire d’inscription ou d’adhésion.' + STYLE_NOTE }
+        ];
+
+        function openTemplatesModal() {
+            const { body, close } = openOverlayModal('templates-modal', 'Modèles de départ');
+            body.className = 'modal-body overflow-y-auto p-3 grid grid-cols-1 sm:grid-cols-2 gap-2';
+            for (const tpl of TEMPLATES) {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'text-left p-3 rounded-[4px] border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors';
+                card.innerHTML = `<div class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">${escapeHTML(tpl.name)}</div><div class="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">${escapeHTML(tpl.desc)}</div>`;
+                card.addEventListener('click', () => {
+                    chatInput.value = tpl.prompt;
+                    chatInput.dispatchEvent(new Event('input', { bubbles: true }));
+                    close();
+                    if (isMobileLayout()) setMobileTab('chat');
+                    chatInput.focus();
+                    showToast('Modèle chargé : modifie-le si besoin puis envoie');
+                });
+                body.appendChild(card);
+            }
+        }
+
+        function updateCanvasWithCode(code, persist = true, source = 'Modification IA') {
+            const previousCode = rawCode;
             rawCode = normalizeHTMLDocument(code);
+            if (persist && source !== '__history') recordVersion(rawCode, source, previousCode);
             const editor = document.getElementById('code-editor');
             if (editor && document.activeElement !== editor) {
                 editor.value = rawCode;
@@ -1522,8 +1935,10 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             try {
                 const saved = await idbGetProject();
                 updateCanvasWithCode(saved || rawCode, false);
+                initVersions(rawCode);
             } catch (error) {
                 updateCanvasWithCode(rawCode, false);
+                initVersions(rawCode);
                 showToast('Projet local illisible : le modèle de départ a été chargé.');
             }
         }
@@ -1546,7 +1961,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             if (!file) return;
             try {
                 if (file.size > 2_000_000) throw new Error('Le fichier dépasse la limite de 2 Mo.');
-                updateCanvasWithCode(await file.text());
+                updateCanvasWithCode(await file.text(), true, 'Import d’un fichier');
                 showToast('Fichier HTML chargé dans l’aperçu');
             } catch (error) {
                 showToast(error.message || 'Impossible de charger ce fichier HTML.');
@@ -1559,6 +1974,95 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
         const chatInput = document.getElementById('chat-input');
         const chatMessages = document.getElementById('chat-messages');
         const sendBtn = document.getElementById('send-btn');
+
+        // ===== Images jointes =====
+        const MAX_IMAGES = 3;
+        const DEFAULT_IMAGE_PROMPT = 'Reproduis ce design en HTML/CSS responsive en restant le plus fidèle possible à l’image.';
+        let pendingImages = [];
+        const attachBtn = document.getElementById('attach-btn');
+        const attachInput = document.getElementById('attach-input');
+        const attachmentsEl = document.getElementById('attachments');
+
+        function modelHasVision(model) {
+            return /gpt-4o|gpt-4\.1|gpt-5|\bo4|gemini|claude|llama-?4|llama-3\.2.*(11b|90b|vision)|pixtral|qwen.*vl|-vl|vision|llava|maverick|scout|grok-(4|2-vision)|mistral-(medium|small)-(3|latest)/i.test(model || '');
+        }
+
+        function messageText(m) {
+            if (!m) return '';
+            if (typeof m.content === 'string') return m.content;
+            if (Array.isArray(m.content)) return m.content.filter(p => p.type === 'text').map(p => p.text).join('\n');
+            return '';
+        }
+
+        function loadImageFile(file) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image illisible')); };
+                img.src = url;
+            });
+        }
+
+        async function prepareImage(file) {
+            if (!file.type.startsWith('image/')) throw new Error('Seules les images sont acceptées.');
+            const img = await loadImageFile(file);
+            const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL('image/jpeg', 0.82);
+        }
+
+        function renderAttachments() {
+            attachmentsEl.innerHTML = '';
+            pendingImages.forEach((url, i) => {
+                const thumb = document.createElement('div');
+                thumb.className = 'attach-thumb';
+                thumb.innerHTML = `<img src="${url}" alt="Image jointe ${i + 1}"><button type="button" aria-label="Retirer l’image">×</button>`;
+                thumb.querySelector('button').addEventListener('click', () => {
+                    pendingImages.splice(i, 1);
+                    renderAttachments();
+                });
+                attachmentsEl.appendChild(thumb);
+            });
+            attachmentsEl.classList.toggle('hidden', pendingImages.length === 0);
+            attachmentsEl.classList.toggle('flex', pendingImages.length > 0);
+        }
+
+        async function addImageFiles(files) {
+            const list = Array.from(files || []).filter(f => f.type.startsWith('image/'));
+            if (!list.length) return;
+            const room = MAX_IMAGES - pendingImages.length;
+            if (room <= 0) { showToast(`Maximum ${MAX_IMAGES} images par message.`); return; }
+            if (list.length > room) showToast(`Maximum ${MAX_IMAGES} images par message.`);
+            for (const file of list.slice(0, room)) {
+                try { pendingImages.push(await prepareImage(file)); }
+                catch (err) { showToast(err.message || 'Image impossible à charger.'); }
+            }
+            renderAttachments();
+            if (!modelHasVision(getApiConfig().model)) {
+                showToast('Ce modèle ne gère peut-être pas les images : choisis un modèle avec vision.');
+            }
+        }
+
+        attachBtn.addEventListener('click', () => attachInput.click());
+        attachInput.addEventListener('change', async () => { await addImageFiles(attachInput.files); attachInput.value = ''; });
+        chatInput.addEventListener('paste', (e) => {
+            const files = Array.from(e.clipboardData?.files || []).filter(f => f.type.startsWith('image/'));
+            if (files.length) { e.preventDefault(); addImageFiles(files); }
+        });
+        chatForm.addEventListener('dragover', (e) => { e.preventDefault(); chatForm.classList.add('drag-over'); });
+        chatForm.addEventListener('dragleave', () => chatForm.classList.remove('drag-over'));
+        chatForm.addEventListener('drop', (e) => {
+            e.preventDefault();
+            chatForm.classList.remove('drag-over');
+            addImageFiles(e.dataTransfer?.files);
+        });
 
         chatInput.addEventListener('input', () => {
             chatInput.style.height = 'auto';
@@ -1700,12 +2204,15 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             return `<svg class="${className}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LUCIDE_PATHS[name] || ''}</svg>`;
         }
 
-        function appendUserMessage(text) {
+        function appendUserMessage(text, images = []) {
+            const imagesHtml = images.length
+                ? `<div class="flex flex-wrap gap-2">${images.map(u => `<img src="${u}" alt="Image jointe" class="rounded-[3px] max-h-40 object-cover">`).join('')}</div>`
+                : '';
             const userMsg = document.createElement('div');
             userMsg.className = 'flex justify-end animate-fade-in-up min-w-0';
             userMsg.innerHTML = `
                 <div class="rounded-[4px] bg-zinc-100 dark:bg-zinc-900 px-4 py-3 text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed space-y-2" style="max-width:85%;min-width:0;width:fit-content;overflow-wrap:anywhere;">
-                    ${renderMarkdown(text)}
+                    ${imagesHtml}${renderMarkdown(text)}
                 </div>
             `;
             chatMessages.appendChild(userMsg);
@@ -2004,6 +2511,9 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             }
             const lastUserIndex = history.map(m => m.role).lastIndexOf('user');
             return history.map((m, index) => {
+                if (m.role === 'user' && Array.isArray(m.content) && index !== lastUserIndex) {
+                    return { ...m, content: messageText(m) + '\n[Image jointe omise]' };
+                }
                 if (m.role === 'assistant' && Array.isArray(m.tool_calls)) {
                     const tool_calls = m.tool_calls.map((tc) => {
                         const name = tc.function?.name;
@@ -2211,11 +2721,14 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
         chatForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (isGenerating) return;
-            const text = chatInput.value.trim();
+            const images = pendingImages.slice();
+            const text = chatInput.value.trim() || (images.length ? DEFAULT_IMAGE_PROMPT : '');
             if (!text) return;
 
-            appendUserMessage(text);
+            appendUserMessage(text, images);
             chatInput.value = '';
+            pendingImages = [];
+            renderAttachments();
 
             const config = getApiConfig();
             const { apiKey, name } = config;
@@ -2233,7 +2746,10 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             isGenerating = true;
             const mySession = session;
             sendBtn.disabled = true;
-            conversationHistory.push({ role: 'user', content: text });
+            conversationHistory.push({
+                role: 'user',
+                content: images.length ? [{ type: 'text', text }, ...images.map(url => ({ type: 'image_url', image_url: { url } }))] : text
+            });
 
             const MAX_TOURS = 50;
             const MAX_FIX_ATTEMPTS = 3;
@@ -2382,7 +2898,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
         function serializeConversationMessage(message) {
             const serialized = {
                 role: message.role,
-                content: typeof message.content === 'string' ? message.content : '',
+                content: typeof message.content === 'string' ? message.content : (Array.isArray(message.content) ? messageText(message) + '\n[Image jointe]' : ''),
                 tool_call_id: message.tool_call_id,
                 tool_calls: message.tool_calls
             };
@@ -2402,7 +2918,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             const entry = {
                 id: currentConversationId,
                 date: new Date().toISOString(),
-                title: idx >= 0 ? history[idx].title : (firstUser?.content || 'Conversation').slice(0, 60),
+                title: idx >= 0 ? history[idx].title : (messageText(firstUser) || 'Conversation').slice(0, 60),
                 code: rawCode,
                 messages: compactHistoryForApi(conversationHistory)
                     .filter(m => m.role !== 'system' && !isInternalMessage(m))
@@ -2525,7 +3041,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             panel.innerHTML = `
                 <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-200 dark:border-zinc-800">
                     <div class="flex min-w-0 items-center gap-2">
-                        <img src="helium-logo.png?v=2" alt="" aria-hidden="true" class="helium-logo-image w-[49px] h-[49px] shrink-0 object-contain">
+                        <img src="helium-logo.png?v=3" alt="" aria-hidden="true" class="helium-logo-image w-[49px] h-[49px] shrink-0 object-contain">
                         <h3 class="font-brand text-base font-bold text-zinc-900 dark:text-zinc-100">Helium</h3>
                     </div>
                     <div class="flex items-center gap-1">
@@ -2666,7 +3182,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             const archiveEntries = [
                 {
                     id: currentConversationId,
-                    title: currentHistoryEntry?.title || (firstUserMessage?.content || 'Projet actuel').slice(0, 60),
+                    title: currentHistoryEntry?.title || (messageText(firstUserMessage) || 'Projet actuel').slice(0, 60),
                     date: currentHistoryEntry?.date || new Date().toISOString(),
                     code: rawCode,
                     isCurrent: true
@@ -2757,22 +3273,36 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             sendBtn.disabled = false;
             removeLoadingIndicator();
             rawCode = DEFAULT_PROJECT_HTML;
-            updateCanvasWithCode(rawCode, true);
+            updateCanvasWithCode(rawCode, true, 'Nouveau projet');
             conversationHistory = [{ role: 'system', content: SYSTEM_PROMPT }];
             try { localStorage.removeItem(CURRENT_CONV_KEY); } catch (_) {}
             chatMessages.innerHTML = `
                 <div class="h-full flex flex-col items-center justify-center text-center px-6 animate-fade-in-up">
                     <div class="w-[49px] h-[49px] flex items-center justify-center mb-3">
-                        <img src="helium-logo.png?v=2" alt="" aria-hidden="true" class="helium-logo-image w-[49px] h-[49px] object-contain">
+                        <img src="helium-logo.png?v=3" alt="" aria-hidden="true" class="helium-logo-image w-[49px] h-[49px] object-contain">
                     </div>
                     <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-1">Nouveau projet</h3>
                     <p class="text-xs text-zinc-500 dark:text-zinc-400 max-w-[240px]">Décris le site ou la modification à apporter à ton fichier index.html.</p>
+                    <div class="mt-5 w-full max-w-[280px] space-y-2">
+                        <button type="button" class="starter-chip" data-starter="Crée une page d'accueil moderne pour une boutique en ligne.">Page d'accueil d'une boutique en ligne</button>
+                        <button type="button" class="starter-chip" data-starter="Crée un portfolio minimaliste avec une section projets et un formulaire de contact.">Portfolio minimaliste avec contact</button>
+                        <button type="button" class="starter-chip" data-starter="Crée une landing page pour une application mobile, avec tarifs et FAQ.">Landing page pour une application</button>
+                        <button type="button" class="starter-chip" data-templates>Voir tous les modèles →</button>
+                    </div>
                 </div>
             `;
             if (showNotice) showToast('Nouveau index.html créé');
         }
 
         document.getElementById('new-chat-btn').addEventListener('click', () => startNewConversation());
+        chatMessages.addEventListener('click', (e) => {
+            if (e.target.closest('[data-templates]')) { openTemplatesModal(); return; }
+            const chip = e.target.closest('[data-starter]');
+            if (!chip) return;
+            chatInput.value = chip.dataset.starter;
+            chatInput.dispatchEvent(new Event('input', { bubbles: true }));
+            chatInput.focus();
+        });
 
         // ===== Layout mobile (style Claude : onglets en bas, une vue à la fois) =====
         let mobileTab = 'chat';
