@@ -108,6 +108,11 @@
             <!-- En-tête minimaliste du chat -->
             <header class="h-14 px-4 sm:px-5 bg-zinc-50/80 dark:bg-zinc-900/50 flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2.5">
+                    <button id="copy-chat-btn" title="Historique des discussions" class="inline-flex items-center justify-center p-2 rounded-[3px] text-zinc-700 dark:text-zinc-300 bg-zinc-200/60 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
+                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                        </svg>
+                    </button>
                     <!-- Logo minimaliste -->
                     <div class="w-7 h-7 flex items-center justify-center">
                         <svg class="w-4 h-4 text-zinc-900 dark:text-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -150,16 +155,6 @@
                             <path d="M5 12h14" /><path d="M12 5v14" />
                         </svg>
                     </button>
-                    <button id="copy-chat-btn" title="Discussion et historique" class="inline-flex items-center justify-center p-2 rounded-[3px] text-zinc-700 dark:text-zinc-300 bg-zinc-200/60 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
-                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                        </svg>
-                    </button>
-                    <button id="mobile-goto-preview-btn" title="Aperçu" onclick="setMobileTab('preview')" class="md:hidden inline-flex items-center justify-center p-2 rounded-[3px] text-zinc-700 dark:text-zinc-300 bg-zinc-200/60 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
-                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect width="20" height="14" x="2" y="3" rx="2" /><path d="M8 21h8" /><path d="M12 17v4" />
-                        </svg>
-                    </button>
                 </div>
             </header>
 
@@ -183,8 +178,13 @@
                         id="chat-input"
                         rows="2"
                         placeholder="Décrivez le site à créer ou la modification à apporter à index.html..."
-                        class="w-full bg-transparent px-4 pt-3.5 pb-11 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 resize-none focus:outline-none leading-relaxed"
+                        class="w-full bg-transparent pl-4 pr-10 pt-3.5 pb-11 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 resize-none focus:outline-none leading-relaxed"
                     ></textarea>
+                    <button id="mobile-goto-preview-btn" type="button" title="Aperçu" onclick="setMobileTab('preview')" class="md:hidden absolute top-2 right-2 inline-flex items-center justify-center p-1.5 rounded-[3px] text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-300/40 dark:hover:bg-zinc-700/60 transition-colors">
+                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="20" height="14" x="2" y="3" rx="2" /><path d="M8 21h8" /><path d="M12 17v4" />
+                        </svg>
+                    </button>
                     
                     <div class="absolute bottom-2.5 left-3 right-2.5 flex items-center justify-between">
                         <!-- Icônes subtiles à gauche -->
@@ -499,43 +499,6 @@
             document.body.removeChild(textarea);
         }
 
-        // Copie de la discussion complète pour la partager
-        function copyConversation() {
-            const lines = [];
-            for (const msg of conversationHistory) {
-                if (msg.role === 'system') continue;
-                if (msg.role === 'user') {
-                    lines.push('Moi : ' + msg.content);
-                } else if (msg.role === 'assistant') {
-                    if (msg.content) lines.push('Blaze : ' + msg.content);
-                    if (Array.isArray(msg.tool_calls)) {
-                        for (const tc of msg.tool_calls) {
-                            let args = '';
-                            try { args = JSON.stringify(JSON.parse(tc.function.arguments || '{}')).slice(0, 150); }
-                            catch (_) { args = String(tc.function.arguments || '').slice(0, 150); }
-                            lines.push('  → outil ' + tc.function.name + ' ' + args);
-                        }
-                    }
-                } else if (msg.role === 'tool') {
-                    lines.push('  ← résultat : ' + String(msg.content || '').slice(0, 200));
-                }
-            }
-            const text = lines.length ? lines.join('\n\n') : 'Discussion vide';
-            const done = () => showToast('Discussion copiée !');
-            const fail = () => showToast('Copie impossible');
-            if (navigator.clipboard?.writeText) {
-                navigator.clipboard.writeText(text).then(done).catch(fail);
-            } else {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                ta.style.position = 'fixed';
-                ta.style.opacity = '0';
-                document.body.appendChild(ta);
-                ta.select();
-                try { document.execCommand('copy'); done(); } catch (_) { fail(); }
-                document.body.removeChild(ta);
-            }
-        }
         document.getElementById('copy-chat-btn').addEventListener('click', openHistoryModal);
 
         // Notification toast
@@ -2247,12 +2210,6 @@ Règles de travail:
                         <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                     </button>
                 </div>
-                <div class="p-2 border-b border-zinc-200 dark:border-zinc-800">
-                    <button id="copy-current-conv-btn" class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-[3px] text-xs font-medium text-zinc-700 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">
-                        <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                        Copier la conversation
-                    </button>
-                </div>
                 <div class="flex-1 overflow-y-auto p-2 space-y-1">
                     ${history.length ? history.map(h => `
                         <button class="history-entry w-full text-left px-3 py-2.5 rounded-[3px] hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors" data-id="${h.id}">
@@ -2266,7 +2223,6 @@ Règles de travail:
             document.body.appendChild(overlay);
             overlay.addEventListener('click', (e) => { if (e.target === overlay) closeHistoryModal(); });
             panel.querySelector('#close-history-btn').addEventListener('click', closeHistoryModal);
-            panel.querySelector('#copy-current-conv-btn').addEventListener('click', copyConversation);
             panel.querySelectorAll('.history-entry').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const entry = getConversationHistory().find(h => String(h.id) === btn.dataset.id);
