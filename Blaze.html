@@ -98,12 +98,12 @@
 <body class="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-sans antialiased h-screen w-screen overflow-hidden flex flex-col">
 
     <!-- Conteneur principal en deux colonnes -->
-    <div id="workspace" class="flex flex-col md:flex-row h-full w-full overflow-hidden">
+    <div id="workspace" class="flex flex-col md:flex-row flex-1 min-h-0 w-full overflow-hidden">
 
         <!-- ==========================================
              PANNEAU GAUCHE : CHAT IA (approx. 40%)
              ========================================== -->
-        <aside id="left-panel" class="w-full md:w-[40%] min-w-[300px] max-w-[70%] h-1/2 md:h-full flex flex-col bg-white dark:bg-zinc-950 shrink-0">
+        <aside id="left-panel" class="w-full md:w-[40%] min-w-[300px] max-w-[70%] h-full flex flex-col bg-white dark:bg-zinc-950 shrink-0">
             
             <!-- En-tête minimaliste du chat -->
             <header class="h-14 px-4 sm:px-5 bg-zinc-50/80 dark:bg-zinc-900/50 flex items-center justify-between shrink-0">
@@ -220,13 +220,13 @@
         <!-- ==========================================
              PANNEAU DROIT : CANVAS APERÇU / CODE (approx. 60%)
              ========================================== -->
-        <main id="right-panel" class="flex-1 h-1/2 md:h-full flex flex-col bg-zinc-100/70 dark:bg-zinc-900/60 overflow-hidden">
+        <main id="right-panel" class="flex-1 w-full h-full flex flex-col bg-zinc-100/70 dark:bg-zinc-900/60 overflow-hidden">
             
             <!-- Barre d'outils supérieure -->
             <header class="h-14 px-4 sm:px-5 bg-zinc-50 dark:bg-zinc-950/80 flex items-center justify-between gap-3 shrink-0">
                 
-                <!-- Sélecteur segmenté : Aperçu / Code -->
-                <div class="inline-flex items-center p-1 rounded-[3px] bg-zinc-200/60 dark:bg-zinc-900">
+                <!-- Sélecteur segmenté : Aperçu / Code / Console (desktop) -->
+                <div class="hidden md:inline-flex items-center p-1 rounded-[3px] bg-zinc-200/60 dark:bg-zinc-900">
                     <button id="tab-preview" onclick="switchMode('preview')" class="px-3.5 py-1.5 rounded-[2px] text-xs font-medium transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100">
                         Aperçu
                     </button>
@@ -384,6 +384,28 @@
             </div>
         </div>
     </div>
+
+    <!-- Navigation mobile (style Claude) : une vue plein écran à la fois -->
+    <nav id="mobile-nav" class="md:hidden shrink-0 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+        <div class="grid grid-cols-4 gap-1 px-2 py-2">
+            <button data-tab="chat" onclick="setMobileTab('chat')" class="mobile-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-[3px] text-[10px] font-medium transition-colors">
+                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Chat</span>
+            </button>
+            <button data-tab="preview" onclick="setMobileTab('preview')" class="mobile-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-[3px] text-[10px] font-medium transition-colors">
+                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                <span>Aperçu</span>
+            </button>
+            <button data-tab="code" onclick="setMobileTab('code')" class="mobile-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-[3px] text-[10px] font-medium transition-colors">
+                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 16-4-4 4-4"/><path d="m14 8 4 4-4 4"/></svg>
+                <span>Code</span>
+            </button>
+            <button data-tab="console" onclick="setMobileTab('console')" class="mobile-nav-btn flex flex-col items-center gap-1 py-1.5 rounded-[3px] text-[10px] font-medium transition-colors">
+                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg>
+                <span>Console</span>
+            </button>
+        </div>
+    </nav>
 
     <script>
         // Document HTML unique du projet courant
@@ -2246,7 +2268,49 @@ Règles de travail:
             showToast('Nouveau index.html créé');
         });
 
+        // ===== Layout mobile (style Claude : onglets en bas, une vue à la fois) =====
+        let mobileTab = 'chat';
+
+        function isMobileLayout() {
+            return window.matchMedia('(max-width: 767px)').matches;
+        }
+
+        function applyLayout() {
+            const leftPanel = document.getElementById('left-panel');
+            const rightPanel = document.getElementById('right-panel');
+            if (!leftPanel || !rightPanel) return;
+
+            if (isMobileLayout()) {
+                if (mobileTab === 'chat') {
+                    leftPanel.classList.remove('hidden');
+                    rightPanel.classList.add('hidden');
+                } else {
+                    leftPanel.classList.add('hidden');
+                    rightPanel.classList.remove('hidden');
+                    switchMode(mobileTab);
+                }
+            } else {
+                leftPanel.classList.remove('hidden');
+                rightPanel.classList.remove('hidden');
+            }
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === mobileTab;
+                btn.classList.toggle('text-zinc-900', active);
+                btn.classList.toggle('dark:text-zinc-100', active);
+                btn.classList.toggle('text-zinc-400', !active);
+                btn.classList.toggle('dark:text-zinc-500', !active);
+            });
+        }
+
+        function setMobileTab(tab) {
+            mobileTab = tab;
+            applyLayout();
+        }
+
+        window.addEventListener('resize', applyLayout);
+
         restoreProject();
+        applyLayout();
     </script>
 </body>
 </html>
