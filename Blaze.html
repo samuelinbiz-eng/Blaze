@@ -1601,9 +1601,8 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
         function finishWork(failed) {
             if (!workEl) return;
             if (workTimer) { clearInterval(workTimer); workTimer = null; }
-            const s = Math.floor((Date.now() - workStart) / 1000);
             const el = workEl.querySelector('.work-time-text');
-            if (el) el.textContent = (failed ? 'Interrompu après ' : 'Terminé en ') + Math.floor(s / 60) + 'min ' + (s % 60) + 's';
+            if (el) el.textContent = failed ? 'Réflexion interrompue' : 'Réflexion terminée';
             const chev = workEl.querySelector('.work-chevron');
             if (chev) chev.remove();
             workEl.classList.add('done');
@@ -1636,9 +1635,8 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             if (success === null) {
                 if (!workEl) return;
                 if (workTimer) { clearInterval(workTimer); workTimer = null; }
-                const s = Math.floor((Date.now() - workStart) / 1000);
                 const el = workEl.querySelector('.work-time-text');
-                if (el) el.textContent = `Réflexion : ${s}s`;
+                if (el) el.textContent = 'Réflexion interrompue';
                 const chev = workEl.querySelector('.work-chevron');
                 if (chev) chev.remove();
                 workEl = null;
@@ -1993,7 +1991,6 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                     const codeContext = `CODE ACTUEL (index.html, version à jour) :\n\`\`\`html\n${rawCode}\n\`\`\`${jsErrors.length ? `\n\nERREURS JAVASCRIPT DE L'APERÇU (à corriger) :\n${jsErrors.join('\n')}` : ''}`;
 
                     appendLoadingIndicator();
-                    updateLoadingText(`Tour ${tour + 1}/${MAX_TOURS}...`);
                     let streamingBubble = null;
                     const msg = await callChatCompletion([
                         { role: 'system', content: SYSTEM_PROMPT },
