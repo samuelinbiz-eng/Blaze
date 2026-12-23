@@ -2224,7 +2224,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             sendBtn.disabled = true;
             conversationHistory.push({ role: 'user', content: text });
 
-            const MAX_TOURS = 8;
+            const MAX_TOURS = 50;
             const MAX_FIX_ATTEMPTS = 3;
             let activeStreamingBubble = null;
             let generationOk = false;
