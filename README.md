@@ -9,6 +9,8 @@ Helium est un studio de création web assisté par IA, conçu pour travailler su
 3. Décrivez le site à créer ou la modification à apporter. Pour limiter les tokens envoyés, Helium ne renvoie pas tout le HTML à chaque échange : l’IA recherche et lit uniquement les extraits nécessaires avant d’appliquer une modification. L’aperçu est mis à jour automatiquement.
 4. Le projet est sauvegardé automatiquement dans le stockage local du navigateur. Utilisez **Ouvrir** pour reprendre un fichier HTML et **Télécharger HTML** pour exporter le projet courant sous `index.html`.
 
+Le bouton **Archives** affiche le projet courant et les fichiers HTML des conversations sauvegardées, avec un aperçu isolé pour chacun.
+
 L’agent n’a pas accès aux fichiers de votre ordinateur ni à un terminal. Il modifie uniquement le document HTML chargé dans Helium. L’aperçu est isolé dans une iframe sandboxée.
 
 ## Hébergement sur Vercel
