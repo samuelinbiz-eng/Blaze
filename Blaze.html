@@ -2552,25 +2552,43 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                     return searchableText.includes(normalizedQuery);
                 });
                 historyList.innerHTML = matches.length ? matches.map(entry => `
-                    <div class="flex items-center gap-1 rounded-[4px] hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                    <div class="history-row relative flex items-center gap-1 rounded-[4px] hover:bg-zinc-100 dark:hover:bg-zinc-800">
                         <button type="button" class="history-entry min-w-0 flex-1 text-left px-3 py-2.5 rounded-[3px]" data-action="restore" data-id="${escapeHTML(String(entry.id))}">
                             <div class="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate">${escapeHTML(String(entry.title || 'Conversation'))}</div>
                             <div class="text-[11px] text-zinc-500 dark:text-zinc-400">${new Date(entry.date).toLocaleString('fr-FR')}</div>
                         </button>
-                        <button type="button" class="p-2 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors" data-action="rename" data-id="${escapeHTML(String(entry.id))}" title="Renommer la conversation" aria-label="Renommer ${escapeHTML(String(entry.title || 'Conversation'))}">
-                            <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+                        <button type="button" class="p-2 mr-1 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors" data-action="menu" data-id="${escapeHTML(String(entry.id))}" title="Options de la conversation" aria-label="Options de ${escapeHTML(String(entry.title || 'Conversation'))}" aria-haspopup="menu" aria-expanded="false">
+                            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
                         </button>
-                        <button type="button" class="p-2 mr-1 text-zinc-500 hover:text-red-600 dark:hover:text-red-400 transition-colors" data-action="delete" data-id="${escapeHTML(String(entry.id))}" title="Supprimer la conversation" aria-label="Supprimer ${escapeHTML(String(entry.title || 'Conversation'))}">
-                            <svg class="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5"/><path d="M14 11v5"/></svg>
-                        </button>
+                        <div class="history-actions hidden absolute right-1 top-full z-10 min-w-32 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1 shadow-lg" role="menu">
+                            <button type="button" class="w-full rounded-[3px] px-3 py-2 text-left text-xs text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800" data-action="rename" data-id="${escapeHTML(String(entry.id))}" role="menuitem">Renommer</button>
+                            <button type="button" class="w-full rounded-[3px] px-3 py-2 text-left text-xs text-red-600 dark:text-red-400 hover:bg-zinc-100 dark:hover:bg-zinc-800" data-action="delete" data-id="${escapeHTML(String(entry.id))}" role="menuitem">Supprimer</button>
+                        </div>
                     </div>
                 `).join('') : `<p class="text-xs text-zinc-500 dark:text-zinc-400 text-center py-6">${history.length ? 'Aucune conversation trouvée' : 'Aucune conversation sauvegardée'}</p>`;
             }
             renderHistoryList();
             searchInput.addEventListener('input', () => renderHistoryList(searchInput.value));
+            function closeHistoryMenus() {
+                historyList.querySelectorAll('.history-actions').forEach(menu => menu.classList.add('hidden'));
+                historyList.querySelectorAll('[data-action="menu"]').forEach(button => button.setAttribute('aria-expanded', 'false'));
+            }
+            panel.addEventListener('click', event => {
+                if (!event.target.closest('.history-row')) closeHistoryMenus();
+            });
             historyList.addEventListener('click', event => {
                 const button = event.target.closest('button[data-action]');
                 if (!button) return;
+                if (button.dataset.action === 'menu') {
+                    const menu = button.closest('.history-row').querySelector('.history-actions');
+                    const shouldOpen = menu.classList.contains('hidden');
+                    closeHistoryMenus();
+                    if (shouldOpen) {
+                        menu.classList.remove('hidden');
+                        button.setAttribute('aria-expanded', 'true');
+                    }
+                    return;
+                }
                 const history = getConversationHistory();
                 const entry = history.find(item => String(item.id) === button.dataset.id);
                 if (!entry) return;
@@ -2580,6 +2598,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                     return;
                 }
 
+                closeHistoryMenus();
                 if (button.dataset.action === 'rename') {
                     const title = window.prompt('Nouveau nom de la conversation', String(entry.title || 'Conversation'));
                     if (title === null) return;
