@@ -1755,6 +1755,15 @@ Règles de travail:
             });
         }
 
+        // Contexte reciente de la discussion pour les appels IA (economique : 6 derniers messages tronques)
+        function recentConversationContext() {
+            return conversationHistory
+                .filter(m => !isInternalMessage(m) && m.role !== 'system')
+                .slice(-6)
+                .map(m => `${m.role === 'user' ? 'Utilisateur' : 'Assistant'} : ${String(m.content || '').slice(0, 160)}`)
+                .join('\n');
+        }
+
         // Génère un message de compréhension contextuel via un appel IA léger
         async function generateAckMessage(text, config, mySession, spec) {
             const recent = conversationHistory
@@ -1983,9 +1992,10 @@ Règles de travail:
                 updateLoadingText('Planification...');
                 let spec = null;
                 try {
+                    const recentCtx = recentConversationContext();
                     spec = await callJson([
-                        { role: 'system', content: 'Analyse ce message pour un studio de sites web. Réponds UNIQUEMENT en JSON {"resume":"demande en une phrase","conversation":true si c\'est une simple salutation/question SANS idée de site, OU si la demande de site est TROP VAGUE pour savoir QUOI créer précisément (ex: « un jeu de hazard » sans préciser le type de jeu) ; false DES qu\'il exprime un souhait CLAIR et DEFINI de créer quelque chose (ex: « Je veux un chronomètre »),"fonctions":["3-5 fonctions si demande de site claire"],"criteres":["3-5 critères vérifiables si demande de site claire"],"raisonnement":["2-3 justifications courtes"]}. Rien d\'autre.' },
-                        { role: 'user', content: text }
+                        { role: 'system', content: 'Analyse ce message pour un studio de sites web. Tiens compte du fil de la discussion pour comprendre les références (ex: « il manque quoi », « et le bouton ? »). Réponds UNIQUEMENT en JSON {"resume":"demande en une phrase","conversation":true si c\'est une simple salutation/question SANS idée de site, OU si la demande de site est TROP VAGUE pour savoir QUOI créer précisément ; false DES qu\'il exprime un souhait CLAIR et DEFINI de créer quelque chose,"fonctions":["3-5 fonctions si demande de site claire"],"criteres":["3-5 critères vérifiables si demande de site claire"],"raisonnement":["2-3 justifications courtes"]}. Rien d\'autre.' },
+                        { role: 'user', content: `Fil de la discussion :\n${recentCtx || '(premier message)'}\n\nMessage actuel : « ${text} »` }
                     ], config, mySession, 400, 0.2);
                 } catch (_) { spec = null; }
                 removeLoadingIndicator();
@@ -1997,8 +2007,8 @@ Règles de travail:
                 if (noSiteRequest) {
                     let conversationBubble = null;
                     const replyMsg = await callChatCompletion([
-                        { role: 'system', content: 'Tu es Blaze, un assistant de création de sites web. Réponds bref et naturel en français. Si c\'est une simple salutation, salue et invite à décrire le site. Si la demande de site est TROP VAGUE pour savoir QUOI créer précisément (ex: « un jeu de hazard » sans type), demande UNE clarification précise sur LE TYPE de site/jeu voulu (ex: roulette, dés, cartes...). Si le message est illisible, demande UNE courte clarification. NE pose PAS de série de questions. Ne génère aucun code et n\'appelle aucun outil.' },
-                        { role: 'user', content: text }
+                        { role: 'system', content: 'Tu es Blaze, un assistant de création de sites web. Tiens compte du fil de la discussion : l\'utilisateur fait peut-être référence à quelque chose déjà créé ou discuté — réponds en conséquence sans redemander ce qui est déjà clair. Si c\'est une simple salutation, salue. Si la demande de site est TROP VAGUE pour savoir QUOI créer, demande UNE clarification précise sur LE TYPE. NE pose PAS de série de questions. Ne génère aucun code et n\'appelle aucun outil.' },
+                        { role: 'user', content: `Fil de la discussion :\n${recentCtx || '(premier message)'}\n\nMessage actuel : « ${text} »` }
                     ], [], config, mySession, (event) => {
                         if (mySession !== session) return;
                         if (event.type === 'token') {
