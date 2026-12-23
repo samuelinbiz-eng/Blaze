@@ -1812,7 +1812,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
-        function appendLoadingIndicator(text = '') {
+        function appendLoadingIndicator(text = 'Réflexion') {
             removeLoadingIndicator();
             const loading = document.createElement('div');
             loading.className = 'ai-loading-indicator flex items-center gap-2.5 animate-fade-in-up';
