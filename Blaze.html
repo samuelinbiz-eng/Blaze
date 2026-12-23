@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blaze — Studio IA</title>
+    <title>Helium — Studio IA</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -139,7 +139,7 @@
                             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                         </svg>
                     </div>
-                    <h1 class="font-semibold text-[15px] tracking-tight">Blaze</h1>
+                    <h1 class="font-semibold text-[15px] tracking-tight">Helium</h1>
                     <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-[2px] text-[10px] font-medium bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 uppercase tracking-wider">
                         Bêta
                     </span>
@@ -403,7 +403,7 @@
 
             <!-- Note de confidentialité -->
             <p class="rounded-[3px] bg-zinc-100/80 dark:bg-zinc-800/60 px-3 py-2.5 text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                Votre clé est stockée localement dans votre navigateur. Les requêtes sont envoyées au fournisseur sélectionné (<code id="api-endpoint-note" class="font-mono text-[10px]">api.groq.com</code>) ou relayées par Blaze sur Vercel lorsque nécessaire.
+                Votre clé est stockée localement dans votre navigateur. Les requêtes sont envoyées au fournisseur sélectionné (<code id="api-endpoint-note" class="font-mono text-[10px]">api.groq.com</code>) ou relayées par Helium sur Vercel lorsque nécessaire.
             </p>
             <p id="provider-privacy-note" class="hidden rounded-[3px] bg-amber-100 dark:bg-amber-900/40 px-3 py-2.5 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed"></p>
             <p id="provider-info-note" class="hidden rounded-[3px] bg-blue-50 dark:bg-blue-950/40 px-3 py-2.5 text-[11px] text-blue-800 dark:text-blue-200 leading-relaxed"></p>
@@ -637,7 +637,7 @@
                 keyPlaceholder: 'coa_...',
                 storageKeyApi: 'studio_ia_coarena_key',
                 storageKeyModel: 'studio_ia_coarena_model',
-                privacyNote: 'La clé et les requêtes Coarena transitent par une fonction Vercel Blaze, puis sont transmises à Coarena sans être enregistrées. Coarena peut stocker les prompts dans des datasets.',
+                privacyNote: 'La clé et les requêtes Coarena transitent par une fonction Vercel Helium, puis sont transmises à Coarena sans être enregistrées. Coarena peut stocker les prompts dans des datasets.',
             },
             openrouter: {
                 name: 'OpenRouter',
@@ -659,7 +659,7 @@
                 storageKeyApi: 'studio_ia_edenai_key',
                 storageKeyModel: 'studio_ia_edenai_model',
                 modelPlaceholder: 'provider/model (ex. openai/gpt-4o-mini)',
-                privacyNote: 'La clé et les requêtes Eden AI transitent par une fonction Vercel Blaze, puis sont transmises à Eden AI sans être enregistrées.',
+                privacyNote: 'La clé et les requêtes Eden AI transitent par une fonction Vercel Helium, puis sont transmises à Eden AI sans être enregistrées.',
                 infoNote: 'Chargez les modèles gratuits depuis votre compte. Seuls ceux dont le tarif d’entrée et de sortie est nul seront proposés comme gratuits.'
             },
             zai: {
@@ -671,12 +671,12 @@
                 keyPlaceholder: 'Clé API Z.ai',
                 storageKeyApi: 'studio_ia_zai_key',
                 storageKeyModel: 'studio_ia_zai_model',
-                privacyNote: 'Pour contourner le blocage CORS de Z.ai, la requête et votre clé API transitent par une fonction Vercel Blaze, puis sont transmises à Z.ai. Blaze ne les enregistre pas.',
+                privacyNote: 'Pour contourner le blocage CORS de Z.ai, la requête et votre clé API transitent par une fonction Vercel Helium, puis sont transmises à Z.ai. Helium ne les enregistre pas.',
                 infoNote: 'GLM-4.5-Flash est proposé gratuitement par Z.ai. Les modèles et quotas gratuits peuvent changer ; vérifiez leur disponibilité dans votre compte Z.ai.'
             }
         };
 
-        const SYSTEM_PROMPT = `Tu es Blaze. Tu travailles sur un seul fichier HTML (index.html).
+        const SYSTEM_PROMPT = `Tu es Helium. Tu travailles sur un seul fichier HTML (index.html).
 Tu n'as aucun accès au système de fichiers, au terminal ou à un serveur. Pour économiser le contexte, le code HTML complet n'est pas envoyé à chaque tour : utilise read_html pour consulter uniquement les extraits utiles. Les erreurs JavaScript de l'aperçu te sont fournies le cas échéant.
 
 RÔLE :
@@ -2524,7 +2524,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             panel.className = 'absolute left-4 top-4 bottom-4 w-80 max-w-[85vw] rounded-[6px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl flex flex-col overflow-hidden';
             panel.innerHTML = `
                 <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-200 dark:border-zinc-800">
-                    <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Discussions</h3>
+                    <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Helium</h3>
                     <button id="close-history-btn" class="p-1.5 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
                         <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                     </button>
