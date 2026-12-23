@@ -76,24 +76,15 @@
             animation: pulse-glow 1s ease-in-out infinite;
         }
 
-        /* ===== Trace d'agent (style aligné référence) ===== */
-        .work { margin: 0 0 4px; }
-        .work-time { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #a1a1aa; padding-bottom: 8px; border-bottom: 1px solid #e4e4e7; margin-bottom: 10px; cursor: pointer; user-select: none; opacity: 0.7; }
-        .dark .work-time { color: #71717a; border-color: #27272a; }
-        .work.restored .work-time { cursor: default; }
-        .work-time .w-ico { width: 14px; height: 14px; flex-shrink: 0; }
-        .work-plan { font-size: 14px; line-height: 1.625; color: #3f3f46; margin-bottom: 10px; }
-        .dark .work-plan { color: #d4d4d8; }
-        .work-list { display: flex; flex-direction: column; gap: 6px; }
-        .work.folded .work-list, .work.folded .work-plan { display: none; }
-        .work-action { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; padding-left: 4px; font-size: 14px; line-height: 1.625; color: #3f3f46; }
-        .dark .work-action { color: #d4d4d8; }
-        .work-action .w-ico { width: 16px; height: 16px; flex-shrink: 0; color: #a1a1aa; opacity: 0.6; }
-        .dark .work-action .w-ico { color: #71717a; }
-        .work-action .action-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-        #chat-messages > .work-action,
-        #chat-messages > .work-action + * { margin-top: 4px !important; }
-        #chat-messages > .work-action { margin-bottom: 0; }
+        /* ===== Actions d'outils dans le fil du chat ===== */
+        .tool-action { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; padding-left: 4px; font-size: 14px; line-height: 1.625; color: #3f3f46; }
+        .dark .tool-action { color: #d4d4d8; }
+        .tool-action .w-ico { width: 16px; height: 16px; flex-shrink: 0; color: #a1a1aa; opacity: 0.6; }
+        .dark .tool-action .w-ico { color: #71717a; }
+        .tool-action .action-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        #chat-messages > .tool-action,
+        #chat-messages > .tool-action + * { margin-top: 4px !important; }
+        #chat-messages > .tool-action { margin-bottom: 0; }
 
         /* Cadre téléphone pour la vue mobile de l’aperçu */
         #preview-frame.viewport-mobile { border: 1px solid #e4e4e7; border-radius: 14px; overflow: hidden; box-shadow: 0 12px 32px rgb(0 0 0 / 10%); margin: 0 auto; }
@@ -1718,10 +1709,6 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                     ${htmlContent}
                 </div>
             `;
-            const prevEl = chatMessages.lastElementChild;
-            if (prevEl && prevEl.classList.contains('work')) {
-                aiMsg.style.marginTop = '4px';
-            }
             chatMessages.appendChild(aiMsg);
             chatMessages.scrollTop = chatMessages.scrollHeight;
             return aiMsg;
@@ -1741,13 +1728,6 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                     </div>
                 </button>
             `;
-        }
-
-        function appendRestoredReflectionStatus() {
-            const status = document.createElement('div');
-            status.className = 'work restored';
-            status.innerHTML = '<div class="work-time"><span class="work-time-text">Réflexion terminée</span></div>';
-            chatMessages.appendChild(status);
         }
 
         // Trace les appels d'outils dans le fil, entre les messages de l'assistant.
@@ -1799,7 +1779,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             }
         }
 
-        // ===== Système de trace d'agent (adapté de Platinum) =====
+        // ===== Icônes des actions d'outils =====
         const W_ICO = {
             brain: '<path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294"/><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.465"/><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.465"/><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77"/>',
             search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
@@ -1823,78 +1803,16 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             return `<svg class="w-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${W_ICO[key] || W_ICO.dot}</svg>`;
         }
 
-        let workEl = null;
-        let lastWorkEl = null;
-
-        function startWork() {
-            if (workEl) return;
-            workEl = document.createElement('div');
-            workEl.className = 'work';
-            workEl.innerHTML = `<div class="work-time"><span class="work-time-text">Réflexion en cours</span><span class="work-chevron ml-auto">${wsvg('chevron-down')}</span></div><div class="work-list"></div>`;
-            workEl.querySelector('.work-time').addEventListener('click', () => {
-                workEl.classList.toggle('folded');
-                const chev = workEl.querySelector('.work-chevron');
-                if (chev) chev.innerHTML = wsvg(workEl.classList.contains('folded') ? 'chevron-up' : 'chevron-down');
-            });
-            chatMessages.appendChild(workEl);
-            lastWorkEl = workEl;
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-
         // Ligne d'action autonome dans le fil du chat.
         function appendActionLine(iconKey, htmlContent) {
             const line = document.createElement('div');
-            line.className = 'work-action animate-fade-in-up';
+            line.className = 'tool-action animate-fade-in-up';
             line.innerHTML = wsvg(iconKey) + `<span class="action-text">${htmlContent}</span>`;
             chatMessages.appendChild(line);
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
-        function finishWork(failed) {
-            if (!workEl) return;
-            const el = workEl.querySelector('.work-time-text');
-            if (el) el.textContent = failed ? 'Réflexion interrompue' : 'Réflexion terminée';
-            const chev = workEl.querySelector('.work-chevron');
-            if (chev) chev.remove();
-            workEl.classList.add('done');
-            workEl = null;
-            // Replier automatiquement la trace terminée ; le bandeau reste cliquable
-            const w = lastWorkEl;
-            if (w && w.isConnected) {
-                w.classList.add('folded');
-                const list = w.querySelector('.work-list');
-                const plan = w.querySelector('.work-plan');
-                if (list) list.style.display = 'none';
-                if (plan) plan.style.display = 'none';
-                const t = w.querySelector('.work-time');
-                if (t) {
-                    let on = true;
-                    t.onclick = () => {
-                        on = !on;
-                        w.classList.toggle('folded', on);
-                        if (list) list.style.display = on ? 'none' : '';
-                        if (plan) plan.style.display = on ? 'none' : '';
-                    };
-                }
-            }
-        }
-
-        // Wrappers de compatibilité
-        function startReflection() { startWork(); }
-        function stopReflection(success) {
-            if (success === null) {
-                if (!workEl) return;
-                const el = workEl.querySelector('.work-time-text');
-                if (el) el.textContent = 'Réflexion interrompue';
-                const chev = workEl.querySelector('.work-chevron');
-                if (chev) chev.remove();
-                workEl = null;
-                return;
-            }
-            finishWork(success === false);
-        }
-
-        function appendLoadingIndicator() {
+        function appendLoadingIndicator(text = 'J’analyse ta demande…') {
             removeLoadingIndicator();
             const loading = document.createElement('div');
             loading.className = 'ai-loading-indicator flex items-center gap-2.5 animate-fade-in-up';
@@ -1903,11 +1821,23 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                     ${lucideIcon('loader-circle', 'w-4 h-4 text-zinc-500 animate-spin')}
                 </div>
                 <div class="flex-1 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-                    Génération...
+                    ${escapeHTML(text)}
                 </div>
             `;
             chatMessages.appendChild(loading);
             chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function getToolLoadingText(name, args) {
+            if (name === 'read_html') {
+                if (typeof args?.query === 'string' && args.query) {
+                    return `Je cherche « ${args.query.slice(0, 60)}${args.query.length > 60 ? '…' : ''} » dans index.html…`;
+                }
+                return `Je lis les lignes ${args?.start_line} à ${args?.end_line}…`;
+            }
+            if (name === 'apply_edits') return 'Je modifie index.html…';
+            if (name === 'write_html') return 'Je crée la page HTML…';
+            return `Je lance ${name}…`;
         }
 
         function removeLoadingIndicator() {
@@ -1944,10 +1874,6 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                     <div class="stream-content"><span class="inline-block w-2 h-4 bg-zinc-400 dark:bg-zinc-500 animate-pulse rounded-[1px] align-middle"></span></div>
                 </div>
             `;
-            const prevEl = chatMessages.lastElementChild;
-            if (prevEl && prevEl.classList.contains('work')) {
-                aiMsg.style.marginTop = '4px';
-            }
             chatMessages.appendChild(aiMsg);
             chatMessages.scrollTop = chatMessages.scrollHeight;
             const contentEl = aiMsg.querySelector('.stream-content');
@@ -2257,8 +2183,6 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             let fixAttempts = 0;
             let jsErrors = [];
 
-            startReflection();
-
             try {
                 for (let tour = 0; tour < MAX_TOURS; tour++) {
                     if (mySession !== session) return;
@@ -2294,7 +2218,6 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                     const toolCalls = msg.tool_calls;
                     const hasTools = toolCalls && toolCalls.length > 0;
                     if (!hasTools && msg.content) {
-                        msg.reflectionCompleted = true;
                         if (codeModified) msg.previewCard = true;
                     }
 
@@ -2311,10 +2234,9 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                     if (hasTools) {
                         // Exécuter les outils (le CODE met à jour l'aperçu)
                         for (const tc of toolCalls) {
-                            appendLoadingIndicator();
-                            updateLoadingText(`Exécution de ${tc.function.name}...`);
                             let parsedArgs = {};
                             try { parsedArgs = JSON.parse(tc.function.arguments || '{}'); } catch (_) {}
+                            appendLoadingIndicator(getToolLoadingText(tc.function.name, parsedArgs));
                             const result = await dispatchTool(tc.function.name, tc.function.arguments);
                             removeLoadingIndicator();
                             if ((tc.function.name === 'write_html' || tc.function.name === 'apply_edits') && typeof result === 'string' && !result.startsWith('Erreur')) {
@@ -2353,10 +2275,8 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                     appendAiMessage(`<p>J'ai atteint la limite de ${MAX_TOURS} tours d'outils. Dis-moi ce que tu veux que j'ajuste, ou reprends depuis ici.</p>`);
                 }
 
-                stopReflection(true);
             } catch (err) {
                 if (mySession !== session) return;
-                stopReflection(false);
                 activeStreamingBubble?.remove();
                 activeStreamingBubble = null;
                 removeLoadingIndicator();
@@ -2383,7 +2303,6 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                 tool_calls: message.tool_calls
             };
             if (message.previewCard === true) serialized.previewCard = true;
-            if (message.reflectionCompleted === true) serialized.reflectionCompleted = true;
             return serialized;
         }
 
@@ -2470,9 +2389,6 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                         if (isFinalReply && (m.previewCard === true || (m.previewCard == null && codeChangedSinceReply))) {
                             html += previewCardMarkup();
                         }
-                        if (isFinalReply && (m.reflectionCompleted === true || m.reflectionCompleted == null)) {
-                            appendRestoredReflectionStatus();
-                        }
                         appendAiMessage(html);
                         if (isFinalReply) codeChangedSinceReply = false;
                     }
@@ -2497,8 +2413,6 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             isGenerating = false;
             sendBtn.disabled = false;
             removeLoadingIndicator();
-            workEl = null;
-            lastWorkEl = null;
             conversationHistory = [{ role: 'system', content: SYSTEM_PROMPT }, ...entry.messages];
             currentConversationId = entry.id;
             if (entry.code) {
@@ -2566,8 +2480,6 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             isGenerating = false;
             sendBtn.disabled = false;
             removeLoadingIndicator();
-            workEl = null;
-            lastWorkEl = null;
             rawCode = DEFAULT_PROJECT_HTML;
             updateCanvasWithCode(rawCode, true);
             conversationHistory = [{ role: 'system', content: SYSTEM_PROMPT }];
