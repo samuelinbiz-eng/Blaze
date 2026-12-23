@@ -671,7 +671,7 @@ Tu n'as aucun accès au système de fichiers, au terminal ou à un serveur. Pour
 
 RÔLE :
 - Salutation, question ou message incompréhensible : réponds en texte, sans outil.
-- Demande claire, même courte : annonce en une phrase, puis agis avec les outils.
+- Demande claire, même courte : annonce en une phrase concrète ce que tu vas faire et pourquoi, puis agis avec les outils.
 - Ambiguïté qui change tout le résultat : pose UNE seule question en texte, sans outil.
 - Modifie seulement ce qui est demandé. Aucun bouton sans action.
 - Interface simple et minimaliste.
@@ -1812,17 +1812,51 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
-        function appendLoadingIndicator() {
+        function appendLoadingIndicator(text = '') {
             removeLoadingIndicator();
             const loading = document.createElement('div');
-            loading.className = 'ai-loading-indicator flex items-center animate-fade-in-up';
+            loading.className = 'ai-loading-indicator flex items-center gap-2.5 animate-fade-in-up';
             loading.innerHTML = `<div class="w-4 h-4 flex items-center justify-center shrink-0">${lucideIcon('loader-circle', 'w-4 h-4 text-zinc-500 animate-spin')}</div>`;
+            if (text) updateLoadingText(text, loading);
             chatMessages.appendChild(loading);
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
+        function getToolIntentText(name, args) {
+            if (name === 'read_html') {
+                if (typeof args?.query === 'string' && args.query) {
+                    return `Recherche dans index.html : « ${args.query.slice(0, 80)}${args.query.length > 80 ? '…' : ''} »`;
+                }
+                if (Number.isInteger(args?.start_line) && Number.isInteger(args?.end_line)) {
+                    return `Lecture des lignes ${args.start_line}–${args.end_line} dans index.html`;
+                }
+            }
+            if (name === 'apply_edits') {
+                const count = Array.isArray(args?.edits) ? args.edits.length : 0;
+                return `Modification de index.html${count ? ` (${count} remplacement${count === 1 ? '' : 's'})` : ''}`;
+            }
+            if (name === 'write_html') {
+                const title = typeof args?.code === 'string'
+                    ? args.code.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/\s+/g, ' ').trim()
+                    : '';
+                return title ? `Création de la page « ${title.slice(0, 80)} »` : 'Création du document HTML';
+            }
+            return '';
+        }
+
         function removeLoadingIndicator() {
             document.querySelectorAll('.ai-loading-indicator').forEach(el => el.remove());
+        }
+
+        function updateLoadingText(text, loading = document.querySelector('.ai-loading-indicator')) {
+            if (!loading || !text) return;
+            let textEl = loading.querySelector('.loading-text');
+            if (!textEl) {
+                textEl = document.createElement('div');
+                textEl.className = 'loading-text flex-1 text-sm leading-relaxed text-zinc-500 dark:text-zinc-400 animate-fade-in-up';
+                loading.appendChild(textEl);
+            }
+            textEl.textContent = text;
         }
 
         chatInput.addEventListener('keydown', (e) => {
@@ -2175,6 +2209,15 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                                 activeStreamingBubble = streamingBubble;
                             }
                             streamingBubble.update(event.content);
+                        } else if (event.type === 'tool_calls' && !streamingBubble) {
+                            const toolCalls = event.tool_calls || [];
+                            const toolCall = toolCalls[toolCalls.length - 1];
+                            if (toolCall?.function?.name) {
+                                try {
+                                    const args = JSON.parse(toolCall.function.arguments || '{}');
+                                    updateLoadingText(getToolIntentText(toolCall.function.name, args));
+                                } catch (_) {}
+                            }
                         }
                     });
                     activeStreamingBubble = null;
@@ -2205,7 +2248,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                         for (const tc of toolCalls) {
                             let parsedArgs = {};
                             try { parsedArgs = JSON.parse(tc.function.arguments || '{}'); } catch (_) {}
-                            appendLoadingIndicator();
+                            appendLoadingIndicator(getToolIntentText(tc.function.name, parsedArgs));
                             const result = await dispatchTool(tc.function.name, tc.function.arguments);
                             removeLoadingIndicator();
                             if ((tc.function.name === 'write_html' || tc.function.name === 'apply_edits') && typeof result === 'string' && !result.startsWith('Erreur')) {
