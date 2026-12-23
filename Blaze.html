@@ -89,6 +89,18 @@
         /* Cadre téléphone pour la vue mobile de l’aperçu */
         #preview-frame.viewport-mobile { border: 1px solid #e4e4e7; border-radius: 14px; overflow: hidden; box-shadow: 0 12px 32px rgb(0 0 0 / 10%); margin: 0 auto; }
         .dark #preview-frame.viewport-mobile { border-color: #27272a; }
+        @media (min-width: 768px) {
+            #preview-frame:not(.viewport-mobile) {
+                border: 1px solid #e4e4e7;
+                border-radius: 12px;
+                overflow: hidden;
+                box-shadow: 0 16px 40px rgb(0 0 0 / 12%);
+            }
+            .dark #preview-frame:not(.viewport-mobile) {
+                border-color: #27272a;
+                box-shadow: 0 16px 40px rgb(0 0 0 / 40%);
+            }
+        }
         #preview-frame.selecting-preview-element,
         #preview-frame.selecting-preview-element iframe { cursor: crosshair; }
         #code-highlight-content { display: block; white-space: pre-wrap; overflow-wrap: break-word; tab-size: 4; }
@@ -231,7 +243,7 @@
         <!-- ==========================================
              PANNEAU DROIT : CANVAS APERÇU / CODE (approx. 60%)
              ========================================== -->
-        <main id="right-panel" class="flex-1 w-full h-full flex flex-col bg-zinc-100/70 dark:bg-zinc-900/60 overflow-hidden">
+        <main id="right-panel" class="flex-1 w-full h-full flex flex-col bg-white dark:bg-zinc-950 overflow-hidden">
             
             <!-- Barre d'outils supérieure -->
             <header class="h-14 px-4 sm:px-5 bg-zinc-50 dark:bg-zinc-950/80 flex items-center justify-between gap-3 shrink-0">
@@ -300,7 +312,7 @@
             </header>
 
             <!-- ZONE D'APERÇU (Live Preview) -->
-            <div id="preview-view" class="flex-1 overflow-auto bg-white dark:bg-zinc-950">
+            <div id="preview-view" class="flex-1 overflow-auto bg-white dark:bg-zinc-950 md:p-6">
                 <!-- Conteneur adaptatif Desktop / Mobile -->
                 <div id="preview-frame" class="w-full h-full transition-all duration-300 ease-out">
                     <iframe id="live-iframe" title="Aperçu en direct" sandbox="allow-scripts" class="hidden w-full h-full bg-white"></iframe>
