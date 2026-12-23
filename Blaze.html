@@ -604,23 +604,27 @@
             }
         };
 
-        const SYSTEM_PROMPT = `Tu es Blaze, un assistant de création de sites web mono-fichier, expert en design UI/UX, HTML, CSS et JavaScript.
+        const SYSTEM_PROMPT = `Tu es Blaze. Tu travailles sur un seul fichier HTML (index.html).
+Tu n'as aucun accès au système de fichiers, au terminal ou à un serveur. Le code HTML actuel t'est fourni à chaque tour, avec les erreurs JavaScript de l'aperçu le cas échéant.
 
-Le projet de l'utilisateur est un unique fichier index.html. Son document complet est affiché dans l'aperçu et dans l'onglet Code. Tu n'as aucun accès au système de fichiers, au terminal ou à un serveur.
+RÔLE :
+- Salutation, question ou message incompréhensible : réponds en texte, sans outil.
+- Demande claire, même courte : annonce en une phrase, puis agis avec les outils.
+- Ambiguïté qui change tout le résultat : pose UNE seule question en texte, sans outil.
+- Modifie seulement ce qui est demandé. Aucun bouton sans action.
+- Interface simple et minimaliste.
+- N'affirme jamais avoir fait une chose que les outils n'ont pas confirmée.
 
-Outils:
-- apply_edits : modifie le code en fournissant une liste d'edits {search, replace}. 'search' doit être du code EXISTANT copié exactement (indentation comprise) et unique dans le fichier ; 'replace' est le nouveau code. Fournis UNIQUEMENT les fragments modifiés, jamais le fichier complet. C'est ta méthode préférée pour toute modification.
-- get_current_code : retourne le code complet courant. À n'appeler que si tu as réellement besoin de relire le code, une fois au maximum avant tes edits.
-- update_canvas : remplace TOUT le document. Réserve-le à la création from scratch d'un nouveau site, jamais pour une simple modification.
+OUTILS :
+- write_html(code) : première version du site ou refonte COMPLÈTE du document HTML.
+- apply_edits(edits) : liste d'edits {ancien, nouveau}. Chaque "ancien" doit apparaître EXACTEMENT UNE FOIS dans le code actuel. Si un "ancien" est introuvable ou ambigu, RIEN n'est appliqué et une erreur claire est renvoyée.
 
-Règles de travail:
-- Pour une modification, utilise apply_edits avec des blocs 'search' suffisamment uniques (ajoute du contexte si nécessaire).
-- Copie le contenu de 'search' EXACTEMENT depuis get_current_code, indentation et sauts de ligne compris. Ne devine pas l'indentation.
-- Si une edit échoue (search introuvable ou ambigu), appelle get_current_code, repère la ligne exacte dans le message d'erreur, puis corrige ta search.
-- Ne renvoie jamais le fichier HTML complet dans ta réponse texte ; passe par les outils.
-- Garde le HTML, le CSS dans <style> et le JavaScript dans <script> dans ce même fichier. N'ajoute ni fichiers, ni dépendances de build, ni backend.
-- Crée des interfaces responsives et soignées. Préserve les fonctionnalités existantes sauf demande contraire.
-- Réponds en français, brièvement, en décrivant le changement réalisé. N'affiche pas de raisonnement interne.`;
+MÉTHODE :
+1. Lis tout le code fourni avant de modifier.
+2. Donne un plan de 5 lignes maximum.
+3. Modifie avec le moins de code possible (préfère apply_edits à write_html pour une modification).
+4. Après chaque outil, l'aperçu est mis à jour et les erreurs JavaScript éventuelles te sont renvoyées : corrige-les (3 essais maximum).
+Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le JavaScript dans <script> dans ce même fichier. N'ajoute ni fichiers, ni dépendances de build, ni backend.`;
 
         let conversationHistory = [
             { role: 'system', content: SYSTEM_PROMPT }
@@ -639,45 +643,14 @@ Règles de travail:
             {
                 type: 'function',
                 function: {
-                    name: 'apply_edits',
-                    description: "Modifie le code du projet en remplaçant des fragments exacts. Fournis la liste des edits {search, replace} : 'search' = code actuel exact et unique à remplacer, 'replace' = nouveau code. Utilise cet outil pour toute modification plutôt que de renvoyer le fichier complet.",
-                    parameters: {
-                        type: 'object',
-                        properties: {
-                            edits: {
-                                type: 'array',
-                                description: "Liste des remplacements à appliquer dans l'ordre.",
-                                items: {
-                                    type: 'object',
-                                    properties: {
-                                        search: {
-                                            type: 'string',
-                                            description: "Fragment de code actuel exact (indentation comprise) et unique dans le fichier."
-                                        },
-                                        replace: {
-                                            type: 'string',
-                                            description: "Nouveau code qui remplace 'search'."
-                                        }
-                                    },
-                                    required: ['search', 'replace']
-                                }
-                            }
-                        },
-                        required: ['edits']
-                    }
-                }
-            },
-            {
-                type: 'function',
-                function: {
-                    name: 'update_canvas',
-                    description: 'Remplace le document complet index.html du projet. À réserver à la création from scratch, pas aux modifications.',
+                    name: 'write_html',
+                    description: "Crée la première version du site ou refait COMPLÈTEMENT le document HTML. Réserve cet outil à la création from scratch ou à une refonte complète ; pour une simple modification, préfère apply_edits.",
                     parameters: {
                         type: 'object',
                         properties: {
                             code: {
                                 type: 'string',
-                                description: 'Le document HTML complet du site, avec son CSS et son JavaScript intégrés dans le même fichier.'
+                                description: 'Le document HTML complet du site, avec son CSS dans <style> et son JavaScript dans <script> dans ce même fichier.'
                             }
                         },
                         required: ['code']
@@ -687,12 +660,31 @@ Règles de travail:
             {
                 type: 'function',
                 function: {
-                    name: 'get_current_code',
-                    description: 'Retourne le document HTML complet du projet courant. À n’appeler que pour relire le code avant des edits.',
+                    name: 'apply_edits',
+                    description: "Modifie le code actuel en appliquant une liste d'edits {ancien, nouveau}. Chaque 'ancien' doit apparaître EXACTEMENT UNE FOIS dans le code actuel (copie-le exactement, indentation comprise). Si un 'ancien' est introuvable ou apparaît plusieurs fois, RIEN n'est appliqué et une erreur claire est renvoyée. Utilise cet outil pour toute modification.",
                     parameters: {
                         type: 'object',
-                        properties: {},
-                        required: []
+                        properties: {
+                            edits: {
+                                type: 'array',
+                                description: "Liste des remplacements à appliquer dans l'ordre.",
+                                items: {
+                                    type: 'object',
+                                    properties: {
+                                        ancien: {
+                                            type: 'string',
+                                            description: "Fragment de code actuel exact et unique à remplacer (indentation comprise)."
+                                        },
+                                        nouveau: {
+                                            type: 'string',
+                                            description: "Nouveau code qui remplace 'ancien'."
+                                        }
+                                    },
+                                    required: ['ancien', 'nouveau']
+                                }
+                            }
+                        },
+                        required: ['edits']
                     }
                 }
             }
@@ -705,95 +697,46 @@ Règles de travail:
         // ==========================================
         // IMPLÉMENTATION DES OUTILS
         // ==========================================
-        function toolUpdateCanvas(args) {
+        function toolWriteHtml(args) {
             try {
                 const code = args.code;
-                updateCanvasWithCode(code);
-                return `Code mis à jour avec succès (${code.length} caractères). L'aperçu a été actualisé.`;
-            } catch (e) {
-                return `Erreur lors de la mise à jour du canvas: ${e.message}`;
-            }
-        }
-
-        function toolGetCurrentCode(args) {
-            try {
-                return `Code actuel (${rawCode.length} caractères):\n\`\`\`html\n${rawCode}\n\`\`\``;
-            } catch (e) {
-                return `Erreur: ${e.message}`;
-            }
-        }
-
-        // Matching fuzzy ligne par ligne : ignore l'indentation et les espaces multiples
-        function findFuzzyLines(code, search) {
-            const codeLines = code.split('\n');
-            const searchLines = search.split('\n');
-            if (searchLines.length > codeLines.length) return { status: 'notfound' };
-            const norm = s => s.trim().replace(/\s+/g, ' ');
-            const searchNorm = searchLines.map(norm);
-            const matches = [];
-            for (let i = 0; i <= codeLines.length - searchLines.length; i++) {
-                let ok = true;
-                for (let j = 0; j < searchLines.length; j++) {
-                    if (norm(codeLines[i + j]) !== searchNorm[j]) { ok = false; break; }
+                if (typeof code !== 'string' || !code.trim()) {
+                    return "Erreur: le champ 'code' est manquant ou vide.";
                 }
-                if (ok) matches.push(i);
+                updateCanvasWithCode(code);
+                return `Première version / refonte complète écrite avec succès (${code.length} caractères). L'aperçu a été actualisé.`;
+            } catch (e) {
+                return `Erreur lors de l'écriture du HTML: ${e.message}`;
             }
-            if (matches.length === 1) return { status: 'unique', index: matches[0], lineCount: searchLines.length };
-            if (matches.length > 1) return { status: 'ambiguous' };
-            return { status: 'notfound' };
         }
 
+        // apply_edits : ALL-OR-NOTHING. Chaque "ancien" doit apparaître EXACTEMENT UNE FOIS.
+        // Si une edit est invalide, RIEN n'est appliqué et une erreur claire est renvoyée.
         function toolApplyEdits(args) {
             try {
                 const edits = args.edits;
                 if (!Array.isArray(edits) || edits.length === 0) {
-                    return "Erreur: 'edits' doit être un tableau non vide d'objets {search, replace}.";
+                    return "Erreur: 'edits' doit être un tableau non vide d'objets {ancien, nouveau}.";
                 }
                 let code = rawCode;
-                const applied = [];
                 for (let i = 0; i < edits.length; i++) {
                     const edit = edits[i] || {};
-                    const search = edit.search;
-                    const replace = typeof edit.replace === 'string' ? edit.replace : '';
-                    if (typeof search !== 'string' || !search) {
-                        return `Erreur edit #${i + 1}: champ 'search' manquant ou vide.`;
+                    const ancien = edit.ancien;
+                    const nouveau = typeof edit.nouveau === 'string' ? edit.nouveau : '';
+                    if (typeof ancien !== 'string' || !ancien) {
+                        return `Erreur edit #${i + 1}: champ 'ancien' manquant ou vide.`;
                     }
-                    const index = code.indexOf(search);
-                    if (index !== -1) {
-                        if (code.indexOf(search, index + 1) !== -1) {
-                            return `Erreur edit #${i + 1}: le texte 'search' est AMBIGU (plusieurs occurrences). Ajoute du contexte autour pour le rendre unique.`;
-                        }
-                        code = code.slice(0, index) + replace + code.slice(index + search.length);
-                        applied.push(`edit #${i + 1} (${search.length} -> ${replace.length} car.)`);
-                        continue;
+                    const first = code.indexOf(ancien);
+                    if (first === -1) {
+                        return `Erreur edit #${i + 1}: le texte 'ancien' est introuvable dans le code actuel. Extrait reçu: "${ancien.slice(0, 120)}${ancien.length > 120 ? '...' : ''}". Copie le code EXACTEMENT (indentation comprise).`;
                     }
-                    // Fallback : matching tolérant à l'indentation
-                    const fuzzy = findFuzzyLines(code, search);
-                    if (fuzzy.status === 'unique') {
-                        const codeLines = code.split('\n');
-                        const replaceLines = replace.split('\n');
-                        code = [
-                            ...codeLines.slice(0, fuzzy.index),
-                            ...replaceLines,
-                            ...codeLines.slice(fuzzy.index + fuzzy.lineCount)
-                        ].join('\n');
-                        applied.push(`edit #${i + 1} (indentation corrigée)`);
-                        continue;
+                    if (code.indexOf(ancien, first + 1) !== -1) {
+                        return `Erreur edit #${i + 1}: le texte 'ancien' apparaît plusieurs fois (ambigu). Ajoute du contexte autour pour le rendre unique.`;
                     }
-                    // Message d'erreur enrichi : montrer les lignes similaires du code
-                    const keyTerm = search.split('\n')[0].trim();
-                    const similar = code.split('\n')
-                        .map((l, idx) => ({ l, idx }))
-                        .filter(({ l }) => keyTerm && l.includes(keyTerm))
-                        .slice(0, 3);
-                    const hint = similar.length > 0
-                        ? '\nLignes similaires dans le code (copie l\'indentation exacte) :\n' + similar.map(({ l, idx }) => `  ligne ${idx + 1}: "${l}"`).join('\n')
-                        : '';
-                    const fuzzyMsg = fuzzy.status === 'ambiguous' ? ' plusieurs correspondances possibles avec une indentation différente.' : '';
-                    return `Erreur edit #${i + 1}: le texte 'search' est introuvable dans le code.${fuzzyMsg} Extrait reçu: "${search.slice(0, 120)}${search.length > 120 ? '...' : ''}".${hint}`;
+                    code = code.slice(0, first) + nouveau + code.slice(first + ancien.length);
                 }
                 updateCanvasWithCode(code);
-                return `Modifications appliquées avec succès: ${applied.join(', ')}. Aperçu actualisé (${code.length} caractères au total).`;
+                return `Modifications appliquées avec succès (${edits.length} edit(s)). Aperçu actualisé (${code.length} caractères au total).`;
             } catch (e) {
                 return `Erreur lors de l'application des edits: ${e.message}`;
             }
@@ -806,11 +749,9 @@ Règles de travail:
             } catch (e) {
                 return `Erreur: JSON invalide - ${argsJson}`;
             }
-            
             switch (name) {
+                case 'write_html': return toolWriteHtml(args);
                 case 'apply_edits': return toolApplyEdits(args);
-                case 'update_canvas': return toolUpdateCanvas(args);
-                case 'get_current_code': return toolGetCurrentCode(args);
                 default: return `Erreur: outil inconnu '${name}'`;
             }
         }
@@ -1064,14 +1005,6 @@ Règles de travail:
         loadProviderFields();
         updateApiStatusIndicator();
 
-        function extractCodeBlock(text) {
-            const htmlMatch = text.match(/```html\s*([\s\S]*?)```/i);
-            if (htmlMatch && htmlMatch[1]) return htmlMatch[1].trim();
-            const genericMatch = text.match(/```\s*([\s\S]*?)```/);
-            if (genericMatch && genericMatch[1]) return genericMatch[1].trim();
-            return null;
-        }
-
         function normalizeHTMLDocument(code) {
             if (typeof code !== 'string' || !code.trim()) {
                 throw new Error('Le document HTML est vide.');
@@ -1155,6 +1088,13 @@ Règles de travail:
                 const color = entry.level === 'error' ? 'text-red-400' : entry.level === 'warn' ? 'text-amber-400' : entry.level === 'info' ? 'text-sky-400' : 'text-zinc-300';
                 return `<div class="${color} whitespace-pre-wrap break-words"><span class="text-zinc-600">[${entry.level}]</span> ${escapeHTML(entry.args.join(' '))}</div>`;
             }).join('') : '<div class="text-zinc-600">Aucun log pour le moment.</div>';
+        }
+
+        // Collecte les erreurs JavaScript de l'iframe après mise à jour de l'aperçu
+        async function collectIframeJsErrors() {
+            // Laisser l'iframe exécuter son JavaScript et envoyer les erreurs
+            await new Promise(resolve => setTimeout(resolve, 500));
+            return previewLogs.filter(l => l.level === 'error').map(l => l.args.join(' '));
         }
 
         window.addEventListener('message', (event) => {
@@ -1422,8 +1362,8 @@ Règles de travail:
             const isError = typeof result === 'string' && result.startsWith('Erreur');
             let shortError = 'échec';
             if (isError) {
-                if (result.includes('introuvable')) shortError = 'search introuvable';
-                else if (result.includes('AMBIGU') || result.includes('ambigu')) shortError = 'search ambigu';
+                if (result.includes('introuvable')) shortError = 'ancien introuvable';
+                else if (result.includes('ambigu')) shortError = 'ancien ambigu';
                 else if (result.includes('manquant')) shortError = 'champ manquant';
                 else if (result.includes('JSON invalide')) shortError = 'JSON invalide';
                 else shortError = result.slice(0, 60);
@@ -1434,15 +1374,13 @@ Règles de travail:
                 let additions = 0, deletions = 0;
                 if (Array.isArray(args?.edits)) {
                     for (const edit of args.edits) {
-                        deletions += edit.search ? edit.search.split('\n').length : 0;
-                        additions += edit.replace ? edit.replace.split('\n').length : 0;
+                        deletions += edit.ancien ? edit.ancien.split('\n').length : 0;
+                        additions += edit.nouveau ? edit.nouveau.split('\n').length : 0;
                     }
                 }
                 appendActionLine('pen', `Modifié index.html <span class="text-emerald-600 dark:text-emerald-400 font-medium">+${additions}</span> <span class="text-red-500 dark:text-red-400 font-medium">−${deletions}</span>`);
-            } else if (toolName === 'get_current_code') {
-                appendActionLine('filetext', isError ? escapeHTML(shortError) : 'Lu index.html');
-            } else if (toolName === 'update_canvas') {
-                appendActionLine('pen', isError ? escapeHTML(shortError) : 'Aperçu mis à jour');
+            } else if (toolName === 'write_html') {
+                appendActionLine('pen', isError ? escapeHTML('Échec — ' + shortError) : 'Écrit index.html (version complète)');
             } else {
                 appendActionLine('circle', escapeHTML(isError ? shortError : toolName));
             }
@@ -1470,21 +1408,6 @@ Règles de travail:
 
         function wsvg(key) {
             return `<svg class="w-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${W_ICO[key] || W_ICO.dot}</svg>`;
-        }
-
-        function groupIcon(t) {
-            t = (t || '').toLowerCase();
-            if (/réflexion|brain/.test(t)) return 'brain';
-            if (/auto-critique|revue/.test(t)) return 'bot';
-            if (/conception|architecture/.test(t)) return 'bulb';
-            if (/analyse|décomposition|recherche|find|search/.test(t)) return 'search';
-            if (/lecture|read|code lu/.test(t)) return 'filetext';
-            if (/critères/.test(t)) return 'ccheck';
-            if (/plan/.test(t)) return 'plan';
-            if (/réparation|repair|correction/.test(t)) return 'refresh';
-            if (/terminée|finish/.test(t)) return 'check';
-            if (/génération|modification|réécriture|modifié|aperçu/.test(t)) return 'pen';
-            return 'circle';
         }
 
         let workEl = null;
@@ -1525,12 +1448,6 @@ Règles de travail:
             line.innerHTML = wsvg(iconKey) + `<span class="action-text">${htmlContent}</span>`;
             list.appendChild(line);
             chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-
-        function workNote(title, detail) {
-            if (!workEl || !title) return;
-            const text = detail ? `${escapeHTML(title)} — ${escapeHTML(detail)}` : escapeHTML(title);
-            appendActionLine(groupIcon(title), text);
         }
 
         function finishWork(failed) {
@@ -1580,24 +1497,6 @@ Règles de travail:
                 return;
             }
             finishWork(success === false);
-        }
-
-        function appendWorkNote(label, text) { workNote(label, text); }
-
-        function appendPlanText(text) {
-            if (!workEl) {
-                const el = document.createElement('div');
-                el.className = 'text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed';
-                el.textContent = text;
-                chatMessages.appendChild(el);
-                chatMessages.scrollTop = chatMessages.scrollHeight;
-                return;
-            }
-            const el = document.createElement('div');
-            el.className = 'work-plan';
-            el.textContent = text;
-            workEl.insertBefore(el, workEl.querySelector('.work-list'));
-            chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
         function appendLoadingIndicator() {
@@ -1702,39 +1601,11 @@ Règles de travail:
         }
 
         // Appel non-streaming qui retourne un JSON parsé (ou null)
-        async function callJson(messages, config, mySession, maxTokens = 1000, temperature = 0.2) {
-            const { apiKey, model, endpoint, provider } = config;
-            const payload = { model, messages, stream: false, temperature, max_tokens: maxTokens };
-            const headers = {
-                'Authorization': `Bearer ${apiKey}`,
-                'Content-Type': 'application/json'
-            };
-            if (provider === 'openrouter') {
-                headers['HTTP-Referer'] = window.location.href || 'http://localhost';
-                headers['X-Title'] = 'Studio IA';
-            }
-            const response = await fetch(endpoint, {
-                method: 'POST',
-                headers,
-                body: JSON.stringify(payload)
-            });
-            if (mySession !== session) return null;
-            if (!response.ok) {
-                const data = await response.json().catch(() => ({}));
-                if (response.status === 429) throw new Error('Limite de requêtes (429). Patiente puis réessaie.');
-                if (response.status === 401) throw new Error('Clé API invalide (401). Vérifie ta clé API.');
-                throw new Error(data?.error?.message || `Erreur HTTP ${response.status}`);
-            }
-            const data = await response.json().catch(() => ({}));
-            const raw = data.choices?.[0]?.message?.content || '';
-            return parseJsonLoose(raw);
-        }
-
         // ==========================================
         // APPEL API DU FOURNISSEUR AVEC STREAMING SSE + RETRY
         // Compaction de l'historique pour les appels API : économise les tokens
-        // en résumant les anciens résultats d'outils lourds (code HTML complet).
-        // Seul le dernier get_current_code reste complet pour que l'IA ait le code courant.
+        // en résumant les résultats d'outils lourds. Le HTML actuel est de toute
+        // façon fourni à chaque tour dans le message "CODE ACTUEL".
         function compactHistoryForApi(history) {
             const toolNameById = {};
             for (const m of history) {
@@ -1742,44 +1613,17 @@ Règles de travail:
                     for (const tc of m.tool_calls) toolNameById[tc.id] = tc.function.name;
                 }
             }
-            let lastGetCodeIdx = -1;
-            history.forEach((m, i) => {
-                if (m.role === 'tool' && toolNameById[m.tool_call_id] === 'get_current_code') lastGetCodeIdx = i;
-            });
-            return history.map((m, i) => {
-                if (m.role === 'tool' && i !== lastGetCodeIdx && typeof m.content === 'string' && m.content.length > 4000) {
+            return history.map((m) => {
+                if (m.role === 'tool' && typeof m.content === 'string' && m.content.length > 4000) {
                     const name = toolNameById[m.tool_call_id] || 'outil';
-                    return { ...m, content: `[Résultat ${name} résumé pour économiser le contexte (${m.content.length} caractères omis). Le document courant est disponible via le dernier get_current_code.]` };
+                    return { ...m, content: `[Résultat ${name} résumé pour économiser le contexte (${m.content.length} caractères omis). Le HTML actuel est fourni à chaque tour.]` };
                 }
                 return m;
             });
         }
 
         // Contexte reciente de la discussion pour les appels IA (economique : 6 derniers messages tronques)
-        function recentConversationContext() {
-            return conversationHistory
-                .filter(m => !isInternalMessage(m) && m.role !== 'system')
-                .slice(-6)
-                .map(m => `${m.role === 'user' ? 'Utilisateur' : 'Assistant'} : ${String(m.content || '').slice(0, 160)}`)
-                .join('\n');
-        }
-
         // Génère un message de compréhension contextuel via un appel IA léger
-        async function generateAckMessage(text, config, mySession, spec) {
-            const recent = conversationHistory
-                .filter(m => !isInternalMessage(m) && m.role !== 'system')
-                .slice(-6)
-                .map(m => `${m.role === 'user' ? 'Utilisateur' : 'Assistant'} : ${String(m.content || '').slice(0, 160)}`)
-                .join('\n');
-            const msg = await callChatCompletion([
-                { role: 'system', content: 'Tu es Blaze, un assistant de création de sites web. L\'utilisateur a fait une demande de site CLAIRE. Écris UNE phrase courte en français (max 20 mots) qui ANNONCE ce que tu vas créer, en reprenant sa demande. NE pose AUCUNE question et ne demande AUCUNE précision. Sois direct, naturel et confiant. Aucun code, aucune liste.' },
-                { role: 'user', content: `Demande : « ${text} »\nÀ créer : ${spec && spec.resume ? spec.resume : text}\nFil de la discussion :\n${recent || '(premier message)'}` }
-            ], [], config, mySession);
-            if (mySession !== session) return null;
-            const content = msg && msg.content;
-            return typeof content === 'string' && content.trim() ? content.trim() : null;
-        }
-
         // ==========================================
         async function callChatCompletion(messages, tools, config, mySession, onEvent) {
             const { apiKey, model, endpoint, provider } = config;
@@ -1981,80 +1825,33 @@ Règles de travail:
             sendBtn.disabled = true;
             conversationHistory.push({ role: 'user', content: text });
 
-            const MAX_AGENT_ITERATIONS = 15;
+            const MAX_TOURS = 8;
+            const MAX_FIX_ATTEMPTS = 3;
             let activeStreamingBubble = null;
             let generationOk = false;
             let codeModified = false;
+            let fixAttempts = 0;
+            let jsErrors = [];
+
+            startReflection();
 
             try {
-                // Étape 1 : Planification (workflow type Platinum)
-                appendLoadingIndicator();
-                updateLoadingText('Planification...');
-                let spec = null;
-                try {
-                    const recentCtx = recentConversationContext();
-                    spec = await callJson([
-                        { role: 'system', content: 'Analyse ce message pour un studio de sites web. Tiens compte du fil de la discussion pour comprendre les références (ex: « il manque quoi », « et le bouton ? »). Réponds UNIQUEMENT en JSON {"resume":"demande en une phrase","conversation":true si c\'est une simple salutation/question SANS idée de site, OU si la demande de site est TROP VAGUE pour savoir QUOI créer précisément ; false DES qu\'il exprime un souhait CLAIR et DEFINI de créer quelque chose,"fonctions":["3-5 fonctions si demande de site claire"],"criteres":["3-5 critères vérifiables si demande de site claire"],"raisonnement":["2-3 justifications courtes"]}. Rien d\'autre.' },
-                        { role: 'user', content: `Fil de la discussion :\n${recentCtx || '(premier message)'}\n\nMessage actuel : « ${text} »` }
-                    ], config, mySession, 400, 0.2);
-                } catch (_) { spec = null; }
-                removeLoadingIndicator();
-                if (mySession !== session) return;
-                // Message conversationnel (salutation, question générale) : réponse directe sans génération de site
-                const hasFunctions = !!spec && Array.isArray(spec.fonctions) && spec.fonctions.length > 0;
-                const hasCriteres = !!spec && Array.isArray(spec.criteres) && spec.criteres.length > 0;
-                const noSiteRequest = !spec || spec.conversation === true || (!hasFunctions && !hasCriteres);
-                if (noSiteRequest) {
-                    let conversationBubble = null;
-                    const replyMsg = await callChatCompletion([
-                        { role: 'system', content: 'Tu es Blaze, un assistant de création de sites web. Tiens compte du fil de la discussion : l\'utilisateur fait peut-être référence à quelque chose déjà créé ou discuté — réponds en conséquence sans redemander ce qui est déjà clair. Si c\'est une simple salutation, salue. Si la demande de site est TROP VAGUE pour savoir QUOI créer, demande UNE clarification précise sur LE TYPE. NE pose PAS de série de questions. Ne génère aucun code et n\'appelle aucun outil.' },
-                        { role: 'user', content: `Fil de la discussion :\n${recentCtx || '(premier message)'}\n\nMessage actuel : « ${text} »` }
-                    ], [], config, mySession, (event) => {
-                        if (mySession !== session) return;
-                        if (event.type === 'token') {
-                            if (!conversationBubble) conversationBubble = createStreamingBubble();
-                            conversationBubble.update(event.content);
-                        }
-                    });
+                for (let tour = 0; tour < MAX_TOURS; tour++) {
                     if (mySession !== session) return;
-                    if (replyMsg && replyMsg.content) {
-                        const html = renderMarkdown(replyMsg.content);
-                        if (conversationBubble) conversationBubble.finalize(html);
-                        else { removeLoadingIndicator(); appendAiMessage(html); }
-                    } else {
-                        conversationBubble?.remove();
-                        removeLoadingIndicator();
-                    }
-                    if (replyMsg) conversationHistory.push(replyMsg);
-                    saveCurrentConversation();
-                    return;
-                }
 
-                // Demande de site : message de compréhension AVANT la réflexion
-                let ackText = null;
-                try {
-                    ackText = await generateAckMessage(text, config, mySession, spec);
-                } catch (_) {}
-                if (!ackText) ackText = "J'ai bien compris ta demande — je vais m'en occuper.";
-                conversationHistory.push({ role: 'assistant', content: ackText });
-                appendAiMessage(renderMarkdown(ackText));
-                saveCurrentConversation();
-                startReflection();
-
-                if (spec && (spec.fonctions || spec.criteres)) {
-                    const notes = (Array.isArray(spec.raisonnement) ? spec.raisonnement : []).slice(0, 3);
-                    appendPlanText(notes.length ? notes.join(' ') : (spec.resume || text));
-                    conversationHistory.push({ role: 'user', internal: true, content: 'PLAN À SUIVRE POUR LA GÉNÉRATION :\n' + JSON.stringify(spec) });
-                }
-
-                // Étape 2 : Boucle agentique de génération
-                for (let iteration = 0; iteration < MAX_AGENT_ITERATIONS; iteration++) {
-                    if (mySession !== session) return;
+                    // Messages : prompt système + historique utile + HTML ACTUEL + erreurs JS
+                    const historyForApi = compactHistoryForApi(conversationHistory)
+                        .filter(m => !isInternalMessage(m) && m.role !== 'system');
+                    const codeContext = `CODE ACTUEL (index.html, version à jour) :\n\`\`\`html\n${rawCode}\n\`\`\`${jsErrors.length ? `\n\nERREURS JAVASCRIPT DE L'APERÇU (à corriger) :\n${jsErrors.join('\n')}` : ''}`;
 
                     appendLoadingIndicator();
-                    updateLoadingText('L\'IA réfléchit...');
+                    updateLoadingText(`Tour ${tour + 1}/${MAX_TOURS}...`);
                     let streamingBubble = null;
-                    const msg = await callChatCompletion(compactHistoryForApi(conversationHistory), getToolSchemas(), config, mySession, (event) => {
+                    const msg = await callChatCompletion([
+                        { role: 'system', content: SYSTEM_PROMPT },
+                        ...historyForApi,
+                        { role: 'user', content: codeContext }
+                    ], getToolSchemas(), config, mySession, (event) => {
                         if (mySession !== session) return;
                         if (event.type === 'token') {
                             if (!streamingBubble) {
@@ -2065,68 +1862,22 @@ Règles de travail:
                         }
                     });
                     activeStreamingBubble = null;
+                    removeLoadingIndicator();
+                    if (mySession !== session) return;
                     if (!msg) { streamingBubble?.remove(); return; }
 
-                    // Ajouter le message assistant à l'historique
                     conversationHistory.push(msg);
 
-                    // Vérifier s'il y a des tool calls
                     const toolCalls = msg.tool_calls;
-                    if (toolCalls && toolCalls.length > 0) {
-                        streamingBubble?.remove();
-                        // Exécuter les outils
-                        for (const tc of toolCalls) {
-                            const toolName = tc.function.name;
-                            const toolArgs = tc.function.arguments;
-                            
-                            appendLoadingIndicator();
-                            updateLoadingText(`Exécution de ${toolName}...`);
-                            const result = await dispatchTool(toolName, toolArgs);
-                            removeLoadingIndicator();
-                            if ((toolName === 'apply_edits' || toolName === 'update_canvas') && typeof result === 'string' && !result.startsWith('Erreur')) {
-                                codeModified = true;
-                            }
-                            
-                            // Afficher le résultat de l'outil dans le chat
-                            let parsedArgs = {};
-                            try { parsedArgs = JSON.parse(toolArgs || '{}'); } catch (_) {}
-                            appendToolMessage(toolName, parsedArgs, result);
+                    const hasTools = toolCalls && toolCalls.length > 0;
 
-                            // Ajouter le résultat à l'historique
-                            conversationHistory.push({
-                                role: 'tool',
-                                tool_call_id: tc.id,
-                                content: result
-                            });
-                        }
-                        continue; // Retourner à la boucle pour la prochaine réponse de l'IA
-                    }
-
-                    // Réponse texte finale
+                    // Afficher le texte (annonce / plan / réponse), avec la card d'aperçu si réponse finale
                     if (msg.content) {
-                        // Extraire le code si présent (compatibilité avec l'ancien système)
-                        const extractedCode = extractCodeBlock(msg.content);
-                        const cleanText = msg.content
-                            .replace(/```html[\s\S]*?```/gi, '')
-                            .replace(/```[\s\S]*?```/g, '')
-                            .trim();
-
-                        let htmlReply = '';
-                        if (cleanText) {
-                            htmlReply += renderMarkdown(cleanText);
-                        }
-
-                        // Si du code a été extrait (ancien format), le mettre à jour
-                        if (extractedCode) {
-                            updateCanvasWithCode(extractedCode);
-                            codeModified = true;
-                        }
-
-                        // Card d'aperçu cliquable en fin de message si le code a été modifié
-                        if (codeModified) {
-                            htmlReply += `
+                        let html = renderMarkdown(msg.content);
+                        if (!hasTools && codeModified) {
+                            html += `
                                 <button onclick="goToPreview()" class="w-full sm:w-auto flex items-center gap-3 px-3.5 py-2.5 rounded-[4px] bg-zinc-100/90 dark:bg-zinc-900 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors text-left group">
-                                    <div class="w-8 h-8 rounded-[3px] bg-white dark:bg-zinc-800 flex items-center justify-center text-zinc-600 dark:text-zinc-300 group-hover:bg-zinc-900 group-hover:text-white dark:group-hover:bg-zinc-100 group-hover:text-zinc-900 transition-colors">
+                                    <div class="w-8 h-8 rounded-[3px] bg-white dark:bg-zinc-800 flex items-center justify-center text-zinc-600 dark:text-zinc-300 group-hover:bg-zinc-900 group-hover:text-white dark:group-hover:bg-zinc-100 dark:group-hover:text-zinc-900 transition-colors">
                                         <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="m10 16-4-4 4-4" /><path d="m14 8 4 4-4 4" />
                                         </svg>
@@ -2138,65 +1889,57 @@ Règles de travail:
                                 </button>
                             `;
                         }
-
-                        if (!htmlReply) {
-                            htmlReply = '<p>Réponse reçue.</p>';
-                        }
-
-                        generationOk = true;
-                        if (streamingBubble) {
-                            streamingBubble.finalize(htmlReply);
-                        } else {
-                            removeLoadingIndicator();
-                            appendAiMessage(htmlReply);
-                        }
-                        saveCurrentConversation();
+                        if (streamingBubble) streamingBubble.finalize(html);
+                        else { removeLoadingIndicator(); appendAiMessage(html); }
                     } else {
                         streamingBubble?.remove();
-                        removeLoadingIndicator();
-                        appendAiMessage(`
-                            <p class="font-medium truncate">Réponse vide de ${name} — essaie un autre modèle ou fournisseur.</p>
-                        `, true);
                     }
-                    break; // Sortir de la boucle agentique
+
+                    if (hasTools) {
+                        // Exécuter les outils (le CODE met à jour l'aperçu)
+                        for (const tc of toolCalls) {
+                            appendLoadingIndicator();
+                            updateLoadingText(`Exécution de ${tc.function.name}...`);
+                            let parsedArgs = {};
+                            try { parsedArgs = JSON.parse(tc.function.arguments || '{}'); } catch (_) {}
+                            const result = await dispatchTool(tc.function.name, tc.function.arguments);
+                            removeLoadingIndicator();
+                            if ((tc.function.name === 'write_html' || tc.function.name === 'apply_edits') && typeof result === 'string' && !result.startsWith('Erreur')) {
+                                codeModified = true;
+                            }
+                            appendToolMessage(tc.function.name, parsedArgs, result);
+                            conversationHistory.push({ role: 'tool', tool_call_id: tc.id, content: result });
+                        }
+                        // Le CODE collecte les erreurs JavaScript de l'iframe et les renvoie au modèle
+                        jsErrors = await collectIframeJsErrors();
+                        if (jsErrors.length > 0) {
+                            fixAttempts++;
+                            if (fixAttempts > MAX_FIX_ATTEMPTS) {
+                                appendAiMessage(`<p>Les erreurs JavaScript persistent après ${MAX_FIX_ATTEMPTS} corrections. Il reste à corriger :<br>${jsErrors.map(er => escapeHTML(er)).join('<br>')}</p>`, true);
+                                generationOk = true;
+                                saveCurrentConversation();
+                                break;
+                            }
+                        } else {
+                            fixAttempts = 0;
+                        }
+                        saveCurrentConversation();
+                        continue; // Tour suivant avec le HTML actuel
+                    }
+
+                    // Réponse texte sans outil : terminer
+                    if (msg.content) {
+                        generationOk = true;
+                        saveCurrentConversation();
+                    }
+                    break;
                 }
 
-                // Étape 3 : Auto-critique du code produit face au plan
-                // (uniquement si le code a réellement été modifié pendant la génération)
-                if (generationOk && codeModified && spec && Array.isArray(spec.criteres) && spec.criteres.length && mySession === session) {
-                    appendLoadingIndicator();
-                    updateLoadingText('Auto-critique...');
-                    let critique = null;
-                    try {
-                        critique = await callJson([
-                            { role: 'system', content: 'Tu relis du code HTML produit pour une demande, comme un développeur senior. Réponds UNIQUEMENT par un JSON {"note":"note sur 10","problemes":[{"severite":"majeur" ou "mineur","description":"problème court","correction":"quoi corriger"}]}. Maximum 3 problèmes réels et vérifiables dans le code. Si tout est correct, problemes est vide. Rien d\'autre.' },
-                            { role: 'user', content: 'CRITÈRES DU PLAN :\n- ' + spec.criteres.slice(0, 5).join('\n- ') + '\n\nCODE :\n' + rawCode.slice(0, 20000) }
-                        ], config, mySession, 1000, 0.1);
-                    } catch (_) { critique = null; }
-                    removeLoadingIndicator();
-                    if (mySession !== session) return;
-                    if (critique) {
-                        const pbs = (Array.isArray(critique.problemes) ? critique.problemes : []).slice(0, 3);
-                        appendWorkNote('Auto-critique', critique.note ? ('note : ' + critique.note) : (pbs.length ? pbs.length + ' problème(s) détecté(s)' : 'aucun problème bloquant'));
-                        const majors = pbs.filter(p => p && p.severite === 'majeur' && p.description);
-                        if (majors.length) {
-                            appendLoadingIndicator();
-                            updateLoadingText('Correction des problèmes majeurs...');
-                            try {
-                                const fixes = await callJson([
-                                    { role: 'system', content: 'Tu corriges du code HTML. Réponds UNIQUEMENT par un JSON {"edits":[{"search":"fragment exact et unique du code à remplacer","replace":"nouveau code"}]}. Ne fournis que les edits nécessaires.' },
-                                    { role: 'user', content: 'PROBLÈMES :\n- ' + majors.map(p => p.description + (p.correction ? ' — ' + p.correction : '')).join('\n- ') + '\n\nCODE :\n' + rawCode }
-                                ], config, mySession, 4000, 0.1);
-                                removeLoadingIndicator();
-                                if (fixes && Array.isArray(fixes.edits) && fixes.edits.length) {
-                                    const result = toolApplyEdits({ edits: fixes.edits });
-                                    appendToolMessage('apply_edits', fixes, result);
-                                    conversationHistory.push({ role: 'tool', tool_call_id: 'auto-critique', content: result });
-                                }
-                            } catch (_) { removeLoadingIndicator(); }
-                        }
-                    }
+                // Limite de tours atteinte sans réponse texte finale
+                if (!generationOk && mySession === session) {
+                    appendAiMessage(`<p>J'ai atteint la limite de ${MAX_TOURS} tours d'outils. Dis-moi ce que tu veux que j'ajuste, ou reprends depuis ici.</p>`);
                 }
+
                 stopReflection(true);
             } catch (err) {
                 if (mySession !== session) return;
@@ -2204,7 +1947,6 @@ Règles de travail:
                 activeStreamingBubble?.remove();
                 activeStreamingBubble = null;
                 removeLoadingIndicator();
-                // Retirer le dernier message user en cas d'erreur
                 if (conversationHistory[conversationHistory.length - 1]?.role === 'user') {
                     conversationHistory.pop();
                 }
