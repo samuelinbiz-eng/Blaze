@@ -65,7 +65,7 @@
         }
 
         /* ===== Trace d'agent (style aligné référence) ===== */
-        .work { margin: 0 0 18px; }
+        .work { margin: 0 0 4px; }
         .work-time { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #a1a1aa; padding-bottom: 8px; border-bottom: 1px solid #e4e4e7; margin-bottom: 10px; cursor: pointer; user-select: none; }
         .dark .work-time { color: #71717a; border-color: #27272a; }
         .work-time .w-ico { width: 14px; height: 14px; flex-shrink: 0; }
@@ -1402,6 +1402,10 @@ Règles de travail:
                     ${htmlContent}
                 </div>
             `;
+            const prevEl = chatMessages.lastElementChild;
+            if (prevEl && prevEl.classList.contains('work')) {
+                aiMsg.style.marginTop = '4px';
+            }
             chatMessages.appendChild(aiMsg);
             chatMessages.scrollTop = chatMessages.scrollHeight;
             return aiMsg;
@@ -1642,6 +1646,10 @@ Règles de travail:
                     <div class="stream-content"><span class="inline-block w-2 h-4 bg-zinc-400 dark:bg-zinc-500 animate-pulse rounded-[1px] align-middle"></span></div>
                 </div>
             `;
+            const prevEl = chatMessages.lastElementChild;
+            if (prevEl && prevEl.classList.contains('work')) {
+                aiMsg.style.marginTop = '4px';
+            }
             chatMessages.appendChild(aiMsg);
             chatMessages.scrollTop = chatMessages.scrollHeight;
             const contentEl = aiMsg.querySelector('.stream-content');
@@ -2070,7 +2078,7 @@ Règles de travail:
                         // Card d'aperçu cliquable en fin de message si le code a été modifié
                         if (codeModified) {
                             htmlReply += `
-                                <button onclick="switchMode('preview')" class="w-full sm:w-auto flex items-center gap-3 px-3.5 py-2.5 rounded-[4px] bg-zinc-100/90 dark:bg-zinc-900 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors text-left group">
+                                <button onclick="goToPreview()" class="w-full sm:w-auto flex items-center gap-3 px-3.5 py-2.5 rounded-[4px] bg-zinc-100/90 dark:bg-zinc-900 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors text-left group">
                                     <div class="w-8 h-8 rounded-[3px] bg-white dark:bg-zinc-800 flex items-center justify-center text-zinc-600 dark:text-zinc-300 group-hover:bg-zinc-900 group-hover:text-white dark:group-hover:bg-zinc-100 group-hover:text-zinc-900 transition-colors">
                                         <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="m10 16-4-4 4-4" /><path d="m14 8 4 4-4 4" />
@@ -2308,6 +2316,14 @@ Règles de travail:
         function setMobileTab(tab) {
             mobileTab = tab;
             applyLayout();
+        }
+
+        function goToPreview() {
+            if (typeof isMobileLayout === 'function' && isMobileLayout()) {
+                setMobileTab('preview');
+            } else {
+                switchMode('preview');
+            }
         }
 
         window.addEventListener('resize', applyLayout);
