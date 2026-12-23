@@ -173,30 +173,32 @@
                         </svg>
                     </button>
                 </div>
-                <form id="chat-form" class="relative bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 focus-within:border-zinc-300 dark:focus-within:border-zinc-600 transition-colors flex items-center gap-1.5 p-2 pl-4">
+                <form id="chat-form" class="relative bg-zinc-100 dark:bg-zinc-900 transition-colors flex flex-col gap-1 p-2">
                     <textarea
                         id="chat-input"
                         rows="1"
                         placeholder="Décris le site à créer..."
-                        class="flex-1 min-w-0 bg-transparent py-1.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 resize-none focus:outline-none leading-relaxed max-h-40"
+                        class="w-full bg-transparent px-2 pt-1.5 pb-1 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 resize-none focus:outline-none leading-relaxed max-h-40"
                     ></textarea>
 
-                    <!-- Sélecteur de modèles -->
-                    <div class="relative shrink-0">
-                        <button type="button" id="model-picker-btn" title="Choisir le modèle" class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-[3px] text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors">
-                            <span id="model-picker-icon" class="inline-flex"></span>
-                            <span id="model-picker-label" class="max-w-[110px] truncate">Modèle</span>
-                            <svg class="w-3 h-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-                        </button>
-                        <div id="model-picker-menu" class="hidden absolute bottom-full left-0 mb-2 w-72 max-h-80 overflow-y-auto rounded-[6px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl p-1.5 z-50"></div>
-                    </div>
+                    <div class="flex items-center justify-between gap-1.5">
+                        <!-- Sélecteur de modèles -->
+                        <div class="relative shrink-0">
+                            <button type="button" id="model-picker-btn" title="Choisir le modèle" class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-[3px] text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors">
+                                <span id="model-picker-icon" class="inline-flex"></span>
+                                <span id="model-picker-label" class="max-w-[110px] truncate">Modèle</span>
+                                <svg class="w-3 h-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <div id="model-picker-menu" class="hidden absolute bottom-full left-0 mb-2 w-72 max-h-80 overflow-y-auto rounded-[6px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl p-1.5 z-50"></div>
+                        </div>
 
-                    <!-- Bouton d'envoi -->
-                    <button type="submit" id="send-btn" class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-[3px] bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-40">
-                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 19V5" /><path d="m5 12 7-7 7 7" />
-                        </svg>
-                    </button>
+                        <!-- Bouton d'envoi -->
+                        <button type="submit" id="send-btn" class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-[3px] bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-40">
+                            <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 19V5" /><path d="m5 12 7-7 7 7" />
+                            </svg>
+                        </button>
+                    </div>
                 </form>
             </div>
         </aside>
