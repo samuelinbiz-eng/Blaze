@@ -84,6 +84,15 @@
         .dark #preview-frame.viewport-mobile { border-color: #27272a; }
         #preview-frame.selecting-preview-element,
         #preview-frame.selecting-preview-element iframe { cursor: crosshair; }
+        #code-highlight-content { display: block; white-space: pre-wrap; overflow-wrap: break-word; tab-size: 4; }
+        #code-editor { color: transparent; caret-color: #d4d4d8; tab-size: 4; }
+        .code-token-tag { color: #7dd3fc; }
+        .code-token-attribute { color: #c4b5fd; }
+        .code-token-string { color: #86efac; }
+        .code-token-comment { color: #71717a; }
+        .code-token-keyword { color: #f0abfc; }
+        .code-token-number { color: #fdba74; }
+        .code-token-punctuation { color: #a1a1aa; }
         @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
@@ -301,7 +310,10 @@
                         <span class="text-xs font-mono text-zinc-400">index.html</span>
                         <span class="text-[11px] font-mono text-zinc-500">HTML / CSS / JS — modifiable</span>
                     </div>
-                    <textarea id="code-editor" spellcheck="false" class="flex-1 w-full min-h-[300px] bg-transparent font-mono text-[13px] leading-relaxed text-zinc-300 resize-none focus:outline-none overflow-auto"></textarea>
+                    <div class="relative flex-1 min-h-[300px]">
+                        <pre id="code-highlight" aria-hidden="true" class="absolute inset-0 m-0 overflow-hidden pointer-events-none font-mono text-[13px] leading-relaxed"><code id="code-highlight-content"></code></pre>
+                        <textarea id="code-editor" spellcheck="false" class="relative z-10 w-full h-full min-h-[300px] bg-transparent font-mono text-[13px] leading-relaxed resize-none focus:outline-none overflow-auto"></textarea>
+                    </div>
                 </div>
             </div>
 
@@ -407,9 +419,46 @@
 
         // Édition directe du code : mise à jour de l’aperçu à la frappe (debounce)
         const codeEditor = document.getElementById('code-editor');
+        const codeHighlightContent = document.getElementById('code-highlight-content');
+
+        function highlightHtmlTag(source) {
+            const match = source.match(/^(<\/?)([A-Za-z][\w:-]*)([\s\S]*?)(\/?>)$/);
+            if (!match) return escapeHTML(source);
+            const attributes = match[3].replace(/([^\s=/>]+)(\s*=\s*)("[^"]*"|'[^']*'|[^\s>]+)/g, (_, name, equals, value) =>
+                `<span class="code-token-attribute">${escapeHTML(name)}</span>${escapeHTML(equals)}<span class="code-token-string">${escapeHTML(value)}</span>`
+            );
+            return `<span class="code-token-punctuation">${escapeHTML(match[1])}</span><span class="code-token-tag">${escapeHTML(match[2])}</span>${attributes}<span class="code-token-punctuation">${escapeHTML(match[4])}</span>`;
+        }
+
+        function highlightCode(source) {
+            const tokenPattern = /<!--[\s\S]*?-->|<!doctype\b[^>]*>|<\/?[A-Za-z][^>]*>|\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:async|await|break|case|catch|class|const|continue|default|else|export|extends|false|for|from|function|if|import|in|let|new|null|of|return|switch|this|throw|true|try|typeof|var|while|yield)\b|\b\d+(?:\.\d+)?\b/gi;
+            return source.replace(tokenPattern, (token) => {
+                if (token.startsWith('<!--') || token.startsWith('/*') || token.startsWith('//')) {
+                    return `<span class="code-token-comment">${escapeHTML(token)}</span>`;
+                }
+                if (/^<!doctype\b/i.test(token)) return `<span class="code-token-punctuation">${escapeHTML(token)}</span>`;
+                if (token.startsWith('<')) return highlightHtmlTag(token);
+                if (/^(["'`])/.test(token)) return `<span class="code-token-string">${escapeHTML(token)}</span>`;
+                if (/^\d/.test(token)) return `<span class="code-token-number">${escapeHTML(token)}</span>`;
+                return `<span class="code-token-keyword">${escapeHTML(token)}</span>`;
+            });
+        }
+
+        function syncCodeHighlightScroll() {
+            codeHighlightContent.style.transform = `translate(${-codeEditor.scrollLeft}px, ${-codeEditor.scrollTop}px)`;
+        }
+
+        function renderCodeHighlight() {
+            codeHighlightContent.innerHTML = highlightCode(codeEditor.value);
+            syncCodeHighlightScroll();
+        }
+
         codeEditor.value = rawCode;
+        renderCodeHighlight();
+        codeEditor.addEventListener('scroll', syncCodeHighlightScroll);
         let codeEditTimer = null;
         codeEditor.addEventListener('input', (e) => {
+            renderCodeHighlight();
             clearTimeout(codeEditTimer);
             codeEditTimer = setTimeout(() => {
                 try {
@@ -1263,6 +1312,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             const editor = document.getElementById('code-editor');
             if (editor && document.activeElement !== editor) {
                 editor.value = rawCode;
+                renderCodeHighlight();
             }
 
             const staticPreview = document.getElementById('static-preview');
@@ -1503,6 +1553,26 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
             chatMessages.appendChild(aiMsg);
             chatMessages.scrollTop = chatMessages.scrollHeight;
             return aiMsg;
+        }
+
+        function previewCardMarkup() {
+            return `
+                <button onclick="goToPreview()" class="w-full sm:w-auto flex items-center gap-3 px-3.5 py-2.5 rounded-[4px] bg-zinc-100/90 dark:bg-zinc-900 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors text-left group">
+                    <div class="w-8 h-8 rounded-[3px] bg-white dark:bg-zinc-800 flex items-center justify-center text-zinc-600 dark:text-zinc-300 group-hover:bg-zinc-900 group-hover:text-white dark:group-hover:bg-zinc-100 dark:group-hover:text-zinc-900 transition-colors">
+                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m10 16-4-4 4-4" /><path d="m14 8 4 4-4 4" />
+                        </svg>
+                    </div>
+                    <div class="pr-2">
+                        <div class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">Carte Landing Page</div>
+                        <div class="text-[11px] text-zinc-500 dark:text-zinc-400">HTML & CSS • Cliquer pour voir</div>
+                    </div>
+                </button>
+            `;
+        }
+
+        function reflectionStatusMarkup() {
+            return '<div class="mt-3 text-[11px] text-zinc-400 dark:text-zinc-500">Réflexion terminée</div>';
         }
 
         // Trace des appels d'outils dans le système work (groupes par type d'action)
@@ -2015,25 +2085,15 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
 
                     const toolCalls = msg.tool_calls;
                     const hasTools = toolCalls && toolCalls.length > 0;
+                    if (!hasTools && msg.content) {
+                        msg.reflectionCompleted = true;
+                        if (codeModified) msg.previewCard = true;
+                    }
 
                     // Afficher le texte (annonce / plan / réponse), avec la card d'aperçu si réponse finale
                     if (msg.content) {
                         let html = renderMarkdown(msg.content);
-                        if (!hasTools && codeModified) {
-                            html += `
-                                <button onclick="goToPreview()" class="w-full sm:w-auto flex items-center gap-3 px-3.5 py-2.5 rounded-[4px] bg-zinc-100/90 dark:bg-zinc-900 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 transition-colors text-left group">
-                                    <div class="w-8 h-8 rounded-[3px] bg-white dark:bg-zinc-800 flex items-center justify-center text-zinc-600 dark:text-zinc-300 group-hover:bg-zinc-900 group-hover:text-white dark:group-hover:bg-zinc-100 dark:group-hover:text-zinc-900 transition-colors">
-                                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="m10 16-4-4 4-4" /><path d="m14 8 4 4-4 4" />
-                                        </svg>
-                                    </div>
-                                    <div class="pr-2">
-                                        <div class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">Carte Landing Page</div>
-                                        <div class="text-[11px] text-zinc-500 dark:text-zinc-400">HTML & CSS • Cliquer pour voir</div>
-                                    </div>
-                                </button>
-                            `;
-                        }
+                        if (msg.previewCard) html += previewCardMarkup();
                         if (streamingBubble) streamingBubble.finalize(html);
                         else { removeLoadingIndicator(); appendAiMessage(html); }
                     } else {
@@ -2108,6 +2168,18 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
         // ===== Historique des conversations =====
         const CONV_HISTORY_KEY = 'blaze_conversation_history';
 
+        function serializeConversationMessage(message) {
+            const serialized = {
+                role: message.role,
+                content: typeof message.content === 'string' ? message.content : '',
+                tool_call_id: message.tool_call_id,
+                tool_calls: message.tool_calls
+            };
+            if (message.previewCard === true) serialized.previewCard = true;
+            if (message.reflectionCompleted === true) serialized.reflectionCompleted = true;
+            return serialized;
+        }
+
         function getConversationHistory() {
             try { return JSON.parse(localStorage.getItem(CONV_HISTORY_KEY) || '[]'); } catch (_) { return []; }
         }
@@ -2123,7 +2195,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                 code: rawCode,
                 messages: compactHistoryForApi(conversationHistory)
                     .filter(m => m.role !== 'system' && !isInternalMessage(m))
-                    .map(m => ({ role: m.role, content: typeof m.content === 'string' ? m.content : '', tool_call_id: m.tool_call_id, tool_calls: m.tool_calls }))
+                    .map(serializeConversationMessage)
             };
             const idx = history.findIndex(h => String(h.id) === String(currentConversationId));
             if (idx >= 0) history[idx] = entry;
@@ -2141,7 +2213,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                 code: rawCode,
                 messages: compactHistoryForApi(conversationHistory)
                     .filter(m => m.role !== 'system' && !isInternalMessage(m))
-                    .map(m => ({ role: m.role, content: typeof m.content === 'string' ? m.content : '', tool_call_id: m.tool_call_id, tool_calls: m.tool_calls }))
+                    .map(serializeConversationMessage)
             };
             try { localStorage.setItem(CURRENT_CONV_KEY, JSON.stringify(data)); } catch (_) {}
         }
@@ -2169,10 +2241,36 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
 
         function renderConversation(messages) {
             chatMessages.innerHTML = '';
+            let codeChangedSinceReply = false;
+            const codeChangeToolCalls = new Set();
             for (const m of messages) {
                 if (isInternalMessage(m)) continue;
-                if (m.role === 'user') appendUserMessage(m.content);
-                else if (m.role === 'assistant' && m.content) appendAiMessage(renderMarkdown(m.content));
+                if (m.role === 'user') {
+                    codeChangedSinceReply = false;
+                    codeChangeToolCalls.clear();
+                    appendUserMessage(m.content);
+                } else if (m.role === 'assistant') {
+                    if (Array.isArray(m.tool_calls)) {
+                        for (const toolCall of m.tool_calls) {
+                            if (['write_html', 'apply_edits'].includes(toolCall?.function?.name)) codeChangeToolCalls.add(toolCall?.id);
+                        }
+                    }
+                    if (m.content) {
+                        const isFinalReply = !m.tool_calls?.length;
+                        let html = renderMarkdown(m.content);
+                        if (isFinalReply && (m.previewCard === true || (m.previewCard == null && codeChangedSinceReply))) {
+                            html += previewCardMarkup();
+                        }
+                        if (isFinalReply && (m.reflectionCompleted === true || m.reflectionCompleted == null)) {
+                            html += reflectionStatusMarkup();
+                        }
+                        appendAiMessage(html);
+                        if (isFinalReply) codeChangedSinceReply = false;
+                    }
+                } else if (m.role === 'tool' && codeChangeToolCalls.has(m.tool_call_id)) {
+                    if (typeof m.content === 'string' && !m.content.startsWith('Erreur')) codeChangedSinceReply = true;
+                    codeChangeToolCalls.delete(m.tool_call_id);
+                }
             }
             chatMessages.scrollTop = chatMessages.scrollHeight;
         }
