@@ -6,7 +6,7 @@ Blaze est un studio de création web assisté par IA, conçu pour travailler sur
 
 1. Ouvrez Blaze dans votre navigateur.
 2. Dans **API**, choisissez Groq, Coarena, OpenRouter, Eden AI ou Z.ai (Zhipu AI), puis saisissez votre clé API. Pour Eden AI, cliquez sur **Charger les modèles gratuits de mon compte** pour récupérer les modèles dont les tarifs d’entrée et de sortie sont nuls. Z.ai propose `GLM-4.5-Flash` ; vérifiez les modèles et quotas disponibles dans votre compte.
-3. Décrivez le site à créer ou la modification à apporter. L’IA met à jour le document complet et l’aperçu.
+3. Décrivez le site à créer ou la modification à apporter. Pour limiter les tokens envoyés, Blaze ne renvoie pas tout le HTML à chaque échange : l’IA recherche et lit uniquement les extraits nécessaires avant d’appliquer une modification. L’aperçu est mis à jour automatiquement.
 4. Le projet est sauvegardé automatiquement dans le stockage local du navigateur. Utilisez **Ouvrir** pour reprendre un fichier HTML et **Télécharger HTML** pour exporter le projet courant sous `index.html`.
 
 L’agent n’a pas accès aux fichiers de votre ordinateur ni à un terminal. Il modifie uniquement le document HTML chargé dans Blaze. L’aperçu est isolé dans une iframe sandboxée.

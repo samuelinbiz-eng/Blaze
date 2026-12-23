@@ -661,7 +661,7 @@
         };
 
         const SYSTEM_PROMPT = `Tu es Blaze. Tu travailles sur un seul fichier HTML (index.html).
-Tu n'as aucun accès au système de fichiers, au terminal ou à un serveur. Le code HTML actuel t'est fourni à chaque tour, avec les erreurs JavaScript de l'aperçu le cas échéant.
+Tu n'as aucun accès au système de fichiers, au terminal ou à un serveur. Pour économiser le contexte, le code HTML complet n'est pas envoyé à chaque tour : utilise read_html pour consulter uniquement les extraits utiles. Les erreurs JavaScript de l'aperçu te sont fournies le cas échéant.
 
 RÔLE :
 - Salutation, question ou message incompréhensible : réponds en texte, sans outil.
@@ -673,13 +673,14 @@ RÔLE :
 
 OUTILS :
 - write_html(code) : première version du site ou refonte COMPLÈTE du document HTML.
+- read_html(query, start_line, end_line, context_lines) : recherche un texte exact ou lit une plage courte du fichier. Utilise-le avant de modifier le code afin de récupérer le fragment exact.
 - apply_edits(edits) : liste d'edits {ancien, nouveau}. Chaque "ancien" doit apparaître EXACTEMENT UNE FOIS dans le code actuel. Si un "ancien" est introuvable ou ambigu, RIEN n'est appliqué et une erreur claire est renvoyée.
 
 MÉTHODE :
-1. Lis tout le code fourni avant de modifier.
+1. Pour une modification, appelle read_html avec un texte distinctif ou une plage de lignes pertinente, puis lis les extraits retournés.
 2. Donne un plan de 5 lignes maximum.
 3. Modifie avec le moins de code possible (préfère apply_edits à write_html pour une modification).
-4. Après chaque outil, l'aperçu est mis à jour et les erreurs JavaScript éventuelles te sont renvoyées : corrige-les (3 essais maximum).
+4. Après chaque modification, l'aperçu est mis à jour et les erreurs JavaScript éventuelles te sont renvoyées : corrige-les (3 essais maximum).
 Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le JavaScript dans <script> dans ce même fichier. N'ajoute ni fichiers, ni dépendances de build, ni backend.`;
 
         let conversationHistory = [
@@ -696,6 +697,34 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
         // Outils disponibles dans l'application côté navigateur
         // ==========================================
         const TOOL_SCHEMAS = [
+            {
+                type: 'function',
+                function: {
+                    name: 'read_html',
+                    description: "Recherche un texte exact dans le document HTML ou lit une plage de lignes pour examiner uniquement le code utile avant une modification. Utilise soit query, soit start_line et end_line.",
+                    parameters: {
+                        type: 'object',
+                        properties: {
+                            query: {
+                                type: 'string',
+                                description: "Texte exact à rechercher dans le code. Retourne jusqu'à 5 occurrences avec leur numéro de ligne et du contexte."
+                            },
+                            start_line: {
+                                type: 'integer',
+                                description: 'Première ligne à lire (commence à 1). À utiliser avec end_line.'
+                            },
+                            end_line: {
+                                type: 'integer',
+                                description: 'Dernière ligne à lire (maximum 40 lignes par appel). À utiliser avec start_line.'
+                            },
+                            context_lines: {
+                                type: 'integer',
+                                description: 'Nombre de lignes de contexte autour des résultats de recherche, entre 0 et 5 (par défaut 2).'
+                            }
+                        }
+                    }
+                }
+            },
             {
                 type: 'function',
                 function: {
@@ -753,6 +782,77 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
         // ==========================================
         // IMPLÉMENTATION DES OUTILS
         // ==========================================
+        function toolReadHtml(args) {
+            const lines = rawCode.split('\n');
+            const hasQuery = typeof args.query === 'string' && args.query.length > 0;
+            const hasLineRange = Number.isInteger(args.start_line) && Number.isInteger(args.end_line);
+            if (hasQuery === hasLineRange) {
+                return "Erreur: indique soit 'query', soit 'start_line' et 'end_line'.";
+            }
+
+            const contextLines = Number.isInteger(args.context_lines)
+                ? Math.max(0, Math.min(5, args.context_lines))
+                : 2;
+            let ranges = [];
+            let totalMatches = 0;
+
+            if (hasQuery) {
+                if (args.query.length > 2000) return "Erreur: la recherche ne peut pas dépasser 2000 caractères.";
+                for (let i = 0; i < lines.length; i++) {
+                    if (lines[i].includes(args.query)) {
+                        totalMatches++;
+                        if (ranges.length < 5) {
+                            ranges.push([Math.max(0, i - contextLines), Math.min(lines.length - 1, i + contextLines)]);
+                        }
+                    }
+                }
+                if (!totalMatches) return "Aucun résultat. Essaie un texte exact différent ou lis une plage de lignes.";
+            } else {
+                if (args.start_line < 1 || args.end_line < args.start_line || args.end_line - args.start_line >= 40) {
+                    return "Erreur: indique une plage valide d'au plus 40 lignes (lignes numérotées à partir de 1).";
+                }
+                if (args.start_line > lines.length) return `Erreur: le document contient seulement ${lines.length} lignes.`;
+                ranges = [[args.start_line - 1, Math.min(lines.length - 1, args.end_line - 1)]];
+            }
+
+            const mergedRanges = [];
+            for (const range of ranges) {
+                const previous = mergedRanges[mergedRanges.length - 1];
+                if (previous && range[0] <= previous[1] + 1) previous[1] = Math.max(previous[1], range[1]);
+                else mergedRanges.push([...range]);
+            }
+            const output = [];
+            const maxOutputChars = 12000;
+            let outputLength = 0;
+            let truncated = false;
+            for (const [start, end] of mergedRanges) {
+                if (output.length) output.push('...');
+                for (let i = start; i <= end; i++) {
+                    let line = lines[i];
+                    if (line.length > 1600) {
+                        if (hasQuery) {
+                            const matchAt = line.indexOf(args.query);
+                            const from = Math.max(0, Math.min(matchAt - 600, line.length - 1200));
+                            line = `${from ? '…' : ''}${line.slice(from, from + 1200)}${from + 1200 < lines[i].length ? '…' : ''}`;
+                        } else {
+                            line = `${line.slice(0, 1600)}… [ligne tronquée]`;
+                        }
+                    }
+                    const formattedLine = `${String(i + 1).padStart(4, ' ')} | ${line}`;
+                    if (outputLength + formattedLine.length > maxOutputChars) {
+                        output.push('... [Résultat limité à 12000 caractères; affine la recherche pour plus de contexte.]');
+                        truncated = true;
+                        break;
+                    }
+                    output.push(formattedLine);
+                    outputLength += formattedLine.length + 1;
+                }
+                if (truncated) break;
+            }
+            const matchSummary = hasQuery ? `Recherche: ${totalMatches} occurrence(s), ${ranges.length} affichée(s).\n` : '';
+            return `${matchSummary}${output.join('\n')}`;
+        }
+
         function toolWriteHtml(args) {
             try {
                 const code = args.code;
@@ -806,6 +906,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                 return `Erreur: JSON invalide - ${argsJson}`;
             }
             switch (name) {
+                case 'read_html': return toolReadHtml(args);
                 case 'write_html': return toolWriteHtml(args);
                 case 'apply_edits': return toolApplyEdits(args);
                 default: return `Erreur: outil inconnu '${name}'`;
@@ -1830,9 +1931,7 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
         // Appel non-streaming qui retourne un JSON parsé (ou null)
         // ==========================================
         // APPEL API DU FOURNISSEUR AVEC STREAMING SSE + RETRY
-        // Compaction de l'historique pour les appels API : économise les tokens
-        // en résumant les résultats d'outils lourds. Le HTML actuel est de toute
-        // façon fourni à chaque tour dans le message "CODE ACTUEL".
+        // Compaction de l'historique pour éviter de renvoyer les anciens documents complets.
         function compactHistoryForApi(history) {
             const toolNameById = {};
             for (const m of history) {
@@ -1840,10 +1939,34 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                     for (const tc of m.tool_calls) toolNameById[tc.id] = tc.function.name;
                 }
             }
-            return history.map((m) => {
-                if (m.role === 'tool' && typeof m.content === 'string' && m.content.length > 4000) {
+            const lastUserIndex = history.map(m => m.role).lastIndexOf('user');
+            return history.map((m, index) => {
+                if (m.role === 'assistant' && Array.isArray(m.tool_calls)) {
+                    const tool_calls = m.tool_calls.map((tc) => {
+                        const name = tc.function?.name;
+                        if (!['write_html', 'apply_edits'].includes(name)) return tc;
+                        let args;
+                        try { args = JSON.parse(tc.function.arguments || '{}'); } catch (_) { return tc; }
+                        if (name === 'write_html' && typeof args.code === 'string' && args.code.length > 1000) {
+                            args.code = `[${args.code.length} caractères de HTML omis; consulter read_html pour le code actuel]`;
+                        } else if (name === 'apply_edits' && Array.isArray(args.edits) && JSON.stringify(args).length > 1000) {
+                            args.edits = args.edits.map((edit) => ({
+                                ancien: `[${typeof edit.ancien === 'string' ? edit.ancien.length : 0} caractères omis]`,
+                                nouveau: `[${typeof edit.nouveau === 'string' ? edit.nouveau.length : 0} caractères omis]`
+                            }));
+                        }
+                        return { ...tc, function: { ...tc.function, arguments: JSON.stringify(args) } };
+                    });
+                    return { ...m, tool_calls };
+                }
+                if (m.role === 'tool' && typeof m.content === 'string') {
                     const name = toolNameById[m.tool_call_id] || 'outil';
-                    return { ...m, content: `[Résultat ${name} résumé pour économiser le contexte (${m.content.length} caractères omis). Le HTML actuel est fourni à chaque tour.]` };
+                    if (name === 'read_html' && index < lastUserIndex) {
+                        return { ...m, content: '[Ancien extrait HTML omis; utiliser read_html pour consulter le code actuel.]' };
+                    }
+                    if (m.content.length > 4000) {
+                        return { ...m, content: `[Résultat ${name} résumé pour économiser le contexte (${m.content.length} caractères omis). Utiliser read_html pour consulter le code actuel.]` };
+                    }
                 }
                 return m;
             });
@@ -2066,10 +2189,10 @@ Réponds en français, brièvement. Garde le HTML, le CSS dans <style> et le Jav
                 for (let tour = 0; tour < MAX_TOURS; tour++) {
                     if (mySession !== session) return;
 
-                    // Messages : prompt système + historique utile + HTML ACTUEL + erreurs JS
+                    // N'envoyer qu'un résumé de taille et les erreurs; read_html fournit les extraits à la demande.
                     const historyForApi = compactHistoryForApi(conversationHistory)
                         .filter(m => !isInternalMessage(m) && m.role !== 'system');
-                    const codeContext = `CODE ACTUEL (index.html, version à jour) :\n\`\`\`html\n${rawCode}\n\`\`\`${jsErrors.length ? `\n\nERREURS JAVASCRIPT DE L'APERÇU (à corriger) :\n${jsErrors.join('\n')}` : ''}`;
+                    const codeContext = `CODE ACTUEL : index.html contient ${rawCode.length} caractères sur ${rawCode.split('\n').length} lignes. Le contenu complet n'est pas inclus; utilise read_html pour rechercher un texte exact ou lire les lignes pertinentes.${jsErrors.length ? `\n\nERREURS JAVASCRIPT DE L'APERÇU (à corriger) :\n${jsErrors.join('\n')}` : ''}`;
 
                     appendLoadingIndicator();
                     let streamingBubble = null;
